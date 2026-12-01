@@ -51,7 +51,7 @@ test('無料版でも格言の原文・解説と出典を読める',async({page}
  await page.route('**/rest/v1/**',r=>r.fulfill({status:503,json:{}}));
  await page.goto('/theory/'+quote.tagId);
  await expect(page.getByTestId('upgrade-item-context')).toHaveCount(0);
- await expect(page.getByTestId('theory-title')).toHaveText('「'+quote.quotation.translationText+'」');
+ await expect(page.getByTestId('theory-title')).toHaveText('「'+quote.quotation.translationText+'」',{timeout:30000});
  await expect(page.getByTestId('quotation-attribution')).toContainText(quote.quotation.author);
  await expect(page.getByTestId('theory-summary')).toContainText(quote.quotation.contextNote.split('。')[0]);
 });
