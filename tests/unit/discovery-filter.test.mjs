@@ -29,6 +29,8 @@ for (const accessState of ['free', 'paid']) {
 
 for (const accessState of ['free', 'paid']) {
   for (const { key: filter } of discoveryFilters) {
+    // Quotation bodies require secure-content hydration, which this test does not perform.
+    if (filter === 'quotation') continue;
     test(`${accessState}/${filter}: seven distinct eligible cards, stable order and complete replacement`, () => {
       const options = { accessState, filter, historyIds: [], interests: ['interpersonal', 'work', 'life'], savedIds: [], savedTheoryIds: [], seed: '20261028:0', count: 7 };
       let previous = [];
@@ -49,6 +51,15 @@ for (const accessState of ['free', 'paid']) {
     });
   }
 }
+
+test('quotation filter matches the quotation section and theory still includes it', () => {
+  const quote = { type: 'theory', card: { subcategoryId: 'classics-thought-f' } };
+  const proverb = { type: 'theory', card: { subcategoryId: 'classics-thought-p' } };
+  assert.equal(matchesDiscoveryFilter(quote, 'quotation'), true);
+  assert.equal(matchesDiscoveryFilter(quote, 'theory'), true);
+  assert.equal(matchesDiscoveryFilter(proverb, 'quotation'), false);
+  assert.equal(matchesDiscoveryFilter({ type: 'technique', card: { categoryKey: 'life' } }, 'quotation'), false);
+});
 
 test('a small remaining pool reuses only enough old cards and stays in the chosen category', async () => {
   const { techniqueCards } = await import('../../src/data/catalog.ts');

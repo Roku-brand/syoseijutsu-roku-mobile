@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+
+const theories = JSON.parse(fs.readFileSync('src/data/generated/theories.json', 'utf8'));
+const quotes = theories.filter((item: any) => item.subcategoryId === 'classics-thought-f');
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+test('無料版では理論の下に格言と完全版の案内を表示する', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('home-deck-filter')).toBeEnabled({ timeout: 30000 });
+  await page.getByTestId('home-deck-filter').click();
+  const options = page.getByTestId('home-deck-filter-popup').getByRole('radio');
+  await expect(options).toHaveCount(6);
+  await expect(options.nth(4)).toContainText('理論');
+  await expect(options.nth(5)).toContainText('格言');
+  await expect(options.nth(5)).toContainText('完全版');
+  await options.nth(5).click();
+  await expect(page).toHaveURL(/\/upgrade/);
+  await expect(page.getByTestId('upgrade-item-context')).toContainText('格言');
+});
+
+test('完全版では格言だけを抽選し、シャッフルと復元ができる', async ({ page }) => {
+  const user = { id: '00000000-0000-4000-8000-000000000021', aud: 'authenticated', role: 'authenticated', email: 'ui-qa@example.invalid', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
+  const payload = Buffer.from(JSON.stringify({ sub: user.id, role: 'authenticated', exp: 4102444800 })).toString('base64url');
+  const session = { access_token: `eyJhbGciOiJIUzI1NiJ9.${payload}.test`, refresh_token: 'test-refresh', token_type: 'bearer', expires_at: 4102444800, expires_in: 3600, user };
+  const project = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? (process.env.PLAYWRIGHT_PERSONAL_SYNC_FIXTURE === '1' ? 'https://roku-sync-test.invalid' : 'https://example.supabase.co')).hostname.split('.')[0];
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: `sb-${project}-auth-token`, value: session });
+  await page.route('**/auth/v1/**', route => route.fulfill({ json: user }));
+  await page.route('**/functions/v1/**', route => {
+    if (route.request().url().includes('/access')) return route.fulfill({ json: { access: 'active', accessType: 'thirty_day', accessExpiresAt: '2099-01-01T00:00:00Z' } });
+    const type = new URL(route.request().url()).searchParams.get('type');
+    return route.fulfill({ json: { items: (type === 'theory' ? theories : []).map((item: any) => ({ content_type: type, content_id: item.tagId, payload: item })) } });
+  });
+  await page.goto('/');
+  await expect(page.getByTestId('home-deck-filter')).toBeEnabled({ timeout: 30000 });
+  await page.getByTestId('home-deck-filter').click();
+  const choice = page.getByTestId('home-deck-filter-quotation');
+  await expect(choice).toBeEnabled({ timeout: 30000 });
+  await expect(choice).not.toContainText('完全版');
+  await choice.click();
+  await expect(page.getByTestId('home-deck-filter')).toContainText('格言');
+  await expect(page.getByTestId('home-deck-title')).toContainText('格言');
+  const key = '@shoseijutsu-roku/discovery-deck/v1/paid';
+  const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key);
+  const before = await state();
+  const ids = new Set(quotes.map((item: any) => `theory:${item.tagId}`));
+  expect(before.order).toHaveLength(5);
+  expect(before.order.every((id: string) => ids.has(id))).toBe(true);
+  await page.getByTestId('home-discovery-refresh').click();
+  await expect.poll(async () => (await state()).round).toBe(before.round + 1);
+  const after = await state();
+  expect(after.order.every((id: string) => ids.has(id))).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('home-deck-filter')).toContainText('格言', { timeout: 30000 });
+  await expect.poll(async () => (await state()).order).toEqual(after.order);
+});

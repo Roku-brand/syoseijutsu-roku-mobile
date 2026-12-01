@@ -8,7 +8,7 @@ import { getTheoryCategoryLabel, getTheoryCoverSummary } from '@/data/theory-dis
 import { getPersonaPresentation } from '@/data/persona-presentation';
 import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
-import { personaRoute, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
+import { personaRoute, techniqueRoute, theoryRoute, upgradeRoute } from '@/navigation/app-routes';
 import { useHomeDiscovery, type HomeDeckCard, type HomeDeckCover } from '@/hooks/use-home-discovery';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
@@ -50,7 +50,7 @@ function imageFor(item: HomeDeckCard) {
 }
 
 function coverSummary({ group }: HomeDeckCover) {
-  if (group.type === 'theory') return `${group.name}をひもとく、5つの理論。`;
+  if (group.type === 'theory') return group.subcategoryId === 'classics-thought-f' ? '心に残る、5つの格言。' : `${group.name}をひもとく、5つの理論。`;
   if (group.name === '言い争いに負けない人') return '相手の勢いに流されず、自分の意見を落ち着いて伝える。';
   return getPersonaPresentation(group.name)?.subtitle || 'この人物像につながる、5つの処世術。';
 }
@@ -324,7 +324,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     {...(Platform.OS === 'web' ? { onKeyDown: (event: any) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); root.current?.focus(); navigate(event.key === 'ArrowLeft' ? -1 : 1); } } } : {})}>
     <View style={[styles.heading, !desktop && styles.mobileHeading, night && styles.nightHeading]}>
       <View style={[styles.headingCopy, night && styles.nightHeadingCopy]}><Text testID="home-deck-heading" accessibilityRole="header" style={[styles.headingTitle, night && styles.nightTitle]}>あなたにおすすめ</Text></View>
-      <View style={[styles.headingActions, night && styles.nightActions]}><DiscoveryFilterButton outlined={night} value={selectedFilter} disabled={busy || deck.loading} dimWhenDisabled={deck.loading} onChange={filter => { void shuffle(filter); }} />
+      <View style={[styles.headingActions, night && styles.nightActions]}><DiscoveryFilterButton outlined={night} value={selectedFilter} disabled={busy || deck.loading} dimWhenDisabled={deck.loading} quotationState={deck.quotationState} onChange={filter => { if (filter === 'quotation' && deck.quotationState === 'locked') router.push(upgradeRoute('theory', '格言')); else void shuffle(filter); }} />
       <DiscoveryActionButton testID="home-discovery-refresh" label="シャッフル" disabled={deck.loading || deck.error} dimWhenDisabled={deck.loading || deck.error} onPress={() => { void shuffle(); }} color={discoveryFilterColor(selectedFilter)}
         icon={<Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}><DiscoveryControlIcon name="refresh" color={colors.white} /></Animated.View>} />
       </View>
