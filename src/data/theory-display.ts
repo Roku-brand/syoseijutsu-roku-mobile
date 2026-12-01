@@ -48,6 +48,15 @@ export function getTheoryCoverSummary(summary: string): string {
   return sentenceEnd === -1 ? text : text.slice(0, sentenceEnd + 1);
 }
 
+/** 格言の表紙には引用文ではなく、その言葉の背景や意味を表示する。 */
+export function getTheoryReelSummary(theory: Pick<TheoryCard, 'summary' | 'quotation' | 'knowledgeType'>): string {
+  if (!theory.quotation && theory.knowledgeType !== 'aphorism') return getTheoryCoverSummary(theory.summary);
+  const note = normalizeDisplayText(theory.quotation?.contextNote);
+  if (note) return getTheoryCoverSummary(note);
+  const paragraphs = normalizeDisplayText(theory.summary).split(/\n\s*\n/);
+  return paragraphs.length > 1 ? getTheoryCoverSummary(paragraphs.slice(1).join('\n')) : '';
+}
+
 /** 概要の冒頭から、具体例を除いた最初の一文を取り出す。 */
 export function getRelatedDefinition(summary?: string | null): string {
   const opening = normalizeDisplayText(summary).split('\n', 1)[0] ?? '';

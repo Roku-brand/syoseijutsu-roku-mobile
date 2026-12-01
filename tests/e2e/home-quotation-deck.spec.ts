@@ -31,8 +31,12 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   expect(before.order.every((id: string) => ids.has(id))).toBe(true);
   await page.getByTestId('home-discovery-refresh').click();
   await expect.poll(async () => (await state()).round).toBe(before.round + 1);
+  const shuffled = await state();
   await turnDeck(page);
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
+  const firstQuote = quotes.find((item: any) => `theory:${item.tagId}` === shuffled.order[0]);
+  expect(firstQuote).toBeTruthy();
+  await expect(page.getByTestId('home-deck-essence')).toHaveText(firstQuote.quotation.contextNote.split(/[。！？!?]/)[0] + '。');
   await page.waitForTimeout(360);
   await page.getByTestId('home-deck-read-arrow').click();
   await expect(page).toHaveURL(/\/theory\//);
