@@ -58,7 +58,8 @@ type Catalog = ReturnType<typeof accessibleCatalog>;
 
 function draw(catalog: Catalog, filter: DiscoveryFilter, day: number, round = 0, previousGroup?: string): DeckState {
   const groups = [...catalog.groups.values()].filter(group => matchesDiscoveryFilter(catalog.items.get(group.order[0])!, filter));
-  const picked = drawHomeDeck(groups, HOME_DECK_SELECTION_SIZE, previousGroup);
+  const picked = drawHomeDeck(groups, HOME_DECK_SELECTION_SIZE, previousGroup, Math.random,
+    filter === 'all' ? group => group.type === 'theory' ? 'theory' : group.categoryId : undefined);
   return { day, round, filter, groupId: picked?.groupId ?? '', order: picked?.order ?? [], cursor: 0, offset: 0 };
 }
 
