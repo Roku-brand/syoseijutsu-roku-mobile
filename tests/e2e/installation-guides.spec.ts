@@ -58,9 +58,7 @@ for (const [width, height] of widths) {
       const art = page.getByTestId('guide-artwork');
       await expect(art).toBeVisible();
       if (index === 0) {
-        await expect(art.getByLabel('単純接触効果', { exact: true })).toBeVisible();
-        await expect(art.getByLabel('名残惜しいくらいで去る', { exact: true })).toBeVisible();
-        await expect(art).toContainText('印象がいい人');
+        for (const title of ['対人術', '仕事術', '人生術']) await expect(art.getByLabel(title, { exact: true })).toBeVisible();
       } else if (index === 1) {
         await expect(art).toContainText('短い接点を繰り返す');
         await expect(art).toContainText('ピーク・エンドの法則');

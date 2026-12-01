@@ -4,7 +4,7 @@ import { Animated, Easing, Image, PanResponder, Platform, Pressable, StyleSheet,
 import { useRouter } from 'expo-router';
 import { catalogTheme, colors, fonts } from '@/constants/theme';
 import { categoryMeta, getTechniqueDisplayId, getTheoryDisplayId, getTheoryCategoryTitle } from '@/data/catalog';
-import { getTheoryCategoryLabel, getTheoryCoverSummary } from '@/data/theory-display';
+import { getTheoryCategoryLabel, getTheoryReelSummary } from '@/data/theory-display';
 import { getPersonaPresentation } from '@/data/persona-presentation';
 import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
@@ -367,7 +367,7 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
   const context = cover ? (cover.group.type === 'theory' ? 'テーマ' : '人物像')
     : theoretical ? getTheoryCategoryLabel(content.card) || getTheoryCategoryTitle(content.card.categoryId) : content.card.subcategory.trim();
   const title = cover?.title ?? content.card.title;
-  const summary = cover ? coverSummary(cover) : theoretical ? getTheoryCoverSummary(content.card.summary) : content.card.essence || content.card.subtitle || '';
+  const summary = cover ? coverSummary(cover) : theoretical ? getTheoryReelSummary(content.card) : content.card.essence || content.card.subtitle || '';
   const linkLabel = cover ? `${cover.group.name}の${cover.group.type === 'theory' ? '理論一覧' : '人物像ページ'}を開く` : `${title}を読む`;
   const image = imageFor(item);
   useEffect(() => setFailed(false), [id, cover?.group.id]);

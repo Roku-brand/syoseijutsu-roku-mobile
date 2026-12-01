@@ -2,8 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui';
 import { SaveDiamond } from '@/components/save-diamond';
-import { categories, getTechniqueDisplayId, getTheoryDisplayId, techniqueById, theoryById } from '@/data/catalog';
-import { getTheoryCoverSummary } from '@/data/theory-display';
+import { categories, techniqueById, theoryById } from '@/data/catalog';
 import { fonts } from '@/constants/theme';
 
 const landscape = require('../../assets/welcome/guide-ink-plum.webp');
@@ -34,14 +33,7 @@ const cardFaces = ['#FCF2E4', '#FCF0DF', '#F6F0DD'];
 
 type Cover = { caption?: string; title: string; displayTitle?: string; note?: string; icon?: Icon | 'save' };
 function knowledgeCovers(): Cover[] {
-  const theory = theoryById.get('kb_004');
-  const technique = techniqueById.get('master336-071');
-  const persona = categories.flatMap(category => category.subcategories).find(entry => entry.name === '印象がいい人');
-  return [
-    { caption: theory ? `理論　${getTheoryDisplayId(theory)}` : '理論', title: theory?.title ?? '', displayTitle: theory?.title.replace(/^単純接触効果$/, '単純接触\n効果'), note: theory?.summary ? getTheoryCoverSummary(theory.summary) : undefined },
-    { caption: technique ? `${technique.categoryName}　${getTechniqueDisplayId(technique)}` : '処世術', title: technique?.title ?? '', displayTitle: technique?.title.replace(/^名残惜しいくらいで去る$/, '名残惜しい\nくらいで去る'), note: technique?.essence },
-    { caption: '人物像', title: persona?.name ?? '' },
-  ];
+  return [{ title: '対人術' }, { title: '仕事術' }, { title: '人生術' }];
 }
 
 export function GuideCovers({ width, variant }: { width: number; variant: 'knowledge' | 'personal' | 'complete' }) {
@@ -63,14 +55,14 @@ export function GuideCovers({ width, variant }: { width: number; variant: 'knowl
           <View style={[styles.spine, complete && styles.bookSpine, { backgroundColor: spineColor }]} />
           {complete ? <View aria-hidden style={styles.coverFrame} /> : null}
           {complete ? [16, 49, 81].map(top => <View key={top} aria-hidden style={[styles.binding, { top: `${top}%` }]} />) : null}
-          <View style={[styles.coverContent, variant !== 'knowledge' && styles.coverContentCentered, !complete && index === 0 && styles.leftCoverContent, !complete && index === 2 && styles.rightCoverContent]}>
+          <View style={[styles.coverContent, styles.coverContentCentered, !complete && index === 0 && styles.leftCoverContent, !complete && index === 2 && styles.rightCoverContent]}>
             {cover.caption ? <>
               <AppText maxFontSizeMultiplier={1.15} style={[styles.caption, { color: spineColor }]}>{cover.caption}</AppText>
               <View aria-hidden style={styles.goldRule} />
             </> : null}
             {cover.icon === 'save' ? <SaveDiamond saved /> : cover.icon ? <ArtIcon name={cover.icon} size={24} /> : null}
             <AppText accessibilityLabel={cover.title} maxFontSizeMultiplier={1.15} style={[styles.coverTitle, {
-              fontSize: complete ? width * .066 : width * (center ? .041 : .032),
+              fontSize: complete ? width * .066 : width * (variant === 'knowledge' ? (center ? .06 : .052) : (center ? .041 : .032)),
             }, complete && { textAlign: 'center', lineHeight: width * .085 }]}>
               {complete ? [...cover.title].join('\n') : cover.displayTitle ?? cover.title}
             </AppText>
