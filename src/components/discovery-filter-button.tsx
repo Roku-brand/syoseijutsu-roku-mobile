@@ -6,16 +6,17 @@ import { catalogTheme, colors, fonts } from '@/constants/theme';
 import { discoveryFilters, type DiscoveryFilter } from '@/data/discovery-filter';
 import { DiscoveryActionButton } from './discovery-action-button';
 
-export const discoveryFilterColor = (value: DiscoveryFilter) => value === 'all' ? colors.gold : value === 'theory' ? catalogTheme.theory.ink : catalogTheme.categoryBars[value];
+export const discoveryFilterColor = (value: DiscoveryFilter) => value === 'all' ? colors.gold : value === 'theory' || value === 'quotation' ? catalogTheme.theory.ink : catalogTheme.categoryBars[value];
 const descriptions: Record<DiscoveryFilter, string> = {
   all: '人物像または理論のテーマをおまかせで',
   interpersonal: '人との関わり方を、ひとつの人物像から',
   work: '仕事の進め方を、ひとつの人物像から',
   life: '生き方や考え方を、ひとつの人物像から',
   theory: '心理学など、ひとつのテーマから',
+  quotation: '心に残る言葉を、5つずつ',
 };
 
-export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true, onChange, outlined = false }: { value: DiscoveryFilter; disabled: boolean; dimWhenDisabled?: boolean; onChange: (value: DiscoveryFilter) => void; outlined?: boolean }) {
+export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true, onChange, outlined = false, quotationState = 'available' }: { value: DiscoveryFilter; disabled: boolean; dimWhenDisabled?: boolean; onChange: (value: DiscoveryFilter) => void; outlined?: boolean; quotationState?: 'available' | 'locked' | 'loading' | 'unavailable' }) {
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(-1);
   const { desktop } = useResponsiveLayout();
@@ -31,14 +32,14 @@ export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true,
         const index = choices.current.findIndex(node => node === event.target);
         if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
           event.preventDefault();
-          const next = event.key === 'Home' ? 0 : event.key === 'End' ? 4 : (index + (event.key === 'ArrowDown' ? 1 : 4)) % 5;
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? discoveryFilters.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : discoveryFilters.length - 1)) % discoveryFilters.length;
           choices.current[next]?.focus();
         }
       } } : {})}>
           <Text style={styles.subtitle}>ひとつの人物像やテーマから、毎回5枚を選びます。ホームの先頭で画面を下に引いて離すと、新しいデッキを引けます。</Text>
           <ScrollView {...scrollProps} accessibilityRole="radiogroup" accessibilityLabel="デッキの種類" style={styles.optionsScroll} contentContainerStyle={styles.options} showsVerticalScrollIndicator={false}>
-            {discoveryFilters.map((option, index) => <Pressable key={option.key} ref={node => { choices.current[index] = node; }} testID={`home-deck-filter-${option.key}`} accessibilityRole="radio" aria-checked={value === option.key} accessibilityState={{ checked: value === option.key }} onPress={() => { close(); if (value !== option.key) onChange(option.key); }} onFocus={() => setFocused(index)} onBlur={() => setFocused(-1)} style={({ pressed }) => [styles.option, value === option.key && styles.selected, focused === index && styles.focused, pressed && styles.pressed]}>
-              <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.label}</Text><Text style={styles.description}>{descriptions[option.key]}</Text></View>
+            {discoveryFilters.map((option, index) => <Pressable key={option.key} ref={node => { choices.current[index] = node; }} testID={`home-deck-filter-${option.key}`} accessibilityRole="radio" aria-checked={value === option.key} accessibilityState={{ checked: value === option.key, disabled: option.key === 'quotation' && (quotationState === 'loading' || quotationState === 'unavailable') }} disabled={option.key === 'quotation' && (quotationState === 'loading' || quotationState === 'unavailable')} onPress={() => { close(); if (value !== option.key) onChange(option.key); }} onFocus={() => setFocused(index)} onBlur={() => setFocused(-1)} style={({ pressed }) => [styles.option, value === option.key && styles.selected, focused === index && styles.focused, pressed && styles.pressed]}>
+              <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.label}{option.key === 'quotation' && quotationState === 'locked' ? '　完全版' : ''}</Text><Text style={styles.description}>{option.key === 'quotation' && quotationState === 'loading' ? '格言を読み込み中' : option.key === 'quotation' && quotationState === 'unavailable' ? '格言を読み込めませんでした' : descriptions[option.key]}</Text></View>
               <View style={[styles.radio, value === option.key && styles.radioSelected]}>{value === option.key ? <View style={styles.dot} /> : null}</View>
             </Pressable>)}
           </ScrollView>

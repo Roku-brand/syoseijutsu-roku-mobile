@@ -3,7 +3,7 @@ import { FREE_TECHNIQUE_IDS, FREE_THEORY_ID_SET } from '@/access/access-config';
 import { useAccess } from '@/access/access-state';
 import { categories, techniqueCards, theories } from '@/data/catalog';
 import { HOME_DECK_SELECTION_SIZE, HOME_DECK_SIZE } from '@/data/deck-motion';
-import { isDiscoveryFilter, matchesDiscoveryFilter, type DiscoveryFilter } from '@/data/discovery-filter';
+import { isDiscoveryFilter, isQuotation, matchesDiscoveryFilter, type DiscoveryFilter } from '@/data/discovery-filter';
 import { getHomeDayKey } from '@/data/home-brand-content';
 import { drawHomeDeck } from '@/data/home-deck-selection';
 import { HOME_RECOMMENDED_THEORY_IDS, readingContentId, type ReadingContent } from '@/data/reading-recommendations';
@@ -38,7 +38,7 @@ function accessibleCatalog(scope: string) {
     items.set(key, item);
   }
 
-  const readableTheories = theories.filter(card => HOME_RECOMMENDED_THEORY_IDS.has(card.tagId) && !isLockedTheoryShell(card) && (scope === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));
+  const readableTheories = theories.filter(card => (HOME_RECOMMENDED_THEORY_IDS.has(card.tagId) || isQuotation({ type: 'theory', card })) && !isLockedTheoryShell(card) && (scope === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));
   for (const section of groupTheorySections(readableTheories)) {
     if (section.subcategoryId === 'unassigned' || section.title === '分類確認中') continue;
     const { categoryId, categoryTitle, subcategoryId, title: name } = section;
@@ -177,6 +177,8 @@ export function useHomeDiscovery() {
   } : null;
   const items: (HomeDeckCard | null)[] = cover && ready ? [cover, ...ready.order.map(id => catalog.items.get(id) ?? null)] : [];
   const waitingForSecure = scope === 'paid' && (secureContentStatus === 'idle' || secureContentStatus === 'loading') && !cover;
-  return { items, filter: ready?.filter ?? 'all', cursor: ready?.cursor ?? 0, position: (ready?.offset ?? 0) + (ready?.cursor ?? 0),
+  const quotationAvailable = [...catalog.groups.values()].some(group => group.order.length >= HOME_DECK_SELECTION_SIZE && matchesDiscoveryFilter(catalog.items.get(group.order[0])!, 'quotation'));
+  const quotationState: 'available' | 'locked' | 'loading' | 'unavailable' = quotationAvailable ? 'available' : scope === 'free' ? 'locked' : secureContentStatus === 'error' || secureContentStatus === 'ready' ? 'unavailable' : 'loading';
+  return { items, quotationState, filter: ready?.filter ?? 'all', cursor: ready?.cursor ?? 0, position: (ready?.offset ?? 0) + (ready?.cursor ?? 0),
     loading: !ready || waitingForSecure, error: !!ready && !cover && !waitingForSecure, shuffle, move, retry: reload };
 }

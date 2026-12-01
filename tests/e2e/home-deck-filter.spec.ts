@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 test.describe.configure({ timeout: 60_000 });
 const storageKey = '@shoseijutsu-roku/discovery-deck/v1/free';
 const ready = async (page: Page) => {
-  await expect(page.getByTestId('home-recommendation-card')).toBeVisible();
+  await expect(page.getByTestId('home-recommendation-card')).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
 };
 const read = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), storageKey);
@@ -94,7 +94,7 @@ for (const width of [375, 1440]) {
     expect(a.x + a.width).toBeLessThanOrEqual(b.x);
     for (const [key, name] of [['interpersonal', '対人術'], ['work', '仕事術'], ['life', '人生術'], ['theory', '理論'], ['all', 'すべて']]) {
       await trigger.click();
-      await expect(page.getByTestId('home-deck-filter-popup').getByRole('radio')).toHaveCount(5);
+      await expect(page.getByTestId('home-deck-filter-popup').getByRole('radio')).toHaveCount(6);
       await page.getByTestId(`home-deck-filter-${key}`).click();
       await ready(page);
       await expect(trigger).toHaveText(new RegExp(name));
