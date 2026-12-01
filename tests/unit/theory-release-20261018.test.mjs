@@ -12,6 +12,8 @@ const full=read('src/data/generated/theories.json');
 const shells=read('src/data/generated/theories.public.json');
 const release=read('docs/content/theory-release-20261018-changes.json');
 const byId=new Map(full.map(t=>[t.tagId,t]));
+const freeQuotations=new Set(read('docs/content/free-quotations-20261201.json').map(row=>row.id));
+const restoredQuotationNumbers=full.filter(row=>freeQuotations.has(row.tagId)&&!reviewedDisplayIds('classics-thought').includes(row.displayId)).map(row=>row.displayId);
 const {validateTheoryForPublish}=await import('../../src/data/content-editor-schema.ts');
 const {normalizeSearchText,scoreSearchDocument}=await import('../../src/data/search-ranking.ts');
 const {getSearchResults}=await import('../../src/data/search-catalog.ts');
@@ -22,6 +24,7 @@ test('821 stable identities and original bodies survive, with only reviewed fiel
   assert.equal(before.length,821);
   for(const old of before){const now=byId.get(old.tagId);if(removedTheoryIds.has(old.tagId)){assert.equal(catalog.theoryById.get(old.tagId)?.tagId,catalogReviews.get(old.tagId).redirectTo);continue;}assert.ok(now,old.tagId);
     for(const key of Object.keys(old).filter(k=>!['aliases','relatedTheoryIds','displayId','displayOrder','sortOrder'].includes(k))) {
+      if(key==='accessTier'&&freeQuotations.has(old.tagId)){assert.equal(now.accessTier,'free');continue;}
       const reviewed=summaryReviews.get(old.tagId);
       if(key==='title'&&titleReviews.has(old.tagId)){const edit=titleReviews.get(old.tagId);assert.equal(edit.beforeTitle,old.title);assert.equal(now.title,edit.title);continue;}
       if(key==='summary'&&reviewed) {assert.equal(reviewed.beforeSummary,old.summary);assert.equal(now.summary,reviewed.summary);continue;}
@@ -55,8 +58,9 @@ test('dated generator is reproducible, idempotent and refuses later CMS data edi
 });
 
 test('release has exactly 124 distinct, sourced, editable cards in the six existing categories',()=>{
-  assert.equal(byId.size,latestCatalogReview.publishedCount+3);assert.equal(additions.length,124);
-  assert.deepEqual(Object.fromEntries(Object.keys(release.categories).map(id=>[id,full.filter(t=>t.categoryId===id).length])),{...latestCatalogReview.categories,strategy:latestCatalogReview.categories.strategy+3});
+  assert.equal(restoredQuotationNumbers.length,20);
+  assert.equal(byId.size,latestCatalogReview.publishedCount+3+restoredQuotationNumbers.length);assert.equal(additions.length,124);
+  assert.deepEqual(Object.fromEntries(Object.keys(release.categories).map(id=>[id,full.filter(t=>t.categoryId===id).length])),{...latestCatalogReview.categories,strategy:latestCatalogReview.categories.strategy+3,'classics-thought':latestCatalogReview.categories['classics-thought']+restoredQuotationNumbers.length});
   const sections=read('src/data/generated/theory-subcategories.json');assert.equal(sections.length,36);
   const retired=new Set(read('src/data/generated/retired-theory-ids.json'));
   for(const row of release.additions){
@@ -73,7 +77,7 @@ test('release has exactly 124 distinct, sourced, editable cards in the six exist
     const shell=shells.find(x=>x.tagId===t.tagId);assert.equal(shell.status,'locked');assert.equal(shell.summary,'');assert.equal(shell.provenance,undefined);assert.equal(shell.quotation,undefined);
   }
   for(const t of full)for(const id of t.relatedTheoryIds??[])assert.ok(byId.has(id)&&id!==t.tagId,`${t.tagId}/${id}`);
-  for(const category of Object.keys(release.categories))assert.deepEqual(full.filter(t=>t.categoryId===category).map(t=>t.displayId).sort((a,b)=>a-b),[...reviewedDisplayIds(category),...(category==='strategy'?[99,100,101]:[])]);
+  for(const category of Object.keys(release.categories))assert.deepEqual(full.filter(t=>t.categoryId===category).map(t=>t.displayId).sort((a,b)=>a-b),[...reviewedDisplayIds(category),...(category==='strategy'?[99,100,101]:category==='classics-thought'?restoredQuotationNumbers:[])]);
   for(const section of sections)assert.deepEqual(full.filter(t=>t.subcategoryId===section.id).map(t=>t.sortOrder),Array.from({length:full.filter(t=>t.subcategoryId===section.id).length},(_,i)=>i+1));
 });
 

@@ -133,6 +133,7 @@
         "kb_029",
         "kb_002",
         "kb_047",
+        "theory-22667bdf-940f-4226-b7ea-28a72128af6b",
         "kb_004",
         "kb_019",
         "kb_093",
@@ -145,7 +146,8 @@
         "kb_266",
         "kb_050",
         "kb_233",
-        "kb_053"
+        "kb_053",
+        "theory-62543145-f91d-448d-aece-2a44802164f8"
       ]
     },
     "work": {
@@ -267,6 +269,8 @@
       ],
       "theoryIds": [
         "kb_268",
+        "theory-c83321fd-d076-4d5c-b270-6af925c204a5",
+        "theory-d15357a9-73da-4286-859e-91a7ebcb5f85",
         "kb_618",
         "kb_612",
         "kb_029",
@@ -275,6 +279,7 @@
         "kb_266",
         "kb_617",
         "kb_626",
+        "theory-4a83dca9-828a-4f93-8c7c-f945b36de56a",
         "kb_092",
         "kb_299",
         "kb_287",
@@ -796,6 +801,62 @@
       "knowledgeType": "principle"
     },
     {
+      "tagId": "theory-22667bdf-940f-4226-b7ea-28a72128af6b",
+      "title": "「友人の片目が不自由なら、私はその人を横顔から見る。」",
+      "summary": "「友人の片目が不自由なら、私はその人を横顔から見る。」\n— ジョゼフ・ジュベール\nパンセ・エセー・マクシム\n\n友人の欠点ばかりを見ず、見る角度を変えて受け入れるという教え。\n一つの特徴を相手全体に広げず、見方を選ぶ態度を比喩で表している。害のある行動まで見過ごすこととは分け、その人のよさと具体的な困り事を両方見る。",
+      "categoryId": "classics-thought",
+      "categoryTitle": "古典・思想",
+      "subcategoryId": "classics-thought-f",
+      "subcategoryTitle": "格言",
+      "sortOrder": 16,
+      "canonicalId": "theory-22667bdf-940f-4226-b7ea-28a72128af6b",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [],
+      "relatedTheoryIds": [
+        "kb_403"
+      ],
+      "displayId": 87,
+      "displayOrder": 87,
+      "provenance": {
+        "note": "原語本文を照合した独自訳。 文学的・思想的な洞察であり、実証的な証拠とは区別する。",
+        "works": [
+          "パンセ・エセー・マクシム"
+        ],
+        "period": "1842年（原典・参照版）",
+        "status": "確認済み",
+        "sources": [
+          {
+            "url": "https://fr.wikisource.org/wiki/Pensées,_essais_et_maximes_(Joubert)/Texte_entier",
+            "title": "パンセ・エセー・マクシム（原典本文）"
+          }
+        ],
+        "attribution": "ジョゼフ・ジュベール"
+      },
+      "accessTier": "free",
+      "knowledgeType": "aphorism",
+      "quotation": {
+        "work": "パンセ・エセー・マクシム",
+        "author": "ジョゼフ・ジュベール",
+        "locator": "序題「著者自身による肖像」",
+        "checkedOn": "2026-10-15",
+        "sourceUrls": [
+          "https://fr.wikisource.org/wiki/Pensées,_essais_et_maximes_(Joubert)/Texte_entier"
+        ],
+        "candidateId": "41",
+        "contextNote": "友人の欠点ばかりを見ず、見る角度を変えて受け入れるという教え。\n一つの特徴を相手全体に広げず、見方を選ぶ態度を比喩で表している。害のある行動まで見過ごすこととは分け、その人のよさと具体的な困り事を両方見る。",
+        "rightsBasis": "著者1824年没、原語作品は1842年までに公表済み。日本の旧保護期間に戦時加算の最大約11年を安全側に加えても2018年より前に満了し、延長による復活なし。原語本文のみ使用し現代の翻訳・編集文を除外。日本語は独自訳。",
+        "originalText": "Quand mes amis sont borgnes, je les regarde de profil.",
+        "rightsStatus": "cleared",
+        "verification": "verified",
+        "authorDeathYear": 1824,
+        "publicationYear": 1842,
+        "translationKind": "independent_translation",
+        "translationText": "友人の片目が不自由なら、私はその人を横顔から見る。",
+        "originalLanguage": "fr"
+      }
+    },
+    {
       "tagId": "kb_004",
       "title": "単純接触効果",
       "summary": "繰り返し接するうちに、親しみや好意が増しやすくなること。もともと不快に感じている場合は、逆効果にもなる。",
@@ -1257,6 +1318,62 @@
       "knowledgeType": "method"
     },
     {
+      "tagId": "theory-62543145-f91d-448d-aece-2a44802164f8",
+      "title": "「人間の罪のなかで、私が何より憎むのは不機嫌だ。」",
+      "summary": "「人間の罪のなかで、私が何より憎むのは不機嫌だ。」\n— ゲーテ\n若きウェルテルの悩み\n\n自分の不機嫌が、周囲の楽しみや安心まで損なうという戒め。\n不機嫌を周囲へ向けると、事情を知らない人まで緊張させることがある。つらさを隠す義務ではなく、休む、離れる、状態を言葉で伝えるなどの扱い方を考えられる。",
+      "categoryId": "classics-thought",
+      "categoryTitle": "古典・思想",
+      "subcategoryId": "classics-thought-f",
+      "subcategoryTitle": "格言",
+      "sortOrder": 6,
+      "canonicalId": "theory-62543145-f91d-448d-aece-2a44802164f8",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [],
+      "relatedTheoryIds": [
+        "kb_023"
+      ],
+      "displayId": 77,
+      "displayOrder": 77,
+      "provenance": {
+        "note": "原語本文を照合した独自訳。 文学的・思想的な洞察であり、実証的な証拠とは区別する。",
+        "works": [
+          "若きウェルテルの悩み"
+        ],
+        "period": "1774年（原典・参照版）",
+        "status": "確認済み",
+        "sources": [
+          {
+            "url": "https://www.gutenberg.org/cache/epub/2407/pg2407-images.html",
+            "title": "若きウェルテルの悩み（原典本文）"
+          }
+        ],
+        "attribution": "ゲーテ"
+      },
+      "accessTier": "free",
+      "knowledgeType": "aphorism",
+      "quotation": {
+        "work": "若きウェルテルの悩み",
+        "author": "ゲーテ",
+        "locator": "第1部、7月30日の書簡。ウェルテルがアルベルトの気質を語る箇所",
+        "checkedOn": "2026-10-15",
+        "sourceUrls": [
+          "https://www.gutenberg.org/cache/epub/2407/pg2407-images.html"
+        ],
+        "candidateId": "17",
+        "contextNote": "自分の不機嫌が、周囲の楽しみや安心まで損なうという戒め。\n不機嫌を周囲へ向けると、事情を知らない人まで緊張させることがある。つらさを隠す義務ではなく、休む、離れる、状態を言葉で伝えるなどの扱い方を考えられる。",
+        "rightsBasis": "著者1832年没、原語作品は1774年までに公表済み。日本の旧保護期間に戦時加算の最大約11年を安全側に加えても2018年より前に満了し、延長による復活なし。原語本文のみ使用し現代の翻訳・編集文を除外。日本語は独自訳。",
+        "originalText": "und du weißt, das ist die Sünde, die ich ärger hasse am Menschen als alle andre.",
+        "rightsStatus": "cleared",
+        "verification": "verified",
+        "authorDeathYear": 1832,
+        "publicationYear": 1774,
+        "translationKind": "independent_translation",
+        "translationText": "人間の罪のなかで、私が何より憎むのは不機嫌だ。",
+        "originalLanguage": "de"
+      }
+    },
+    {
       "tagId": "kb_190",
       "title": "計画錯誤",
       "summary": "作業に必要な時間や費用を、実際より少なく見積もること。\n作業そのものの時間だけを数え、確認ややり直しの時間を見込まない場合など。",
@@ -1572,6 +1689,118 @@
       "knowledgeType": "unspecified"
     },
     {
+      "tagId": "theory-c83321fd-d076-4d5c-b270-6af925c204a5",
+      "title": "「人は、自分が幸福だと知らないから不幸なのだ。ただそれだけのために。」",
+      "summary": "「人は、自分が幸福だと知らないから不幸なのだ。ただそれだけのために。」\n— ドストエフスキー\n悪霊\n\nすでにある幸せに気づかないことが、不幸を感じる理由になるという言葉。\n欠けているものに注意が向くと、すでに支えてくれる日常が見えにくくなる。現実の苦しみを気の持ちようで片づけず、今ある支えも見直す問いとして受け取れる。",
+      "categoryId": "classics-thought",
+      "categoryTitle": "古典・思想",
+      "subcategoryId": "classics-thought-f",
+      "subcategoryTitle": "格言",
+      "sortOrder": 4,
+      "canonicalId": "theory-c83321fd-d076-4d5c-b270-6af925c204a5",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [],
+      "relatedTheoryIds": [
+        "kb_236"
+      ],
+      "displayId": 75,
+      "displayOrder": 75,
+      "provenance": {
+        "note": "原語本文を照合した独自訳。 文学的・思想的な洞察であり、実証的な証拠とは区別する。",
+        "works": [
+          "悪霊"
+        ],
+        "period": "1872年（原典・参照版）",
+        "status": "確認済み",
+        "sources": [
+          {
+            "url": "https://ru.wikisource.org/wiki/Бесы_(Достоевский)/Часть_2/Глава_1",
+            "title": "悪霊（原典本文）"
+          }
+        ],
+        "attribution": "ドストエフスキー"
+      },
+      "accessTier": "free",
+      "knowledgeType": "aphorism",
+      "quotation": {
+        "work": "悪霊",
+        "author": "ドストエフスキー",
+        "locator": "第2部第1章「夜」、キリーロフの台詞",
+        "checkedOn": "2026-10-15",
+        "sourceUrls": [
+          "https://ru.wikisource.org/wiki/Бесы_(Достоевский)/Часть_2/Глава_1"
+        ],
+        "candidateId": "14",
+        "contextNote": "すでにある幸せに気づかないことが、不幸を感じる理由になるという言葉。\n欠けているものに注意が向くと、すでに支えてくれる日常が見えにくくなる。現実の苦しみを気の持ちようで片づけず、今ある支えも見直す問いとして受け取れる。",
+        "rightsBasis": "著者1881年没、原語作品は1872年までに公表済み。日本の旧保護期間に戦時加算の最大約11年を安全側に加えても2018年より前に満了し、延長による復活なし。原語本文のみ使用し現代の翻訳・編集文を除外。日本語は独自訳。",
+        "originalText": "Человек несчастлив потому, что не знает, что он счастлив; только потому.",
+        "rightsStatus": "cleared",
+        "verification": "verified",
+        "authorDeathYear": 1881,
+        "publicationYear": 1872,
+        "translationKind": "independent_translation",
+        "translationText": "人は、自分が幸福だと知らないから不幸なのだ。ただそれだけのために。",
+        "originalLanguage": "ru"
+      }
+    },
+    {
+      "tagId": "theory-d15357a9-73da-4286-859e-91a7ebcb5f85",
+      "title": "「コロンブスが幸福だったのは、アメリカを発見したときではなく、発見しつつあったときだ。」",
+      "summary": "「コロンブスが幸福だったのは、アメリカを発見したときではなく、発見しつつあったときだ。」\n— ドストエフスキー\n白痴\n\n幸福は到達した瞬間より、発見へ向かう過程にもあるという言葉。\n目標へ近づく手応えや、知らないことを知る喜びにも価値がある。結果が出るまで生活を保留せず、途中の発見を味わう視点として読める。",
+      "categoryId": "classics-thought",
+      "categoryTitle": "古典・思想",
+      "subcategoryId": "classics-thought-f",
+      "subcategoryTitle": "格言",
+      "sortOrder": 12,
+      "canonicalId": "theory-d15357a9-73da-4286-859e-91a7ebcb5f85",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [],
+      "relatedTheoryIds": [
+        "kb_268"
+      ],
+      "displayId": 83,
+      "displayOrder": 83,
+      "provenance": {
+        "note": "原語本文を照合した独自訳。 文学的・思想的な洞察であり、実証的な証拠とは区別する。",
+        "works": [
+          "白痴"
+        ],
+        "period": "1868年（原典・参照版）",
+        "status": "確認済み",
+        "sources": [
+          {
+            "url": "https://ru.wikisource.org/wiki/Идиот_(Достоевский)/Часть_III/Глава_V",
+            "title": "白痴（原典本文）"
+          }
+        ],
+        "attribution": "ドストエフスキー"
+      },
+      "accessTier": "free",
+      "knowledgeType": "aphorism",
+      "quotation": {
+        "work": "白痴",
+        "author": "ドストエフスキー",
+        "locator": "第3部第5章、イッポリートの「弁明」",
+        "checkedOn": "2026-10-15",
+        "sourceUrls": [
+          "https://ru.wikisource.org/wiki/Идиот_(Достоевский)/Часть_III/Глава_V"
+        ],
+        "candidateId": "33",
+        "contextNote": "幸福は到達した瞬間より、発見へ向かう過程にもあるという言葉。\n目標へ近づく手応えや、知らないことを知る喜びにも価値がある。結果が出るまで生活を保留せず、途中の発見を味わう視点として読める。",
+        "rightsBasis": "著者1881年没、原語作品は1868年までに公表済み。日本の旧保護期間に戦時加算の最大約11年を安全側に加えても2018年より前に満了し、延長による復活なし。原語本文のみ使用し現代の翻訳・編集文を除外。日本語は独自訳。",
+        "originalText": "О, будьте уверены, что Колумб был счастлив не тогда, когда открыл Америку, а когда открывал ее;",
+        "rightsStatus": "cleared",
+        "verification": "verified",
+        "authorDeathYear": 1881,
+        "publicationYear": 1868,
+        "translationKind": "independent_translation",
+        "translationText": "コロンブスが幸福だったのは、アメリカを発見したときではなく、発見しつつあったときだ。",
+        "originalLanguage": "ru"
+      }
+    },
+    {
       "tagId": "kb_618",
       "title": "「足るを知る者は富む」",
       "summary": "すでにあるものに目を向け、十分だと知ることが豊かさになるという教え。\n欲しいものを増やし続ける前に、今使えている時間や支えを数え直す。現状への不満を禁じるのでなく、何があれば十分かを自分で決める視点。",
@@ -1759,6 +1988,60 @@
       },
       "accessTier": "free",
       "knowledgeType": "thought"
+    },
+    {
+      "tagId": "theory-4a83dca9-828a-4f93-8c7c-f945b36de56a",
+      "title": "「自由は山頂の空気に似ている。どちらも弱い者には堪えることはできない。」",
+      "summary": "「自由は山頂の空気に似ている。どちらも弱い者には堪えることはできない。」\n— 芥川龍之介\n侏儒の言葉\n\n自由には、選択の喜びだけでなく、結果を引き受ける責任もあるという言葉。\n自由を望むとき、選べる喜びとともに、迷いや結果の負担も考えさせる。弱い人に自由は不要という結論ではなく、自由を支える力や助けも問う言葉として読める。",
+      "categoryId": "classics-thought",
+      "categoryTitle": "古典・思想",
+      "subcategoryId": "classics-thought-f",
+      "subcategoryTitle": "格言",
+      "sortOrder": 2,
+      "canonicalId": "theory-4a83dca9-828a-4f93-8c7c-f945b36de56a",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [],
+      "relatedTheoryIds": [],
+      "displayId": 73,
+      "displayOrder": 73,
+      "provenance": {
+        "note": "原文を照合し、表記整理した箇所は原文を別記。 文学的・思想的な洞察であり、実証的な証拠とは区別する。",
+        "works": [
+          "侏儒の言葉"
+        ],
+        "period": "1927年（原典・参照版）",
+        "status": "確認済み",
+        "sources": [
+          {
+            "url": "https://www.aozora.gr.jp/cards/000879/files/43751_27955.html",
+            "title": "侏儒の言葉（原典本文）"
+          }
+        ],
+        "attribution": "芥川龍之介"
+      },
+      "accessTier": "free",
+      "knowledgeType": "aphorism",
+      "quotation": {
+        "work": "侏儒の言葉",
+        "author": "芥川龍之介",
+        "locator": "「自由」・「又」",
+        "checkedOn": "2026-10-15",
+        "sourceUrls": [
+          "https://www.aozora.gr.jp/cards/000879/files/43751_27955.html"
+        ],
+        "candidateId": "09",
+        "contextNote": "自由には、選択の喜びだけでなく、結果を引き受ける責任もあるという言葉。\n自由を望むとき、選べる喜びとともに、迷いや結果の負担も考えさせる。弱い人に自由は不要という結論ではなく、自由を支える力や助けも問う言葉として読める。",
+        "rightsBasis": "著者1927年没。日本語原著は1927年までに公表済み。旧法の死後50年期間が2018年以前に満了し復活しない。日本著作物のため戦時加算なし。底本の新しい解説・校注を使用しない。",
+        "originalText": "自由は山巓の空気に似てゐる。どちらも弱い者には堪えることは出来ない。",
+        "rightsStatus": "cleared",
+        "verification": "verified",
+        "authorDeathYear": 1927,
+        "publicationYear": 1927,
+        "translationKind": "classical_transcription",
+        "translationText": "自由は山頂の空気に似ている。どちらも弱い者には堪えることはできない。",
+        "originalLanguage": "ja"
+      }
     },
     {
       "tagId": "kb_632",

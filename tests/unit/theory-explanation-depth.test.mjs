@@ -9,6 +9,7 @@ const after = read('src/data/generated/theories.json');
 const review = read('docs/content/theory-depth-review-20261023.json');
 const reviewedIds = new Set(before.map(theory => theory.tagId));
 const changes = new Map(review.changes.map(row => [row.id, row]));
+const freeQuotations = new Set(read('docs/content/free-quotations-20261201.json').map(row => row.id));
 const body = theory => theory.quotation?.contextNote ?? theory.summary;
 const count = value => (value.match(/[。！？]/g) ?? []).length;
 
@@ -17,7 +18,7 @@ test('every short explanation gains context while definitions, quotations and id
   assert.equal(new Set(review.changes.map(row => row.addition)).size, changes.size);
   for (const old of before) {
     const live = after.find(row => row.tagId === old.tagId);
-    const current = live && { ...live, relatedTheoryIds: live.relatedTheoryIds.filter(id => reviewedIds.has(id)) };
+    const current = live && { ...live, ...(freeQuotations.has(live.tagId) ? { accessTier: old.accessTier } : {}), relatedTheoryIds: live.relatedTheoryIds.filter(id => reviewedIds.has(id)) };
     const edit = changes.get(old.tagId);
     assert.ok(current && count(body(current)) >= 2, old.tagId);
     if (!edit) { assert.deepEqual(current, old); continue; }
