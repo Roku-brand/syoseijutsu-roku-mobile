@@ -20,6 +20,7 @@ const rollback = fs.readFileSync('docs/content/theory-practical-rollback-2026102
 const quoteGuard = fs.readFileSync('supabase/migrations/20261015174824_theory_quote_headlines.sql', 'utf8')
   .match(/CREATE OR REPLACE FUNCTION public\.validate_quotation_metadata\(\)[\s\S]*?end \$function\$\s*;/i)[0];
 const json = value => "'" + JSON.stringify(value).replaceAll("'", "''") + "'::jsonb";
+const freeQuotations = new Set(readJson('docs/content/free-quotations-20261201.json').map(row => row.id));
 
 test('945 explanations match review; identity, access, links, provenance and approved quotation text are preserved', () => {
   assert.equal(review.changes.length, 945);
@@ -34,7 +35,7 @@ test('945 explanations match review; identity, access, links, provenance and app
     assert.equal(theory.summary, summaryReviews.get(row.id)?.summary??current.summary, row.id);
     assert.notEqual(row.beforeSummary, row.summary, row.id);
     assert.equal(theory.title, latestTitleReviews.get(row.id)?.title ?? row.title, row.id);
-    assert.equal(unchangedFieldsHash({ ...(approved?.before??theory), title: row.title }), row.unchangedFieldsSha256, row.id);
+    assert.equal(unchangedFieldsHash({ ...(approved?.before??theory), ...(freeQuotations.has(row.id) ? { accessTier: 'complete' } : {}), title: row.title }), row.unchangedFieldsSha256, row.id);
     if (row.quotation) {
       const { contextNote: oldNote, ...oldQuote } = row.beforeQuotation;
       const { contextNote: newNote, ...newQuote } = theory.quotation;

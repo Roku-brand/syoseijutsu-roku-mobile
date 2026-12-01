@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { turnDeck } from './deck-helpers';
 import fs from 'node:fs';
 
 const theories = JSON.parse(fs.readFileSync('src/data/generated/theories.json', 'utf8'));
@@ -9,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('無料版では理論の下に格言と完全版の案内を表示する', async ({ page }) => {
+test('無料版で格言を選び、シャッフルして詳細を読める', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('home-deck-filter')).toBeEnabled({ timeout: 30000 });
   await page.getByTestId('home-deck-filter').click();
@@ -17,10 +18,26 @@ test('無料版では理論の下に格言と完全版の案内を表示する',
   await expect(options).toHaveCount(6);
   await expect(options.nth(4)).toContainText('理論');
   await expect(options.nth(5)).toContainText('格言');
-  await expect(options.nth(5)).toContainText('完全版');
+  await expect(options.nth(5)).not.toContainText('完全版');
+  await expect(page.getByTestId('home-deck-filter-popup').getByText('処世術', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('home-deck-filter-popup').getByText('知識', { exact: true })).toBeVisible();
   await options.nth(5).click();
-  await expect(page).toHaveURL(/\/upgrade/);
-  await expect(page.getByTestId('upgrade-item-context')).toContainText('格言');
+  await expect(page.getByTestId('home-deck-filter')).toContainText('格言');
+  const key = '@shoseijutsu-roku/discovery-deck/v1/free';
+  const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key);
+  const before = await state();
+  const ids = new Set(quotes.map((item: any) => `theory:${item.tagId}`));
+  expect(before.order).toHaveLength(5);
+  expect(before.order.every((id: string) => ids.has(id))).toBe(true);
+  await page.getByTestId('home-discovery-refresh').click();
+  await expect.poll(async () => (await state()).round).toBe(before.round + 1);
+  await turnDeck(page);
+  await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
+  await page.waitForTimeout(360);
+  await page.getByTestId('home-deck-read-arrow').click();
+  await expect(page).toHaveURL(/\/theory\//);
+  await expect(page.getByTestId('theory-title')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId('upgrade-item-context')).toHaveCount(0);
 });
 
 test('完全版では格言だけを抽選し、シャッフルと復元ができる', async ({ page }) => {

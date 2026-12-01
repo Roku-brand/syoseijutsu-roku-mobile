@@ -5,11 +5,11 @@ const { buildReadingRecommendations, HOME_RECOMMENDED_THEORY_IDS, readingContent
 const { discoveryFilters, matchesDiscoveryFilter } = await import('../../src/data/discovery-filter.ts');
 const { FREE_TECHNIQUE_IDS, FREE_THEORY_ID_SET } = await import('../../src/access/access-config.ts');
 
-test('the theory selection contains 299 existing IDs without changing free access', async () => {
+test('the theory selection contains 299 existing IDs and reviewed quotations are free', async () => {
   const { theoryById } = await import('../../src/data/catalog.ts');
   assert.equal(HOME_RECOMMENDED_THEORY_IDS.size, 299);
   assert.ok([...HOME_RECOMMENDED_THEORY_IDS].every(id => theoryById.get(id)?.tagId === id));
-  assert.equal([...HOME_RECOMMENDED_THEORY_IDS].filter(id => FREE_THEORY_ID_SET.has(id)).length, 110);
+  assert.equal([...HOME_RECOMMENDED_THEORY_IDS].filter(id => FREE_THEORY_ID_SET.has(id)).length, 122);
 });
 
 for (const accessState of ['free', 'paid']) {
@@ -29,17 +29,16 @@ for (const accessState of ['free', 'paid']) {
 
 for (const accessState of ['free', 'paid']) {
   for (const { key: filter } of discoveryFilters) {
-    // Quotation bodies require secure-content hydration, which this test does not perform.
-    if (filter === 'quotation') continue;
     test(`${accessState}/${filter}: seven distinct eligible cards, stable order and complete replacement`, () => {
-      const options = { accessState, filter, historyIds: [], interests: ['interpersonal', 'work', 'life'], savedIds: [], savedTheoryIds: [], seed: '20261028:0', count: 7 };
+      const count = filter === 'quotation' ? 5 : 7;
+      const options = { accessState, filter, historyIds: [], interests: ['interpersonal', 'work', 'life'], savedIds: [], savedTheoryIds: [], seed: '20261028:0', count };
       let previous = [];
       for (let round = 0; round < 6; round++) {
         const input = { ...options, seed: `20261028:${round}`, excludeIds: previous };
         const cards = buildReadingRecommendations(input);
         const ids = cards.map(item => `${item.type}:${readingContentId(item)}`);
-        assert.equal(cards.length, 7);
-        assert.equal(new Set(ids).size, 7);
+        assert.equal(cards.length, count);
+        assert.equal(new Set(ids).size, count);
         assert.ok(cards.every(item => matchesDiscoveryFilter(item, filter)));
         assert.ok(cards.every(item => item.type !== 'theory' || HOME_RECOMMENDED_THEORY_IDS.has(item.card.tagId)));
         assert.deepEqual(buildReadingRecommendations(input), cards);

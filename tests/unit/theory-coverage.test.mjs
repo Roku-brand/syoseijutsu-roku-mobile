@@ -12,6 +12,7 @@ const sections = read('src/data/generated/theory-subcategories.json');
 const retired=new Set(read('src/data/generated/retired-theory-ids.json'));
 const workChanges=read('docs/content/work-theory-link-review-20261015.json');
 const byId = new Map(cards.map(t => [t.tagId, t]));
+const freeQuotations = new Set(read('docs/content/free-quotations-20261201.json').map(row => row.id));
 
 test('coverage expands named gaps with distinct concepts and full sources', () => {
   assert.equal(cards.length, read('src/data/content-scope.json').complete.theories);
@@ -46,6 +47,7 @@ test('historical content, aliases, access and stable identities survive expansio
     const t = byId.get(old.tagId);
     assert.ok(t);
     for (const key of ['title', 'summary', 'categoryId', 'categoryTitle', 'provenance', 'aliases', 'canonicalId', 'legacyIds', 'mergedFromIds', 'accessTier']) {
+      if (key === 'accessTier' && freeQuotations.has(t.tagId)) { assert.equal(t.accessTier, 'free'); continue; }
       if(!['title','summary'].includes(key)&&catalogReviews.get(t.tagId)?.fields.includes(key)){assert.deepEqual(t[key],catalogReviews.get(t.tagId).after[key]);continue;}
       if (old.tagId==='kb_002' && ['title','aliases'].includes(key)) { assert.ok(t.aliases.includes(old.title)); continue; }
       if (old.tagId==='kb_595' && ['title','summary','provenance','aliases'].includes(key)) { assert.ok(t.quotation); continue; }
@@ -127,6 +129,6 @@ test('public shells remain searchable while paid summaries and sources stay priv
   }
   const oldScope = read('docs/content/theory-coverage-20261015-scope-before.json');
   const scope = read('src/data/content-scope.json');
-  assert.deepEqual(new Set(scope.freeTheoryIds), new Set(oldScope.freeTheoryIds.filter(id=>!retired.has(id))));
-  assert.equal(shells.filter(t => t.summary).length, 141);
+  assert.deepEqual(new Set(scope.freeTheoryIds), new Set([...oldScope.freeTheoryIds.filter(id=>!retired.has(id)), ...freeQuotations]));
+  assert.equal(shells.filter(t => t.summary).length, 180);
 });

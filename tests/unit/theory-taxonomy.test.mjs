@@ -31,6 +31,7 @@ const {getSearchResults}=await import('../../src/data/search-catalog.ts');
 const before=JSON.parse(fs.readFileSync(path.join(root,'docs/content/theory-taxonomy-before.json'),'utf8'));
 const after=JSON.parse(fs.readFileSync(path.join(root,'docs/content/theory-taxonomy-after.json'),'utf8'));
 const scope=JSON.parse(fs.readFileSync(path.join(root,'src/data/content-scope.json'),'utf8'));
+const freeQuotations=new Set(JSON.parse(fs.readFileSync(path.join(root,'docs/content/free-quotations-20261201.json'),'utf8')).map(row=>row.id));
 const retired=new Set(JSON.parse(fs.readFileSync(path.join(root,'src/data/generated/retired-theory-ids.json'),'utf8')));
 const preReform=JSON.parse(fs.readFileSync(path.join(root,'docs/content/theory-coverage-20261015-catalog-before.json'),'utf8'));
 const canonicalBefore=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/theory-reform-catalog-before.json'),'utf8')).theories;
@@ -235,6 +236,7 @@ test('new complete-edition theories are searchable shells and hydrate without ch
  for(const old of snapshot.theories.filter(t=>t.status==='published'&&!retired.has(t.id)&&!removedTheoryIds.has(t.id))) {
   const now=current.find(t=>t.tagId===old.id);
   for(const [sourceKey,cardKey] of [['title','title'],['summary','summary'],['category_id','categoryId'],['access_tier','accessTier']]){
+   if(cardKey==='accessTier'&&freeQuotations.has(old.id)){assert.equal(now.accessTier,'free');continue;}
    if(old.id==='kb_002'&&cardKey==='title'){assert.ok(now.aliases.includes(old.title));continue;}
    if(old.id==='kb_595'&&['title','summary'].includes(cardKey)){assert.ok(now.quotation);continue;}
    const reviewed=summaryReviews.get(old.id);
@@ -262,7 +264,7 @@ test('display IDs follow the current taxonomy order within every major while all
  for(const category of catalog.theoryCategoryOrder) {
   const rows=catalog.theories.filter(t=>t.categoryId===category);
   assert.equal(new Set(rows.map(t=>t.displayId)).size,rows.length);
-  const addedIds=category==='strategy'?[99,100,101]:[];
+  const addedIds=category==='strategy'?[99,100,101]:category==='classics-thought'?current.filter(row=>freeQuotations.has(row.tagId)&&!reviewedDisplayIds(category).includes(row.displayId)).map(row=>row.displayId):[];
   assert.deepEqual(rows.map(row=>row.displayId).sort((a,b)=>a-b),[...reviewedDisplayIds(category),...addedIds]);
   for(const row of rows)assert.ok(catalog.getTheoryDisplayId(row).endsWith('-'+String(row.displayId).padStart(3,'0')));
  }

@@ -8,6 +8,22 @@
     "priority": 22
   },
   {
+    "sourceId": "kb_051",
+    "targetId": "theory-8bc430c4-f80e-4e74-bb04-aca4a0d9c8bf",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "箴言集の言葉を、アサーション理論と同じ主題を考える別の視点として読む。格言が理論の実証的証拠であることは意味しない。",
+    "priority": 246
+  },
+  {
+    "sourceId": "kb_063",
+    "targetId": "theory-b16cc75c-68d0-4873-b989-2ed788bd404b",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "ドリアン・グレイの肖像の言葉を、同調効果と同じ主題を考える別の視点として読む。格言が理論の実証的証拠であることは意味しない。",
+    "priority": 210
+  },
+  {
     "sourceId": "kb_064",
     "targetId": "kb_402",
     "type": "contrasts",
@@ -22,6 +38,14 @@
     "reviewStatus": "confirmed",
     "rationale": "人が多い場で助けにくくなる現象を、責任が一人に定まらないという視点から読む。",
     "priority": 80
+  },
+  {
+    "sourceId": "kb_092",
+    "targetId": "theory-a70e3a53-86c5-45e0-afb4-97e081936b53",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "ハムレットの言葉を、境界線理論と同じ主題を考える別の視点として読む。格言が理論の実証的証拠であることは意味しない。",
+    "priority": 249
   },
   {
     "sourceId": "kb_104",
@@ -94,6 +118,22 @@
     "reviewStatus": "legacy",
     "rationale": "既存の関連理論。関係種別は未確認。",
     "priority": 100
+  },
+  {
+    "sourceId": "kb_268",
+    "targetId": "theory-acb4311e-b6ca-416c-8d06-06cff53444b2",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "マルドッシュ（初期詩集）の言葉を、快楽順応と同じ主題を考える別の視点として読む。格言が理論の実証的証拠であることは意味しない。",
+    "priority": 227
+  },
+  {
+    "sourceId": "kb_268",
+    "targetId": "theory-d15357a9-73da-4286-859e-91a7ebcb5f85",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "白痴の言葉を、快楽順応と同じ主題を考える別の視点として読む。格言が理論の実証的証拠であることは意味しない。",
+    "priority": 233
   },
   {
     "sourceId": "kb_273",

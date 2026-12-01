@@ -34651,7 +34651,7 @@
       ],
       "attribution": "魯迅"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "無花の薔薇 その二（華蓋集続編）",
@@ -34705,7 +34705,7 @@
       ],
       "attribution": "芥川龍之介"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "侏儒の言葉",
@@ -34761,7 +34761,7 @@
       ],
       "attribution": "オスカー・ワイルド"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "ドリアン・グレイの肖像",
@@ -34817,7 +34817,7 @@
       ],
       "attribution": "ドストエフスキー"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "悪霊",
@@ -34873,7 +34873,7 @@
       ],
       "attribution": "芥川龍之介"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "侏儒の言葉",
@@ -34929,7 +34929,7 @@
       ],
       "attribution": "ゲーテ"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "若きウェルテルの悩み",
@@ -34983,7 +34983,7 @@
       ],
       "attribution": "ゲーテ"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "ヴィルヘルム・マイスターの修業時代",
@@ -35040,7 +35040,7 @@
       ],
       "attribution": "ブルワー＝リットン"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "The Disowned（勘当された者）",
@@ -35094,7 +35094,7 @@
       ],
       "attribution": "芥川龍之介"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "侏儒の言葉",
@@ -35150,7 +35150,7 @@
       ],
       "attribution": "アルフレッド・ド・ミュッセ"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "マルドッシュ（初期詩集）",
@@ -35206,7 +35206,7 @@
       ],
       "attribution": "R・L・スティーヴンソン"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "芸術の道を志す若い紳士への手紙",
@@ -35262,7 +35262,7 @@
       ],
       "attribution": "ドストエフスキー"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "白痴",
@@ -35318,7 +35318,7 @@
       ],
       "attribution": "シェイクスピア"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "ハムレット",
@@ -35375,7 +35375,7 @@
       ],
       "attribution": "パスツール"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "ドゥエーでの演説",
@@ -35432,7 +35432,7 @@
       ],
       "attribution": "ラ・ブリュイエール"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "カラクテール",
@@ -35488,7 +35488,7 @@
       ],
       "attribution": "ジョゼフ・ジュベール"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "パンセ・エセー・マクシム",
@@ -35544,7 +35544,7 @@
       ],
       "attribution": "モンテーニュ"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "エセー",
@@ -35600,7 +35600,7 @@
       ],
       "attribution": "ラ・ロシュフコー"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "箴言集",
@@ -35656,7 +35656,7 @@
       ],
       "attribution": "ラ・ロシュフコー"
     },
-    "accessTier": "complete",
+    "accessTier": "free",
     "knowledgeType": "aphorism",
     "quotation": {
       "work": "箴言集",
@@ -35677,6 +35677,1223 @@
       "translationKind": "independent_translation",
       "translationText": "友情のいちばん難しい仕事は、自分の欠点を見せることではなく、友人にその人自身の欠点を気づかせることだ。",
       "originalLanguage": "fr"
+    }
+  },
+  {
+    "tagId": "kb_1116",
+    "title": "「汝自身を知れ」",
+    "summary": "「汝自身を知れ」\n— 古代ギリシアの格言（特定の作者は未確定）\nデルポイの神殿の箴言\n\n自分の欲望や思い込み、知っている範囲を見極めるよう促す言葉。\n都合のよい説明に納得したときほど、「何を守りたくて、そう考えたのか」と立ち止まる。\n自分の限界が分かれば、人に任せる部分も、次に学ぶことも選びやすくなる。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 20,
+    "canonicalId": "kb_1116",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_708",
+      "kb_719"
+    ],
+    "displayId": 99,
+    "displayOrder": 99,
+    "provenance": {
+      "note": "一般に定着した短い日本語表現を採用。原典と日本語表現の確認先を記録。解説は引用とは別に記述。",
+      "works": [
+        "デルポイの神殿の箴言"
+      ],
+      "period": "古代ギリシア（成立年不詳）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.rikkyo.ac.jp/about/introduction/chapel/message/2024.html",
+          "title": "デルポイの神殿の箴言・本文／典拠"
+        },
+        {
+          "url": "https://www.hiroshima-u.ac.jp/node/45654",
+          "title": "デルポイの神殿の箴言・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "古代ギリシアの格言（特定の作者は未確定）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "デルポイの神殿の箴言",
+      "author": "古代ギリシアの格言（特定の作者は未確定）",
+      "locator": "プラトン『パイドロス』229eでも言及",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.rikkyo.ac.jp/about/introduction/chapel/message/2024.html",
+        "https://www.hiroshima-u.ac.jp/node/45654"
+      ],
+      "contextNote": "自分の欲望や思い込み、知っている範囲を見極めるよう促す言葉。\n都合のよい説明に納得したときほど、「何を守りたくて、そう考えたのか」と立ち止まる。\n自分の限界が分かれば、人に任せる部分も、次に学ぶことも選びやすくなる。",
+      "rightsBasis": "古代ギリシアの箴言で、プラトンの対話篇でも言及される。作者と成立年は特定せず、紀元150年を保守的な上限として記録。表示は大学の公式解説で確認できる、定着した短句を採用。",
+      "originalText": "γνῶθι σεαυτόν",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": null,
+      "publicationYear": null,
+      "translationKind": "established_translation",
+      "translationText": "汝自身を知れ",
+      "originalLanguage": "grc",
+      "translationSourceUrl": "https://www.hiroshima-u.ac.jp/node/45654",
+      "authorDeathYearUpperBound": 150,
+      "publicationYearUpperBound": 150
+    }
+  },
+  {
+    "tagId": "kb_1117",
+    "title": "「世界がぜんたい幸福にならないうちは個人の幸福はあり得ない」",
+    "summary": "「世界がぜんたい幸福にならないうちは個人の幸福はあり得ない」\n— 宮沢賢治\n農民芸術概論綱要\n\n自分の幸福を、周囲の人の暮らしから切り離さずに考える言葉。\n自分だけが楽でも、家族や仲間が疲れ切っていれば、その安心は続きにくい。\n身近な負担を一つ減らすことから始める。自分を犠牲にし続ける義務ではなく、ともに暮らしやすくする視点として受け取る。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 21,
+    "canonicalId": "kb_1117",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_429",
+      "kb_404"
+    ],
+    "displayId": 100,
+    "displayOrder": 100,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "農民芸術概論綱要"
+      ],
+      "period": "1926年（成立・講義草稿）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.aozora.gr.jp/cards/000081/files/2386_13825.html",
+          "title": "農民芸術概論綱要・本文／典拠"
+        },
+        {
+          "url": "https://ksu.repo.nii.ac.jp/record/10292/files/AHSUSK_HS_52_69.pdf",
+          "title": "農民芸術概論綱要・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "宮沢賢治"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "農民芸術概論綱要",
+      "author": "宮沢賢治",
+      "locator": "序論（1926年成立・講義草稿）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.aozora.gr.jp/cards/000081/files/2386_13825.html",
+        "https://ksu.repo.nii.ac.jp/record/10292/files/AHSUSK_HS_52_69.pdf"
+      ],
+      "contextNote": "自分の幸福を、周囲の人の暮らしから切り離さずに考える言葉。\n自分だけが楽でも、家族や仲間が疲れ切っていれば、その安心は続きにくい。\n身近な負担を一つ減らすことから始める。自分を犠牲にし続ける義務ではなく、ともに暮らしやすくする視点として受け取る。",
+      "rightsBasis": "著者1933年没。1926年の農民芸術講義に関わる草稿の日本語原文。1926年は成立・講義の年であり、没後の全集刊行年ではない。現代の校注・解説は転載しない。",
+      "originalText": "世界がぜんたい幸福にならないうちは個人の幸福はあり得ない",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1933,
+      "publicationYear": 1926,
+      "translationKind": "original_japanese",
+      "translationText": "世界がぜんたい幸福にならないうちは個人の幸福はあり得ない",
+      "originalLanguage": "ja"
+    }
+  },
+  {
+    "tagId": "kb_1118",
+    "title": "「天は人の上に人を造らず人の下に人を造らず」",
+    "summary": "「天は人の上に人を造らず人の下に人を造らず」\n— 福沢諭吉\n学問のすすめ\n\n人は生まれながらに上下を定められているわけではないという言葉。\n肩書や収入に差があっても、それをそのまま人としての優劣にしない。\n原典はこの後、学ぶことの大切さへ進む。相手の成果は認めながら、自分の価値まで引き下げず、自分に必要な学びへ戻る。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 22,
+    "canonicalId": "kb_1118",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_266",
+      "kb_990"
+    ],
+    "displayId": 101,
+    "displayOrder": 101,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "学問のすすめ"
+      ],
+      "period": "1872年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.aozora.gr.jp/cards/000296/files/47061_29420.html",
+          "title": "学問のすすめ・本文／典拠"
+        }
+      ],
+      "attribution": "福沢諭吉"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "学問のすすめ",
+      "author": "福沢諭吉",
+      "locator": "初編・冒頭の引用句（本文では「と言えり」と続く）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.aozora.gr.jp/cards/000296/files/47061_29420.html"
+      ],
+      "contextNote": "人は生まれながらに上下を定められているわけではないという言葉。\n肩書や収入に差があっても、それをそのまま人としての優劣にしない。\n原典はこの後、学ぶことの大切さへ進む。相手の成果は認めながら、自分の価値まで引き下げず、自分に必要な学びへ戻る。",
+      "rightsBasis": "著者1901年没、成立・公表は1872年。日本語原文の短い一節を採用し、現代の解説・校注は転載しない。",
+      "originalText": "天は人の上に人を造らず人の下に人を造らず",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1901,
+      "publicationYear": 1872,
+      "translationKind": "original_japanese",
+      "translationText": "天は人の上に人を造らず人の下に人を造らず",
+      "originalLanguage": "ja"
+    }
+  },
+  {
+    "tagId": "kb_1119",
+    "title": "「幸福は人格である。」",
+    "summary": "「幸福は人格である。」\n— 三木清\n人生論ノート\n\n幸福を、手に入れた物や一時の気分だけでなく、その人の生き方として捉える言葉。\n他人に見せるための成功より、何を選び、どんな態度で人と接すると自分が満たされるかを考える。\n三木は幸福が親切や寛大さとして外に現れるとも述べる。日々の振る舞いに、自分が望む幸福を形にする。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 23,
+    "canonicalId": "kb_1119",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_520",
+      "kb_833"
+    ],
+    "displayId": 102,
+    "displayOrder": 102,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "人生論ノート"
+      ],
+      "period": "1941年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.aozora.gr.jp/cards/000218/files/1914_63525.html",
+          "title": "人生論ノート・本文／典拠"
+        }
+      ],
+      "attribution": "三木清"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "人生論ノート",
+      "author": "三木清",
+      "locator": "「幸福について」・「幸福は人格である」で始まる段落",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.aozora.gr.jp/cards/000218/files/1914_63525.html"
+      ],
+      "contextNote": "幸福を、手に入れた物や一時の気分だけでなく、その人の生き方として捉える言葉。\n他人に見せるための成功より、何を選び、どんな態度で人と接すると自分が満たされるかを考える。\n三木は幸福が親切や寛大さとして外に現れるとも述べる。日々の振る舞いに、自分が望む幸福を形にする。",
+      "rightsBasis": "著者1945年没、成立・公表は1941年。日本語原文の短い一節を採用し、現代の解説・校注は転載しない。",
+      "originalText": "幸福は人格である。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1945,
+      "publicationYear": 1941,
+      "translationKind": "original_japanese",
+      "translationText": "幸福は人格である。",
+      "originalLanguage": "ja"
+    }
+  },
+  {
+    "tagId": "kb_1120",
+    "title": "「人の己を知らざるを患えず、人を知らざるを患う。」",
+    "summary": "「人の己を知らざるを患えず、人を知らざるを患う。」\n— 孔子（弟子たちによる編纂）\n論語\n\n人に理解されないことを嘆く前に、自分が相手を理解しているかを問う言葉。\n「分かってくれない」と感じたら、相手が何を大切にし、どんな情報を持っているかを確かめる。\n相手の評価は直接動かせなくても、自分の理解や伝え方には手を入れられる。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 24,
+    "canonicalId": "kb_1120",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_990",
+      "kb_429"
+    ],
+    "displayId": 103,
+    "displayOrder": 103,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "論語"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/論語/學而第一",
+          "title": "論語・本文／典拠"
+        },
+        {
+          "url": "https://fukuoka-u.repo.nii.ac.jp/record/4200/files/L4902_0553.pdf",
+          "title": "論語・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "孔子（弟子たちによる編纂）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "論語",
+      "author": "孔子（弟子たちによる編纂）",
+      "locator": "学而第一・第16章（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/論語/學而第一",
+        "https://fukuoka-u.repo.nii.ac.jp/record/4200/files/L4902_0553.pdf"
+      ],
+      "contextNote": "人に理解されないことを嘆く前に、自分が相手を理解しているかを問う言葉。\n「分かってくれない」と感じたら、相手が何を大切にし、どんな情報を持っているかを確かめる。\n相手の評価は直接動かせなくても、自分の理解や伝え方には手を入れられる。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "不患人之不己知，患不知人也。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": -479,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "人の己を知らざるを患えず、人を知らざるを患う。",
+      "originalLanguage": "zh",
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1121",
+    "title": "「沈黙は金、雄弁は銀」",
+    "summary": "「沈黙は金、雄弁は銀」\n— 西洋の格言（カーライル『衣装哲学』にも引用）\n衣装哲学\n\n巧みに話す力だけでなく、話さずにおく判断にも価値があるという言葉。\n会話が盛り上がったとき、さらに自分の話を重ねるより、相手が話し始める余白を残す。\n黙ることが常に正解なのではない。必要なことは伝え、言わなくてよいことまで埋めない。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 25,
+    "canonicalId": "kb_1121",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_413",
+      "kb_416",
+      "kb_789"
+    ],
+    "displayId": 104,
+    "displayOrder": 104,
+    "provenance": {
+      "note": "一般に定着した短い日本語表現を採用。原典と日本語表現の確認先を記録。解説は引用とは別に記述。",
+      "works": [
+        "衣装哲学"
+      ],
+      "period": "1834年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/files/1051/1051-h/1051-h.htm",
+          "title": "衣装哲学・本文／典拠"
+        },
+        {
+          "url": "https://www.kyoto-u.ac.jp/ja/archive/prev/news_data/h/h1/news4/2010/100801_4",
+          "title": "衣装哲学・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "西洋の格言（カーライル『衣装哲学』にも引用）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "衣装哲学",
+      "author": "西洋の格言（カーライル『衣装哲学』にも引用）",
+      "locator": "第3巻第3章 Symbols・スイスの銘文として紹介",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.gutenberg.org/files/1051/1051-h/1051-h.htm",
+        "https://www.kyoto-u.ac.jp/ja/archive/prev/news_data/h/h1/news4/2010/100801_4"
+      ],
+      "contextNote": "巧みに話す力だけでなく、話さずにおく判断にも価値があるという言葉。\n会話が盛り上がったとき、さらに自分の話を重ねるより、相手が話し始める余白を残す。\n黙ることが常に正解なのではない。必要なことは伝え、言わなくてよいことまで埋めない。",
+      "rightsBasis": "原典は1834年以前の古典で、著者は1881年以前に没。日本語は独自訳をせず、資料URLで使用を確認できる短い定着表現を採用。現代の長文訳・注釈・解説は転載しない。",
+      "originalText": "Speech is silvern, Silence is golden.",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1881,
+      "publicationYear": 1834,
+      "translationKind": "established_translation",
+      "translationText": "沈黙は金、雄弁は銀",
+      "originalLanguage": "en",
+      "translationSourceUrl": "https://www.kyoto-u.ac.jp/ja/archive/prev/news_data/h/h1/news4/2010/100801_4"
+    }
+  },
+  {
+    "tagId": "kb_1122",
+    "title": "「知は力なり」",
+    "summary": "「知は力なり」\n— フランシス・ベーコン\n聖なる瞑想\n\n知ることが、物事を判断し、働きかける力になるという格言。\n交渉前に相場や条件を調べれば、相手の説明だけで決めずに済む。知識は覚えた量より、選べる行動が増えるところで力になる。\n原典の一節は神の知と力を論じる文脈にあり、ここでは広く定着した格言として扱う。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 26,
+    "canonicalId": "kb_1122",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_596",
+      "kb_748"
+    ],
+    "displayId": 105,
+    "displayOrder": 105,
+    "provenance": {
+      "note": "一般に定着した短い日本語表現を採用。原典と日本語表現の確認先を記録。解説は引用とは別に記述。",
+      "works": [
+        "聖なる瞑想"
+      ],
+      "period": "1597年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://proyectoscio.ucv.es/wp-content/uploads/2015/06/Bacon-Works7.pdf",
+          "title": "聖なる瞑想・本文／典拠"
+        },
+        {
+          "url": "https://univ.kanto-gakuin.ac.jp/evolution/bacon/",
+          "title": "聖なる瞑想・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "フランシス・ベーコン"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "聖なる瞑想",
+      "author": "フランシス・ベーコン",
+      "locator": "De Haeresibus（異端について）・nam et ipsa scientia potestas est",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://proyectoscio.ucv.es/wp-content/uploads/2015/06/Bacon-Works7.pdf",
+        "https://univ.kanto-gakuin.ac.jp/evolution/bacon/"
+      ],
+      "contextNote": "知ることが、物事を判断し、働きかける力になるという格言。\n交渉前に相場や条件を調べれば、相手の説明だけで決めずに済む。知識は覚えた量より、選べる行動が増えるところで力になる。\n原典の一節は神の知と力を論じる文脈にあり、ここでは広く定着した格言として扱う。",
+      "rightsBasis": "原典は1597年以前の古典で、著者は1626年以前に没。日本語は独自訳をせず、資料URLで使用を確認できる短い定着表現を採用。現代の長文訳・注釈・解説は転載しない。",
+      "originalText": "nam et ipsa scientia potestas est",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1626,
+      "publicationYear": 1597,
+      "translationKind": "established_translation",
+      "translationText": "知は力なり",
+      "originalLanguage": "la",
+      "translationSourceUrl": "https://univ.kanto-gakuin.ac.jp/evolution/bacon/"
+    }
+  },
+  {
+    "tagId": "kb_1123",
+    "title": "「書を尽く信ずれば、則ち書無きに如かず。」",
+    "summary": "「書を尽く信ずれば、則ち書無きに如かず。」\n— 孟子\n孟子\n\n書かれたことを無条件に信じるより、自分で吟味することが大切だという言葉。\n原典の「書」は『書経』を指す。現在は、本や情報全般をうのみにしない戒めとして使われる。\n有名な人の助言でも、根拠と当てはまる条件を確かめ、自分の場面で使える部分を選ぶ。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 27,
+    "canonicalId": "kb_1123",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_596",
+      "kb_932"
+    ],
+    "displayId": 106,
+    "displayOrder": 106,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "孟子"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/孟子/盡心下",
+          "title": "孟子・本文／典拠"
+        },
+        {
+          "url": "https://www.isc.meiji.ac.jp/~katotoru/asahi20210408.html",
+          "title": "孟子・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "孟子"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "孟子",
+      "author": "孟子",
+      "locator": "尽心下・第3章（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/孟子/盡心下",
+        "https://www.isc.meiji.ac.jp/~katotoru/asahi20210408.html"
+      ],
+      "contextNote": "書かれたことを無条件に信じるより、自分で吟味することが大切だという言葉。\n原典の「書」は『書経』を指す。現在は、本や情報全般をうのみにしない戒めとして使われる。\n有名な人の助言でも、根拠と当てはまる条件を確かめ、自分の場面で使える部分を選ぶ。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "盡信書，則不如無書。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": -289,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "書を尽く信ずれば、則ち書無きに如かず。",
+      "originalLanguage": "zh",
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1124",
+    "title": "「怨みに報ゆるに徳を以てす。」",
+    "summary": "「怨みに報ゆるに徳を以てす。」\n— 老子（伝承上の著者・生没年未確定）\n老子\n\n受けた敵意を、同じ敵意で返し続けないという言葉。\n嫌味に嫌味を重ねると、相手への関心も争いも長引く。必要な対応を済ませたら、それ以上の応酬を増やさない。\n無礼を許したり親しくしたりする義務ではない。境界線を守りながら、報復のために自分の時間を渡さない。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 28,
+    "canonicalId": "kb_1124",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_216",
+      "kb_580"
+    ],
+    "displayId": 107,
+    "displayOrder": 107,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "老子"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/道德經",
+          "title": "老子・本文／典拠"
+        },
+        {
+          "url": "https://www.isc.meiji.ac.jp/~katotoru/waseda20220517.html",
+          "title": "老子・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "老子（伝承上の著者・生没年未確定）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "老子",
+      "author": "老子（伝承上の著者・生没年未確定）",
+      "locator": "第63章・報怨以德（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/道德經",
+        "https://www.isc.meiji.ac.jp/~katotoru/waseda20220517.html"
+      ],
+      "contextNote": "受けた敵意を、同じ敵意で返し続けないという言葉。\n嫌味に嫌味を重ねると、相手への関心も争いも長引く。必要な対応を済ませたら、それ以上の応酬を増やさない。\n無礼を許したり親しくしたりする義務ではない。境界線を守りながら、報復のために自分の時間を渡さない。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "報怨以德。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": null,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "怨みに報ゆるに徳を以てす。",
+      "originalLanguage": "zh",
+      "authorDeathYearUpperBound": 200,
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1125",
+    "title": "「時は金なり」",
+    "summary": "「時は金なり」\n— ベンジャミン・フランクリン\n若き商人への助言\n\n時間にも、お金と同じように使い道を選ぶ価値があるという言葉。\n安さだけで予定を決めず、移動や待ち時間、その間にできなくなることも数える。\n原典は商人の勤労と収入の話だが、暮らしでは休息や人と過ごす時間も選択肢になる。何に時間を使いたいかを先に決める。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 29,
+    "canonicalId": "kb_1125",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_553",
+      "kb_274"
+    ],
+    "displayId": 108,
+    "displayOrder": 108,
+    "provenance": {
+      "note": "一般に定着した短い日本語表現を採用。原典と日本語表現の確認先を記録。解説は引用とは別に記述。",
+      "works": [
+        "若き商人への助言"
+      ],
+      "period": "1748年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/40236/pg40236-images.html",
+          "title": "若き商人への助言・本文／典拠"
+        },
+        {
+          "url": "https://www.sc.ouj.ac.jp/center/miyazaki/upload/202104xx_100%E5%8F%B7_%E5%90%91%E6%97%A5%E8%91%B5.pdf",
+          "title": "若き商人への助言・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "ベンジャミン・フランクリン"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "若き商人への助言",
+      "author": "ベンジャミン・フランクリン",
+      "locator": "Advice to a Young Tradesman・冒頭",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.gutenberg.org/cache/epub/40236/pg40236-images.html",
+        "https://www.sc.ouj.ac.jp/center/miyazaki/upload/202104xx_100%E5%8F%B7_%E5%90%91%E6%97%A5%E8%91%B5.pdf"
+      ],
+      "contextNote": "時間にも、お金と同じように使い道を選ぶ価値があるという言葉。\n安さだけで予定を決めず、移動や待ち時間、その間にできなくなることも数える。\n原典は商人の勤労と収入の話だが、暮らしでは休息や人と過ごす時間も選択肢になる。何に時間を使いたいかを先に決める。",
+      "rightsBasis": "原典は1748年以前の古典で、著者は1790年以前に没。日本語は独自訳をせず、資料URLで使用を確認できる短い定着表現を採用。現代の長文訳・注釈・解説は転載しない。",
+      "originalText": "Remember that time is money.",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1790,
+      "publicationYear": 1748,
+      "translationKind": "established_translation",
+      "translationText": "時は金なり",
+      "originalLanguage": "en",
+      "translationSourceUrl": "https://www.sc.ouj.ac.jp/center/miyazaki/upload/202104xx_100%E5%8F%B7_%E5%90%91%E6%97%A5%E8%91%B5.pdf"
+    }
+  },
+  {
+    "tagId": "kb_1126",
+    "title": "「君子は言に訥にして、行に敏ならんと欲す。」",
+    "summary": "「君子は言に訥にして、行に敏ならんと欲す。」\n— 孔子（弟子たちによる編纂）\n論語\n\n言葉を慎み、実行には素早くありたいという言葉。\n頼られたとき、大きな約束を重ねるより、できることを確かめて早く動く。相手は立派な宣言より、その後の行動から信用を判断する。\n必要な説明まで省かず、話した内容と実際の振る舞いをそろえる。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 30,
+    "canonicalId": "kb_1126",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_443",
+      "kb_107"
+    ],
+    "displayId": 109,
+    "displayOrder": 109,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "論語"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/論語/里仁第四",
+          "title": "論語・本文／典拠"
+        },
+        {
+          "url": "https://obirin.repo.nii.ac.jp/record/757/files/KJ00004129947.pdf",
+          "title": "論語・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "孔子（弟子たちによる編纂）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "論語",
+      "author": "孔子（弟子たちによる編纂）",
+      "locator": "里仁第四・第24章（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/論語/里仁第四",
+        "https://obirin.repo.nii.ac.jp/record/757/files/KJ00004129947.pdf"
+      ],
+      "contextNote": "言葉を慎み、実行には素早くありたいという言葉。\n頼られたとき、大きな約束を重ねるより、できることを確かめて早く動く。相手は立派な宣言より、その後の行動から信用を判断する。\n必要な説明まで省かず、話した内容と実際の振る舞いをそろえる。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "君子欲訥於言而敏於行。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": -479,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "君子は言に訥にして、行に敏ならんと欲す。",
+      "originalLanguage": "zh",
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1127",
+    "title": "「君子は必ず其の独りを慎むなり。」",
+    "summary": "「君子は必ず其の独りを慎むなり。」\n— 『大学』の編者（特定の著者は未確定）\n大学\n\n人に見られていないときにも、自分の振る舞いを慎むという言葉。\n本人のいない席で秘密を話さない、誰も確かめなくても約束を守る。目先の評判にならない行動ほど、その人の信用の土台になる。\n相手を見るときも、自分への愛想だけでなく、不在の人をどう扱うかに目を向ける。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 31,
+    "canonicalId": "kb_1127",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_443",
+      "kb_447"
+    ],
+    "displayId": 110,
+    "displayOrder": 110,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "大学"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/禮記/大學",
+          "title": "大学・本文／典拠"
+        },
+        {
+          "url": "https://toyo.repo.nii.ac.jp/record/11066/files/kokusaitetsugakukenkyu8_143-158.pdf",
+          "title": "大学・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "『大学』の編者（特定の著者は未確定）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "大学",
+      "author": "『大学』の編者（特定の著者は未確定）",
+      "locator": "誠意の段・故君子必慎其獨也（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/禮記/大學",
+        "https://toyo.repo.nii.ac.jp/record/11066/files/kokusaitetsugakukenkyu8_143-158.pdf"
+      ],
+      "contextNote": "人に見られていないときにも、自分の振る舞いを慎むという言葉。\n本人のいない席で秘密を話さない、誰も確かめなくても約束を守る。目先の評判にならない行動ほど、その人の信用の土台になる。\n相手を見るときも、自分への愛想だけでなく、不在の人をどう扱うかに目を向ける。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "故君子必慎其獨也。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": null,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "君子は必ず其の独りを慎むなり。",
+      "originalLanguage": "zh",
+      "authorDeathYearUpperBound": 200,
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1140",
+    "title": "「深淵をのぞく時、深淵もまたこちらをのぞいている」",
+    "summary": "「深淵をのぞく時、深淵もまたこちらをのぞいている」\n— フリードリヒ・ニーチェ\n善悪の彼岸\n\n敵意や悪意を見つめ続けるうちに、自分の考え方までその影響を受けるという警句。\n嫌いな人の投稿を追い、反論を考え続けると、離れている時間まで相手に支配されやすい。\n必要な対処と、見続けることを分ける。争いに勝とうとして、自分の暮らしや態度まで荒らさない。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 32,
+    "canonicalId": "kb_1140",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_043",
+      "kb_994"
+    ],
+    "displayId": 123,
+    "displayOrder": 123,
+    "provenance": {
+      "note": "一般に定着した短い日本語表現を採用。原典と日本語表現の確認先を記録。解説は引用とは別に記述。",
+      "works": [
+        "善悪の彼岸"
+      ],
+      "period": "1886年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://de.wikisource.org/wiki/Jenseits_von_Gut_und_Böse",
+          "title": "善悪の彼岸・本文／典拠"
+        },
+        {
+          "url": "https://library.ryukoku.ac.jp/Guide/burari_70/recommend",
+          "title": "善悪の彼岸・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "フリードリヒ・ニーチェ"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "善悪の彼岸",
+      "author": "フリードリヒ・ニーチェ",
+      "locator": "第146節・後半の一節",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://de.wikisource.org/wiki/Jenseits_von_Gut_und_Böse",
+        "https://library.ryukoku.ac.jp/Guide/burari_70/recommend"
+      ],
+      "contextNote": "敵意や悪意を見つめ続けるうちに、自分の考え方までその影響を受けるという警句。\n嫌いな人の投稿を追い、反論を考え続けると、離れている時間まで相手に支配されやすい。\n必要な対処と、見続けることを分ける。争いに勝とうとして、自分の暮らしや態度まで荒らさない。",
+      "rightsBasis": "原典は1886年以前の古典で、著者は1900年以前に没。日本語は独自訳をせず、資料URLで使用を確認できる短い定着表現を採用。現代の長文訳・注釈・解説は転載しない。",
+      "originalText": "Und wenn du lange in einen Abgrund blickst, blickt der Abgrund auch in dich hinein.",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1900,
+      "publicationYear": 1886,
+      "translationKind": "established_translation",
+      "translationText": "深淵をのぞく時、深淵もまたこちらをのぞいている",
+      "originalLanguage": "de",
+      "translationSourceUrl": "https://library.ryukoku.ac.jp/Guide/burari_70/recommend"
+    }
+  },
+  {
+    "tagId": "kb_1141",
+    "title": "「朝に道を聞かば、夕べに死すとも可なり。」",
+    "summary": "「朝に道を聞かば、夕べに死すとも可なり。」\n— 孔子（弟子たちによる編纂）\n論語\n\n生きるうえで大切な道理を知ることに、それほどの価値を置くという言葉。\n周囲の正解を追うだけでなく、自分は何を大事にして生きたいのかを問う。\n命を軽く扱う勧めではない。原典の強い表現を、自分が納得できる指針を持つ大切さとして受け取る。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 33,
+    "canonicalId": "kb_1141",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_243",
+      "kb_520"
+    ],
+    "displayId": 124,
+    "displayOrder": 124,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "論語"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/論語/里仁第四",
+          "title": "論語・本文／典拠"
+        },
+        {
+          "url": "https://waseda.repo.nii.ac.jp/record/5857/files/RonsoAjianoBunkatoShiso_17_Mizuno.pdf",
+          "title": "論語・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "孔子（弟子たちによる編纂）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "論語",
+      "author": "孔子（弟子たちによる編纂）",
+      "locator": "里仁第四・第8章（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/論語/里仁第四",
+        "https://waseda.repo.nii.ac.jp/record/5857/files/RonsoAjianoBunkatoShiso_17_Mizuno.pdf"
+      ],
+      "contextNote": "生きるうえで大切な道理を知ることに、それほどの価値を置くという言葉。\n周囲の正解を追うだけでなく、自分は何を大事にして生きたいのかを問う。\n命を軽く扱う勧めではない。原典の強い表現を、自分が納得できる指針を持つ大切さとして受け取る。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "朝聞道，夕死可矣。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": -479,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "朝に道を聞かば、夕べに死すとも可なり。",
+      "originalLanguage": "zh",
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1142",
+    "title": "「智に働けば角が立つ。情に棹させば流される。意地を通せば窮屈だ。」",
+    "summary": "「智に働けば角が立つ。情に棹させば流される。意地を通せば窮屈だ。」\n— 夏目漱石\n草枕\n\n理屈、情、意地のどれか一つに寄り切っても、人付き合いは難しくなるという言葉。\n正論だけでは反発を招き、相手の気持ちだけに合わせれば自分が苦しくなる。守りたい条件と、歩み寄れる部分を分けて考える。\n通したい結論があるときほど、相手が受け取りやすい言い方や順番にも目を向ける。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 34,
+    "canonicalId": "kb_1142",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_887",
+      "kb_158"
+    ],
+    "displayId": 125,
+    "displayOrder": 125,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "草枕"
+      ],
+      "period": "1906年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.aozora.gr.jp/cards/000148/files/776_14941.html",
+          "title": "草枕・本文／典拠"
+        }
+      ],
+      "attribution": "夏目漱石"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "草枕",
+      "author": "夏目漱石",
+      "locator": "第一章・冒頭",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://www.aozora.gr.jp/cards/000148/files/776_14941.html"
+      ],
+      "contextNote": "理屈、情、意地のどれか一つに寄り切っても、人付き合いは難しくなるという言葉。\n正論だけでは反発を招き、相手の気持ちだけに合わせれば自分が苦しくなる。守りたい条件と、歩み寄れる部分を分けて考える。\n通したい結論があるときほど、相手が受け取りやすい言い方や順番にも目を向ける。",
+      "rightsBasis": "著者1916年没、成立・公表は1906年。日本語原文の短い一節を採用し、現代の解説・校注は転載しない。",
+      "originalText": "智に働けば角が立つ。情に棹させば流される。意地を通せば窮屈だ。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1916,
+      "publicationYear": 1906,
+      "translationKind": "original_japanese",
+      "translationText": "智に働けば角が立つ。情に棹させば流される。意地を通せば窮屈だ。",
+      "originalLanguage": "ja"
+    }
+  },
+  {
+    "tagId": "kb_1143",
+    "title": "「人間は考える葦である」",
+    "summary": "「人間は考える葦である」\n— ブレーズ・パスカル\nパンセ\n\n人間は弱い存在であっても、自分の置かれた状況を考えられるという言葉。\n失敗や不安をなくせなくても、何が起きたかを整理し、次の選択を変えることはできる。\n考える力を、悩みを増やすためだけに使わない。事実と想像を分け、今できる一つの行動へつなげる。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 35,
+    "canonicalId": "kb_1143",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_719",
+      "kb_748"
+    ],
+    "displayId": 126,
+    "displayOrder": 126,
+    "provenance": {
+      "note": "一般に定着した短い日本語表現を採用。原典と日本語表現の確認先を記録。解説は引用とは別に記述。",
+      "works": [
+        "パンセ"
+      ],
+      "period": "1670年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://fr.wikisource.org/wiki/Pensées_(Pascal,_éd._Brunschvicg)/Pensées/Section_VI",
+          "title": "パンセ・本文／典拠"
+        },
+        {
+          "url": "https://museum.shimane-u.ac.jp/ashikaru.html",
+          "title": "パンセ・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "ブレーズ・パスカル"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "パンセ",
+      "author": "ブレーズ・パスカル",
+      "locator": "ブランシュヴィック版・断章347の冒頭に由来する定着表現",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://fr.wikisource.org/wiki/Pensées_(Pascal,_éd._Brunschvicg)/Pensées/Section_VI",
+        "https://museum.shimane-u.ac.jp/ashikaru.html"
+      ],
+      "contextNote": "人間は弱い存在であっても、自分の置かれた状況を考えられるという言葉。\n失敗や不安をなくせなくても、何が起きたかを整理し、次の選択を変えることはできる。\n考える力を、悩みを増やすためだけに使わない。事実と想像を分け、今できる一つの行動へつなげる。",
+      "rightsBasis": "原典は1670年以前の古典で、著者は1662年以前に没。日本語は独自訳をせず、資料URLで使用を確認できる短い定着表現を採用。現代の長文訳・注釈・解説は転載しない。",
+      "originalText": "L'homme n'est qu'un roseau, le plus faible de la nature ; mais c'est un roseau pensant.",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1662,
+      "publicationYear": 1670,
+      "translationKind": "established_translation",
+      "translationText": "人間は考える葦である",
+      "originalLanguage": "fr",
+      "translationSourceUrl": "https://museum.shimane-u.ac.jp/ashikaru.html"
+    }
+  },
+  {
+    "tagId": "kb_1144",
+    "title": "「初心忘るべからず」",
+    "summary": "「初心忘るべからず」\n— 世阿弥\n花鏡\n\n未熟だったころの経験を忘れず、その後の上達に生かすという教え。\n世阿弥の「初心」は最初の志だけでなく、その時々の未熟さも指す。以前つまずいた点を覚えておけば、慣れで手順を省きすぎずに済む。\n新しい段階ではまた初心者になる。分からないことを認め、試し直せる姿勢を持つ。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 36,
+    "canonicalId": "kb_1144",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_263",
+      "kb_187"
+    ],
+    "displayId": 127,
+    "displayOrder": 127,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "花鏡"
+      ],
+      "period": "1424年（成立・公表）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zenken.agu.ac.jp/zen/story/h13.html",
+          "title": "花鏡・本文／典拠"
+        },
+        {
+          "url": "https://content.swu.ac.jp/nichibun-blog/2023/11/10/no-performance/",
+          "title": "花鏡・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "世阿弥"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "花鏡",
+      "author": "世阿弥",
+      "locator": "奥段・三箇条の「初心不可忘」",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zenken.agu.ac.jp/zen/story/h13.html",
+        "https://content.swu.ac.jp/nichibun-blog/2023/11/10/no-performance/"
+      ],
+      "contextNote": "未熟だったころの経験を忘れず、その後の上達に生かすという教え。\n世阿弥の「初心」は最初の志だけでなく、その時々の未熟さも指す。以前つまずいた点を覚えておけば、慣れで手順を省きすぎずに済む。\n新しい段階ではまた初心者になる。分からないことを認め、試し直せる姿勢を持つ。",
+      "rightsBasis": "著者1443年没、成立・公表は1424年。日本語原文の短い一節を採用し、現代の解説・校注は転載しない。",
+      "originalText": "初心不可忘。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1443,
+      "publicationYear": 1424,
+      "translationKind": "classical_transcription",
+      "translationText": "初心忘るべからず",
+      "originalLanguage": "ja"
+    }
+  },
+  {
+    "tagId": "kb_1145",
+    "title": "「学びて時に之を習う、亦た説ばしからずや。」",
+    "summary": "「学びて時に之を習う、亦た説ばしからずや。」\n— 孔子（弟子たちによる編纂）\n論語\n\n学んだことを繰り返し確かめ、自分のものにしていく喜びを語る言葉。\n読んで納得した知識も、説明したり実際の場面で使ったりすると、理解の抜けが見えてくる。\n保存した一枚を読み返し、次の会話や仕事で一つ試す。知識を集めることと、使えるようになることをつなげる。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 37,
+    "canonicalId": "kb_1145",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_748",
+      "kb_415"
+    ],
+    "displayId": 128,
+    "displayOrder": 128,
+    "provenance": {
+      "note": "古典の原文・訓読を採用。解説は原典の文脈を踏まえた日常への応用として記述。",
+      "works": [
+        "論語"
+      ],
+      "period": "古代（成立・伝承の年代は原典情報を参照）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://zh.wikisource.org/wiki/論語/學而第一",
+          "title": "論語・本文／典拠"
+        },
+        {
+          "url": "https://www.iwakuni.ac.jp/about/philosophy.html",
+          "title": "論語・日本語表現／背景の確認資料"
+        }
+      ],
+      "attribution": "孔子（弟子たちによる編纂）"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "論語",
+      "author": "孔子（弟子たちによる編纂）",
+      "locator": "学而第一・第1章（成立年不詳の古代文献）",
+      "checkedOn": "2026-10-27",
+      "sourceUrls": [
+        "https://zh.wikisource.org/wiki/論語/學而第一",
+        "https://www.iwakuni.ac.jp/about/philosophy.html"
+      ],
+      "contextNote": "学んだことを繰り返し確かめ、自分のものにしていく喜びを語る言葉。\n読んで納得した知識も、説明したり実際の場面で使ったりすると、理解の抜けが見えてくる。\n保存した一枚を読み返し、次の会話や仕事で一つ試す。知識を集めることと、使えるようになることをつなげる。",
+      "rightsBasis": "古代中国の原文と、定着した短い漢文訓読を採用。現代語訳は転載しない。成立年不詳の古代文献は紀元200年を保守的な年代上限として記録し、正確な成立年・没年とは区別する。",
+      "originalText": "學而時習之，不亦說乎。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": -479,
+      "publicationYear": null,
+      "translationKind": "classical_transcription",
+      "translationText": "学びて時に之を習う、亦た説ばしからずや。",
+      "originalLanguage": "zh",
+      "publicationYearUpperBound": 200
+    }
+  },
+  {
+    "tagId": "kb_1146",
+    "title": "「みだりに道徳に反するものは経済の念に乏しいものである。みだりに道徳に屈するものは臆病ものか怠けものである。」",
+    "summary": "「みだりに道徳に反するものは経済の念に乏しいものである。みだりに道徳に屈するものは臆病ものか怠けものである。」\n— 芥川龍之介\n侏儒の言葉\n\n道徳へ逆らうことと、考えず従うことの両方へ疑いを向ける皮肉。\n原典の直前には、道徳が時間と労力を節約する一方、良心を麻痺させることもあるという指摘がある。\n決まりを守ることで何を省け、変えなければ誰に負担が残るかを見る。世間の基準を借りても、自分で考える部分は残す。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 38,
+    "canonicalId": "kb_1146",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [
+      "妄に道徳に反するもの"
+    ],
+    "relatedTheoryIds": [
+      "kb_030",
+      "kb_993"
+    ],
+    "displayId": 129,
+    "displayOrder": 129,
+    "provenance": {
+      "note": "青空文庫の日本語原文を照合。『妄』を平仮名にした以外は本文を保つ。『経済』を金銭の得失にだけ限定せず、前後の時間・労力・良心の記述を踏まえて説明。",
+      "works": [
+        "侏儒の言葉"
+      ],
+      "period": "1927年（作品の公表年）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.aozora.gr.jp/cards/000879/files/158_15132.html",
+          "title": "侏儒の言葉（原語本文）"
+        }
+      ],
+      "attribution": "芥川龍之介"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "侏儒の言葉",
+      "author": "芥川龍之介",
+      "locator": "「修身」・「妄に道徳に反するものは」で始まる一節",
+      "checkedOn": "2026-10-26",
+      "sourceUrls": [
+        "https://www.aozora.gr.jp/cards/000879/files/158_15132.html"
+      ],
+      "contextNote": "道徳へ逆らうことと、考えず従うことの両方へ疑いを向ける皮肉。\n原典の直前には、道徳が時間と労力を節約する一方、良心を麻痺させることもあるという指摘がある。\n決まりを守ることで何を省け、変えなければ誰に負担が残るかを見る。世間の基準を借りても、自分で考える部分は残す。",
+      "rightsBasis": "著者1927年没、日本語原著は1927年までに公表済み。旧保護期間が2018年以前に満了し復活なし。新しい解説・注釈を転載しない。表示は「妄」を「みだり」とした読みの整理のみで、原文を別記。",
+      "originalText": "妄に道徳に反するものは経済の念に乏しいものである。妄に道徳に屈するものは臆病ものか怠けものである。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1927,
+      "publicationYear": 1927,
+      "translationKind": "classical_transcription",
+      "translationText": "みだりに道徳に反するものは経済の念に乏しいものである。みだりに道徳に屈するものは臆病ものか怠けものである。",
+      "originalLanguage": "ja"
+    }
+  },
+  {
+    "tagId": "kb_1147",
+    "title": "「良心はわれわれの口髭のように年齢と共に生ずるものではない。われわれは良心を得るためにも若干の訓練を要するのである。」",
+    "summary": "「良心はわれわれの口髭のように年齢と共に生ずるものではない。われわれは良心を得るためにも若干の訓練を要するのである。」\n— 芥川龍之介\n侏儒の言葉\n\n年齢を重ねても、人を思いやる判断が自動的に身につくわけではないという言葉。\n経験や地位を得ても、自分に都合のよい時だけ規則を変えることは起こりうる。\n誰が不利益を受けたかを振り返り、立場を入れ替えて考え、必要なら直す。その積み重ねを、年齢や肩書で省かない。",
+    "categoryId": "classics-thought",
+    "categoryTitle": "古典・思想",
+    "subcategoryId": "classics-thought-f",
+    "subcategoryTitle": "格言",
+    "sortOrder": 39,
+    "canonicalId": "kb_1147",
+    "legacyIds": [],
+    "mergedFromIds": [],
+    "aliases": [
+      "良心は年齢と共に生ずるものではない"
+    ],
+    "relatedTheoryIds": [
+      "kb_1009",
+      "kb_994"
+    ],
+    "displayId": 130,
+    "displayOrder": 130,
+    "provenance": {
+      "note": "青空文庫の日本語原文を照合。表記整理のみ。倫理的判断の発達についての独立した実証理論としては扱わず、原文と現代の解説を分ける。",
+      "works": [
+        "侏儒の言葉"
+      ],
+      "period": "1927年（作品の公表年）",
+      "status": "確認済み",
+      "sources": [
+        {
+          "url": "https://www.aozora.gr.jp/cards/000879/files/158_15132.html",
+          "title": "侏儒の言葉（原語本文）"
+        }
+      ],
+      "attribution": "芥川龍之介"
+    },
+    "accessTier": "free",
+    "knowledgeType": "aphorism",
+    "quotation": {
+      "work": "侏儒の言葉",
+      "author": "芥川龍之介",
+      "locator": "「修身」・「良心は我我の口髭のように」で始まる一節",
+      "checkedOn": "2026-10-26",
+      "sourceUrls": [
+        "https://www.aozora.gr.jp/cards/000879/files/158_15132.html"
+      ],
+      "contextNote": "年齢を重ねても、人を思いやる判断が自動的に身につくわけではないという言葉。\n経験や地位を得ても、自分に都合のよい時だけ規則を変えることは起こりうる。\n誰が不利益を受けたかを振り返り、立場を入れ替えて考え、必要なら直す。その積み重ねを、年齢や肩書で省かない。",
+      "rightsBasis": "著者1927年没、日本語原著は1927年までに公表済み。旧保護期間が2018年以前に満了し復活なし。原文の「我我」「為」を平仮名に整え、原文を別記。現代の解説・注釈は転載しない。",
+      "originalText": "良心は我我の口髭のように年齢と共に生ずるものではない。我我は良心を得る為にも若干の訓練を要するのである。",
+      "rightsStatus": "cleared",
+      "verification": "verified",
+      "authorDeathYear": 1927,
+      "publicationYear": 1927,
+      "translationKind": "classical_transcription",
+      "translationText": "良心はわれわれの口髭のように年齢と共に生ずるものではない。われわれは良心を得るためにも若干の訓練を要するのである。",
+      "originalLanguage": "ja"
     }
   }
 ]
