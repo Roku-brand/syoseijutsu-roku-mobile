@@ -129,8 +129,8 @@ test('account login screen keeps login and registration paths distinct', async (
 
 test('persona detail presents its dynamic total at the header and list end', async ({ page }) => {
   await page.goto('/subcategory/interpersonal/%E5%8D%B0%E8%B1%A1%E3%81%8C%E3%81%84%E3%81%84%E4%BA%BA');
-  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('14の処世術');
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(14);
+  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('16の処世術');
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
 });
 
 test('mobile technique detail keeps the full essence visible', async ({ page }) => {
@@ -250,7 +250,7 @@ test('persona technique menu leaves saving to each technique detail', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(14);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
 });
 
 test('初回訪問でホームを直接表示し、再読み込み後も維持できる', async ({ page }) => {
@@ -817,7 +817,7 @@ test('人物像ページは処世術を選ぶメニューに徹する', async ({
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(14);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
 });
 
 test('理論索引はカテゴリで絞り込める', async ({ page }) => {
