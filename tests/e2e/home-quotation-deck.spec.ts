@@ -72,7 +72,7 @@ test('以前の格言デッキを復元し、表紙から大分類の格言一�
   const key = '@shoseijutsu-roku/discovery-deck/v1/free';
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').filter, key)).toBe('quotation');
   const order = quotes.filter((item: any) => item.subcategoryId === 'classics-thought-f').slice(0, 5).map((item: any) => `theory:${item.tagId}`);
-  await page.evaluate(({ key, order }) => {
+  await page.addInitScript(({ key, order }) => {
     const state = JSON.parse(localStorage.getItem(key)!);
     localStorage.setItem(key, JSON.stringify({ ...state, groupId: JSON.stringify(['theory', 'classics-thought', 'classics-thought-f']), order }));
   }, { key, order });
@@ -116,7 +116,7 @@ test('長い格言は3行に収め、詳細では全文を表示する', async (
   const key = '@shoseijutsu-roku/discovery-deck/v1/free';
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').filter, key)).toBe('quotation');
   const longest = quotes.filter((item: any) => item.quotation).sort((a: any, b: any) => [...b.title].length - [...a.title].length)[0];
-  await page.evaluate(({ key, id }) => {
+  await page.addInitScript(({ key, id }) => {
     const state = JSON.parse(localStorage.getItem(key)!);
     state.order = [id, ...state.order.filter((item: string) => item !== id)].slice(0, 5);
     state.cursor = 0;
