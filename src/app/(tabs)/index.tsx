@@ -39,7 +39,8 @@ export default function HomeScreen() {
   const deckInset = Math.min(38, Math.max(24, Math.round(width * .097)));
   const cardWidth = desktop ? 400 : width > 0 ? Math.min(380, width - 2 * deckInset) : 240;
   // Narrow cards reserve more height for wrapped titles.
-  const mobileCardHeight = Math.round(Math.max(317 + Math.max(0, 294 - cardWidth) / 2, cardWidth * 1.01));
+  const narrowTitleReserve = Math.min(48, Math.max(0, 300 - cardWidth) * 1.15);
+  const mobileCardHeight = Math.round(Math.max(317 + narrowTitleReserve, cardWidth * 1.01));
   const cardHeight = (desktop ? 422 : mobileCardHeight) + Math.max(0, fontScale - 1) * 180;
 
 

@@ -9,6 +9,7 @@ import { getPersonaPresentation } from '@/data/persona-presentation';
 import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
 import { personaRoute, techniqueRoute, theoryRoute, upgradeRoute } from '@/navigation/app-routes';
+import { allowsHomeDeckSwipeStart } from '@/navigation/stack-gestures';
 import { useHomeDiscovery, type HomeDeckCard, type HomeDeckCover } from '@/hooks/use-home-discovery';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
@@ -30,7 +31,7 @@ const deckImages: Record<string, number> = {
   work: require('../../assets/home/deck-work.webp'),
   life: require('../../assets/home/deck-life.webp'),
 };
-const compactPhotoMinHeight = 40;
+const compactPhotoMinHeight = 53;
 const webGesture = Platform.OS === 'web' ? {
   touchAction: 'pan-y pinch-zoom',
   userSelect: 'none', WebkitUserSelect: 'none',
@@ -89,7 +90,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     }, 0);
     // Borders, padding, metadata, rule, up to three quote lines and the photo's
     // minimum height must all fit, including when a title needs extra lines.
-    const otherContent = 2 + (compact ? 26 : 32) + 24 + 24 + 5 + 26 + 69 + 17 + (compact ? compactPhotoMinHeight : 110);
+    const otherContent = 2 + (compact ? 26 : 32) + 24 + 24 + 5 + (compact ? 20 : 26) + 69 + (compact ? 10 : 17) + (compact ? compactPhotoMinHeight : 110);
     return Math.max(baseCardHeight, otherContent + Math.ceil(tallest * fontScale) + Math.ceil(Math.max(0, fontScale - 1) * 117));
   }, [baseCardHeight, cardWidth, deck.items, desktop, fontScale, fontRevision, night]);
   const root = useRef<View>(null);
@@ -224,7 +225,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       return false;
     },
     onMoveShouldSetPanResponder: (_, gesture) => {
-      if (locked.current || latest.current.deck.loading || latest.current.deck.error || gesture.numberActiveTouches > 1 || gestureStartX.current <= 22) return false;
+      if (locked.current || latest.current.deck.loading || latest.current.deck.error || gesture.numberActiveTouches > 1 || !allowsHomeDeckSwipeStart(Platform.OS, gestureStartX.current)) return false;
       if (gestureAxis.current === 'undecided' && Math.max(Math.abs(gesture.dx), Math.abs(gesture.dy)) >= 8) {
         if (Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25) gestureAxis.current = 'horizontal';
         else if (Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.25) gestureAxis.current = 'vertical';
@@ -261,7 +262,9 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       animation.current = Animated.spring(x, { toValue: 0, stiffness: 240, damping: 28, useNativeDriver: driver });
       animation.current.start(({ finished }) => { if (finished) reset(); });
     },
-    onPanResponderTerminationRequest: () => !locked.current,
+    // Once a horizontal drag wins, keep it until release; vertical gestures
+    // are never claimed, so the parent ScrollView can still scroll normally.
+    onPanResponderTerminationRequest: () => gestureAxis.current !== 'horizontal' && !locked.current,
   })).current;
   const shuffle = (filter?: DiscoveryFilter) => {
     if (deck.loading || (deck.error && !filter)) return;
@@ -381,7 +384,7 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
       {isQuote
         ? <Text testID={active ? 'home-deck-title' : undefined} accessibilityLabel={title} numberOfLines={3} ellipsizeMode="tail" style={[styles.title, styles.quoteTitle]}>{title}</Text>
         : <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={title} minimumFontSize={17} style={[styles.title, compact && styles.compactTitle, cover && styles.coverTitle]} />}
-      <View style={styles.titleRule}><View style={styles.ruleAccent} /><View style={styles.ruleRest} /></View>
+      <View style={[styles.titleRule, compact && styles.compactTitleRule]}><View style={styles.ruleAccent} /><View style={styles.ruleRest} /></View>
       <View style={styles.quotation}>
         <Text accessible={false} style={styles.quoteMark}>“</Text>
         <Text testID={active ? 'home-deck-essence' : undefined} numberOfLines={3} style={styles.summary}>{summary}</Text>
@@ -411,7 +414,9 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
 }
 
 const styles = StyleSheet.create({
-  compactCardLink: { padding: 14, paddingTop: 13, paddingBottom: 13 }, compactTitle: { fontSize: 24, lineHeight: 33, fontWeight: '700', paddingTop: 5 }, compactPhoto: { minHeight: compactPhotoMinHeight },
+  compactCardLink: { padding: 14, paddingTop: 13, paddingBottom: 13 }, compactTitle: { fontSize: 24, lineHeight: 33, fontWeight: '700', paddingTop: 5 },
+  compactTitleRule: { marginTop: 8, marginBottom: 9 },
+  compactPhoto: { marginTop: 10, minHeight: compactPhotoMinHeight },
   fillViewport: { flexGrow: 1 },
   actions: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
   paper: { backgroundColor: '#F8F1E5' },

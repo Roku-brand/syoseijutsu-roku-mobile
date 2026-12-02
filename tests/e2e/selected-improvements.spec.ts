@@ -129,14 +129,27 @@ test('small learning rows wrap and settings remains distinct from MyPage',async(
  await expect(page).toHaveURL(/\/$/);
 });
 
-test('shuffle labels contrast with every category fill',async({page})=>{
+test('the shuffle icon contrasts with each home theme', async ({ page }) => {
+ await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/');
- for(const key of ['all','interpersonal','work','life']){
-  if(key!=='all'){await page.getByTestId('home-deck-filter').click();await page.getByTestId('home-deck-filter-'+key).click();}
-  const contrast=await page.getByTestId('home-discovery-refresh').evaluate(el=>{
-   const lum=(value:string)=>{const nums=value.match(/[\d.]+/g)!.slice(0,3).map(Number).map(n=>{const c=n/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});return nums[0]*.2126+nums[1]*.7152+nums[2]*.0722;};
-   const bg=lum(getComputedStyle(el).backgroundColor),fg=lum(getComputedStyle(el.querySelector('[dir]')??el.lastElementChild!).color);
-   return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05);
-  });expect(contrast).toBeGreaterThanOrEqual(4.5);
+ for (const [theme, label] of [['moon-maple', '月夜と紅葉'], ['plum', '春の梅'], ['seigaiha', '青海波'], ['wisteria', '藤の余韻']]) {
+  await page.evaluate(theme => localStorage.setItem('@shoseijutsu-roku/home-background/v1', theme), theme);
+  await page.reload();
+  const backdrop = page.getByTestId('home-theme-background');
+  const shuffle = page.getByRole('button', { name: 'シャッフル' });
+  await expect(backdrop).toHaveAttribute('aria-label', label);
+  await expect(shuffle).toHaveText('');
+  const image = shuffle.locator('img');
+  await expect(image).toHaveAttribute('src', /stroke/);
+  const imageUrl = (await image.getAttribute('src'))!;
+  const stroke = decodeURIComponent(imageUrl).match(/stroke="#([0-9a-f]{6})"/i)![1];
+  const background = await backdrop.evaluate(el => getComputedStyle(el.firstElementChild!).backgroundColor);
+  const luminance = (rgb: number[]) => rgb.map(channel => {
+   const value = channel / 255;
+   return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+  }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  const foreground = luminance(stroke.match(/../g)!.map(value => parseInt(value, 16)));
+  const baseColor = luminance(background.match(/[\d.]+/g)!.slice(0, 3).map(Number));
+  expect((Math.max(baseColor, foreground) + .05) / (Math.min(baseColor, foreground) + .05)).toBeGreaterThanOrEqual(4.5);
  }
 });

@@ -1,28 +1,28 @@
 {
   "reviewPolicy": "本文の本質に直接対応する知識を主要とし、異なる説明・実践・思想のみ補完する。網羅数・分類一致・用語一致だけで接続を増やさない。",
-  "techniques": 357,
-  "theories": 950,
-  "links": 737,
-  "primaryLinks": 423,
-  "supplementaryLinks": 314,
-  "linkedTheories": 373,
-  "unlinkedTheories": 577,
+  "techniques": 359,
+  "theories": 970,
+  "links": 742,
+  "primaryLinks": 425,
+  "supplementaryLinks": 317,
+  "linkedTheories": 375,
+  "unlinkedTheories": 595,
   "minimumLinksPerTechnique": 1,
   "maximumLinksPerTechnique": 4,
   "distribution": {
-    "1": 81,
-    "2": 182,
+    "1": 80,
+    "2": 185,
     "3": 84,
     "4": 10
   },
   "primaryDistribution": {
     "0": 1,
-    "1": 289,
+    "1": 291,
     "2": 67
   },
   "supplementaryDistribution": {
-    "0": 108,
-    "1": 186,
+    "0": 107,
+    "1": 189,
     "2": 61,
     "3": 2
   },
@@ -30,8 +30,8 @@
   "categoryCoverage": {
     "psychology": {
       "theories": 408,
-      "linkedTheories": 151,
-      "links": 338
+      "linkedTheories": 153,
+      "links": 343
     },
     "behavioral-science": {
       "theories": 146,
@@ -54,7 +54,7 @@
       "links": 85
     },
     "classics-thought": {
-      "theories": 89,
+      "theories": 109,
       "linkedTheories": 49,
       "links": 80
     }

@@ -79,7 +79,7 @@ for (const width of [320, 390]) {
 }
 
 test('関連知識が1件の場合も一覧の件数を表示する', async ({ page }) => {
-  await page.goto('/card/master336-002');
+  await page.goto('/card/master336-005');
   await page.getByRole('tab', { name: '関連知識' }).click();
   const primary = page.getByTestId('primary-theories');
   await expect(primary.getByRole('link')).toHaveCount(1);

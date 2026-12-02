@@ -600,14 +600,14 @@ test('オーナー設定から特集と案内人を同じ階層で開く', async
   await expect(page.getByText('編集案内人の管理', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'コンテンツ管理', exact: false }).click();
   const headings = ['処世術', '理論', '人気ランキング', '特集'];
-  const sizes = [];
   for (const name of headings) {
     const button = page.getByRole('button', { name, exact: true });
     await expect(button).toBeVisible();
-    const box = (await button.boundingBox())!;
-    sizes.push([box.width, box.height]);
   }
-  expect(sizes.every(([w, h]) => w === sizes[0][0] && h === sizes[0][1])).toBe(true);
+  await expect.poll(async () => {
+    const sizes = await Promise.all(headings.map(name => page.getByRole('button', { name, exact: true }).boundingBox()));
+    return sizes.every(box => box && box.width === sizes[0]?.width && box.height === sizes[0]?.height);
+  }).toBe(true);
   await page.getByRole('button', { name: '特集', exact: true }).click();
   await expect(page.getByText('記事一覧', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '編集案内人の管理', exact: true }).click();

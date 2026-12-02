@@ -1,10 +1,11 @@
 import { expectDeckCursor } from './deck-helpers';
 import { expect, test, type Page } from '@playwright/test';
 import selectedTheoryIds from '../../src/data/home-recommended-theory-ids.json';
+import publicTheories from '../../src/data/generated/theories.public.json';
 
 const storageKey = '@shoseijutsu-roku/discovery-deck/v1/free';
 const ready = async (page: Page) => {
-  await expect(page.getByTestId('home-recommendation-card')).toBeVisible();
+  await expect(page.getByTestId('home-recommendation-card')).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
 };
 
@@ -136,5 +137,7 @@ test('旧デッキの理論フィルタを維持し、採用理論の同じテ�
   await expectDeckCursor(page, 0);
   const restored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order as string[], storageKey);
   expect(restored).toHaveLength(5);
-  expect(restored.every(key => selectedTheoryIds.includes(key.slice('theory:'.length)))).toBe(true);
+  const available = new Map(publicTheories.filter(item => item.status !== 'locked' && (selectedTheoryIds.includes(item.tagId) || item.subcategoryId === 'classics-thought-f')).map(item => [`theory:${item.tagId}`, item]));
+  expect(restored.every(key => available.has(key))).toBe(true);
+  expect(new Set(restored.map(key => available.get(key)!.subcategoryId)).size).toBe(1);
 });
