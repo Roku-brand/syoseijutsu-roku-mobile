@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   compactTitleRule: { marginTop: 8, marginBottom: 9 },
   compactPhoto: { marginTop: 10, minHeight: compactPhotoMinHeight },
   fillViewport: { flexGrow: 1 },
-  actions: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
+  actions: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7, marginBottom: 10 },
   paper: { backgroundColor: '#F8F1E5' },
   subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 20, color: colors.white, marginTop: 3 },
   flipFace: { borderRadius: 20, ...faceShadow },
