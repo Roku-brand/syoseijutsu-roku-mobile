@@ -454,7 +454,7 @@ test('人物像ギャラリーと理論索引は役割を分けてレスポン�
   await expect(page.getByRole('heading', { name: '理論一覧' })).toBeVisible();
   await expect(page.getByText(`${scope.complete.theories}件`, { exact: true })).toBeVisible();
   const labels = await page.getByTestId('theory-category-filters').getByRole('button').allTextContents();
-  expect(labels).toEqual(['すべて', '心理学', '行動科学', '組織・経営論', '戦略論', '実践知', '古典・思想']);
+  expect(labels).toEqual(['すべて', '心理学', '行動科学', '組織・経営論', '戦略論', '実践知', '格言']);
   const filters = page.getByTestId('theory-category-filters').getByRole('button');
   const boxes = await Promise.all(Array.from({ length: 7 }, (_, index) => filters.nth(index).boundingBox()));
   expect(boxes.every(Boolean)).toBe(true);
@@ -709,7 +709,7 @@ test('理論カテゴリは一つの理論一覧で絞り込む', async ({ page 
   for (const [category, label] of [
     ['organization-management', '組織・経営論'],
     ['practical-wisdom', '実践知'],
-    ['classics-thought', '古典・思想'],
+    ['classics-thought', '格言'],
   ] as const) {
     await page.goto(`/theories?category=${category}`);
     await expect(page.getByRole('button', { name: `${label}で理論を絞り込む` })).toHaveAttribute('aria-selected', 'true');

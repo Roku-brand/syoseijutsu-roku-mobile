@@ -8,8 +8,8 @@ import type { CatalogCategory, CategoryKey, TechniqueCard, TechniqueSource, Theo
 import { getTechniqueTags } from './technique-tags';
 import { getTheoryProvenance } from './theory-sources';
 import { isLockedTheoryShell } from './theory-display';
-import { THEORY_CATEGORIES } from './theory-categories';
-import { applyTheoryRedirects, compareTheoryTaxonomy, resolveTheoryId } from './theory-taxonomy';
+import { normalizeTheoryCategoryTitle, THEORY_CATEGORIES } from './theory-categories';
+import { applyTheoryRedirects, compareTheoryTaxonomy, normalizeLegacyMaximTaxonomy, resolveTheoryId } from './theory-taxonomy';
 import { resolveTechniqueId } from './technique-identity';
 
 const bundledCategories = techniquesSource.categories as CatalogCategory[];
@@ -188,7 +188,7 @@ export function hydratePaidTheories(paidTheories: TheoryCard[]) {
   for (const theory of paidTheories) {
     if (isRetiredTheoryId(theory.tagId) || resolveTheoryId(theory.tagId) !== theory.tagId) continue;
     const current = theoryById.get(theory.tagId);
-    const next = {
+    const next = normalizeLegacyMaximTaxonomy({
       ...current, ...theory,
       // Older offline snapshots carried paraphrased quotation titles and mixed
       // proverb assignments. Preserve the revised public identity on restore.
@@ -204,7 +204,7 @@ export function hydratePaidTheories(paidTheories: TheoryCard[]) {
         aliases:current.aliases,legacyIds:current.legacyIds,
       } : {}),
       provenance: getTheoryProvenance(theory),
-    };
+    });
     const existingIndex = theories.findIndex((candidate) => candidate.tagId === theory.tagId);
     if (existingIndex === -1) theories.push(next);
     else theories[existingIndex] = next;
@@ -337,7 +337,7 @@ export function applyManagedCategories(rows: Array<{ kind: string; id: string; t
   const theoryRows = rows.filter((row) => row.kind === 'theory').sort((a,b) => a.display_order-b.display_order);
   theoryCategoryOrder.splice(0,theoryCategoryOrder.length,...theoryRows.map((row) => row.id));
   theoryCategoryLabels.clear();
-  theoryRows.forEach((row) => theoryCategoryLabels.set(row.id,row.title));
+  theoryRows.forEach(row => theoryCategoryLabels.set(row.id, normalizeTheoryCategoryTitle(row.id, row.title)));
   rebuildIndexes();
 }
 

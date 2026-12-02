@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { summaryReviews, titleReviews, catalogReviews, removedTheoryIds, latestCatalogReview, reviewedDisplayIds } from '../helpers/theory-editorial-history.mjs';
+import { summaryReviews, titleReviews, catalogReviews, removedTheoryIds, latestCatalogReview, reviewedDisplayIds, displayIdsAfterMaximMoves, maximMoves } from '../helpers/theory-editorial-history.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 registerHooks({resolve(specifier,context,next){
  if(specifier==='@/data/persona-presentation') return {url:'data:text/javascript,export const getPersonaPresentation=()=>undefined;',shortCircuit:true};
@@ -35,6 +35,20 @@ const freeQuotations=new Set(JSON.parse(fs.readFileSync(path.join(root,'docs/con
 const retired=new Set(JSON.parse(fs.readFileSync(path.join(root,'src/data/generated/retired-theory-ids.json'),'utf8')));
 const preReform=JSON.parse(fs.readFileSync(path.join(root,'docs/content/theory-coverage-20261015-catalog-before.json'),'utf8'));
 const canonicalBefore=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/theory-reform-catalog-before.json'),'utf8')).theories;
+
+test('older server responses keep the current maxim labels and reviewed moves', () => {
+ const oldCategory={...catalog.theoryById.get('kb_579'),categoryId:'classics-thought',categoryTitle:'古典・思想',subcategoryId:'classics-thought-w',subcategoryTitle:'西洋思想'};
+ const oldQuote={...catalog.theories.find(t=>t.subcategoryId==='classics-thought-f'),categoryTitle:'古典・思想',subcategoryTitle:'格言'};
+ try {
+  catalog.hydratePaidTheories([oldCategory,oldQuote]);
+  const moved=catalog.theoryById.get(oldCategory.tagId);
+  assert.deepEqual([moved.categoryId,moved.subcategoryId,moved.displayId,moved.accessTier],['practical-wisdom','practical-wisdom-j',100,oldCategory.accessTier]);
+  const renamed=catalog.theoryById.get(oldQuote.tagId);
+  assert.equal(taxonomy.getTheoryPath(renamed),'格言 > 名言');
+ } finally {
+  catalog.resetCatalog();
+ }
+});
 const current=JSON.parse(fs.readFileSync(path.join(root,'src/data/generated/theories.json'),'utf8'));
 const networkReview=JSON.parse(fs.readFileSync(path.join(root,'docs/content/content-network-review-20261016.json'),'utf8'));
 const techniqueSource=JSON.parse(fs.readFileSync(path.join(root,'src/data/generated/techniques.json'),'utf8'));
@@ -155,8 +169,9 @@ test('broad sections preserve all content and move techniques to their subject',
  const historical=[...current.filter(t=>historicalIds.has(t.tagId)),...latestCatalogReview.changes.filter(r=>r.removed&&historicalIds.has(r.id)).map(r=>r.before),...preReform.filter(t=>retired.has(t.tagId)&&historicalIds.has(t.tagId))].map(t=>{
   if(['kb_002','kb_595'].includes(t.tagId)) return preReform.find(x=>x.tagId===t.tagId);
   const reviewed=summaryReviews.get(t.tagId);
-  if(reviewed) {assert.equal(t.summary,reviewed.summary);return {...t,title:titleReviews.get(t.tagId)?.beforeTitle??t.title,summary:reviewed.beforeSummary,categoryId:catalogReviews.get(t.tagId)?.before.categoryId??t.categoryId};}
-  return t;
+  const categoryId=catalogReviews.get(t.tagId)?.before.categoryId??(maximMoves[t.tagId]?'classics-thought':t.categoryId);
+  if(reviewed) {assert.equal(t.summary,reviewed.summary);return {...t,title:titleReviews.get(t.tagId)?.beforeTitle??t.title,summary:reviewed.beforeSummary,categoryId};}
+  return {...t,categoryId};
  });
  const text=[...historical].sort((a,b)=>a.tagId.localeCompare(b.tagId,'en')).map(t=>`${t.tagId}:${t.title}:${t.summary}:${t.categoryId}`).join('|');
  assert.equal(createHash('md5').update(text).digest('hex'),snapshot.contentHash);
@@ -237,6 +252,7 @@ test('new complete-edition theories are searchable shells and hydrate without ch
   const now=current.find(t=>t.tagId===old.id);
   for(const [sourceKey,cardKey] of [['title','title'],['summary','summary'],['category_id','categoryId'],['access_tier','accessTier']]){
    if(cardKey==='accessTier'&&freeQuotations.has(old.id)){assert.equal(now.accessTier,'free');continue;}
+   if(cardKey==='categoryId'&&maximMoves[old.id]){assert.equal(now.categoryId,'practical-wisdom');continue;}
    if(old.id==='kb_002'&&cardKey==='title'){assert.ok(now.aliases.includes(old.title));continue;}
    if(old.id==='kb_595'&&['title','summary'].includes(cardKey)){assert.ok(now.quotation);continue;}
    const reviewed=summaryReviews.get(old.id);
@@ -265,7 +281,7 @@ test('display IDs follow the current taxonomy order within every major while all
   const rows=catalog.theories.filter(t=>t.categoryId===category);
   assert.equal(new Set(rows.map(t=>t.displayId)).size,rows.length);
   const addedIds=category==='strategy'?[99,100,101]:category==='classics-thought'?current.filter(row=>freeQuotations.has(row.tagId)&&!reviewedDisplayIds(category).includes(row.displayId)).map(row=>row.displayId):[];
-  assert.deepEqual(rows.map(row=>row.displayId).sort((a,b)=>a-b),[...reviewedDisplayIds(category),...addedIds]);
+  assert.deepEqual(rows.map(row=>row.displayId).sort((a,b)=>a-b),displayIdsAfterMaximMoves(category,addedIds));
   for(const row of rows)assert.ok(catalog.getTheoryDisplayId(row).endsWith('-'+String(row.displayId).padStart(3,'0')));
  }
  const snapshot=JSON.parse(fs.readFileSync(path.join(root,'docs/content/theory-display-id-order-20261008-before.json'),'utf8'));

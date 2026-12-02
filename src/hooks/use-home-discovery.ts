@@ -3,23 +3,26 @@ import { FREE_TECHNIQUE_IDS, FREE_THEORY_ID_SET } from '@/access/access-config';
 import { useAccess } from '@/access/access-state';
 import { categories, techniqueCards, theories } from '@/data/catalog';
 import { HOME_DECK_SELECTION_SIZE, HOME_DECK_SIZE } from '@/data/deck-motion';
-import { isDiscoveryFilter, isQuotation, matchesDiscoveryFilter, type DiscoveryFilter } from '@/data/discovery-filter';
+import { isDiscoveryFilter, matchesDiscoveryFilter, type DiscoveryFilter } from '@/data/discovery-filter';
 import { getHomeDayKey } from '@/data/home-brand-content';
 import { drawHomeDeck } from '@/data/home-deck-selection';
 import { HOME_RECOMMENDED_THEORY_IDS, readingContentId, type ReadingContent } from '@/data/reading-recommendations';
 import { isLockedTheoryShell } from '@/data/theory-display';
+import { FAMOUS_QUOTE_SUBCATEGORY_ID, isMaxim, MAXIM_CATEGORY_ID, MAXIM_CATEGORY_LABEL } from '@/data/theory-categories';
 import { groupTheorySections } from '@/data/theory-taxonomy';
 import { onDiscoveryReset, readDiscoveryState, writeDiscoveryState } from '@/lib/discovery-storage';
 import { hydratePublishedCache } from '@/lib/published-content';
 
 type Group = { id: string; order: string[]; categoryId: string; name: string } & (
-  { type: 'persona' } | { type: 'theory'; subcategoryId: string; categoryTitle: string }
+  { type: 'persona' } | { type: 'theory'; subcategoryId?: string; categoryTitle: string }
 );
 export type HomeDeckCover = { type: 'cover'; group: Group; preview: ReadingContent; title: string };
 export type HomeDeckCard = ReadingContent | HomeDeckCover;
 type DeckState = { day: number; round: number; groupId: string; order: string[]; cursor: number; offset: number; filter: DiscoveryFilter };
 
 const discoveryKey = (item: ReadingContent) => `${item.type}:${readingContentId(item)}`;
+const maximGroupId = JSON.stringify(['theory', MAXIM_CATEGORY_ID]);
+const legacyQuotationGroupId = JSON.stringify(['theory', MAXIM_CATEGORY_ID, FAMOUS_QUOTE_SUBCATEGORY_ID]);
 
 function accessibleCatalog(scope: string) {
   const items = new Map<string, ReadingContent>();
@@ -38,33 +41,40 @@ function accessibleCatalog(scope: string) {
     items.set(key, item);
   }
 
-  const readableTheories = theories.filter(card => (HOME_RECOMMENDED_THEORY_IDS.has(card.tagId) || isQuotation({ type: 'theory', card })) && !isLockedTheoryShell(card) && (scope === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));
-  for (const section of groupTheorySections(readableTheories)) {
+  const readableTheories = theories.filter(card => !isLockedTheoryShell(card) && (scope === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));
+  const addTheory = (card: (typeof theories)[number]) => {
+    const key = `theory:${card.tagId}`;
+    if (!items.has(key)) items.set(key, { type: 'theory', card });
+    return key;
+  };
+  const maximGroup: Group = {
+    type: 'theory', id: maximGroupId, categoryId: MAXIM_CATEGORY_ID, categoryTitle: MAXIM_CATEGORY_LABEL,
+    name: MAXIM_CATEGORY_LABEL, order: readableTheories.filter(isMaxim).map(addTheory),
+  };
+  const recommended = readableTheories.filter(card => HOME_RECOMMENDED_THEORY_IDS.has(card.tagId) || card.subcategoryId === FAMOUS_QUOTE_SUBCATEGORY_ID);
+  for (const section of groupTheorySections(recommended)) {
     if (section.subcategoryId === 'unassigned' || section.title === '分類確認中') continue;
     const { categoryId, categoryTitle, subcategoryId, title: name } = section;
     const id = JSON.stringify(['theory', categoryId, subcategoryId]);
-    const order = section.items.map(card => {
-      const item = { type: 'theory', card } as const;
-      const key = discoveryKey(item);
-      items.set(key, item);
-      return key;
-    });
+    const order = section.items.map(addTheory);
     groups.set(id, { type: 'theory', id, categoryId, categoryTitle, subcategoryId, name, order });
   }
-  return { items, groups };
+  return { items, groups, maximGroup };
 }
 
 type Catalog = ReturnType<typeof accessibleCatalog>;
 
 function draw(catalog: Catalog, filter: DiscoveryFilter, day: number, round = 0, previousGroup?: string): DeckState {
-  const groups = [...catalog.groups.values()].filter(group => matchesDiscoveryFilter(catalog.items.get(group.order[0])!, filter));
+  const groups = filter === 'quotation' ? [catalog.maximGroup] : [...catalog.groups.values()]
+    .filter(group => matchesDiscoveryFilter(catalog.items.get(group.order[0])!, filter));
   const picked = drawHomeDeck(groups, HOME_DECK_SELECTION_SIZE, previousGroup, Math.random,
     filter === 'all' ? group => group.type === 'theory' ? 'theory' : group.categoryId : undefined);
   return { day, round, filter, groupId: picked?.groupId ?? '', order: picked?.order ?? [], cursor: 0, offset: 0 };
 }
 
 function getGroup(catalog: Catalog, state: DeckState) {
-  const group = catalog.groups.get(state.groupId);
+  const group = state.filter === 'quotation' && (state.groupId === maximGroupId || state.groupId === legacyQuotationGroupId)
+    ? catalog.maximGroup : catalog.groups.get(state.groupId);
   const first = catalog.items.get(state.order[0]);
   if (!group || !first || !matchesDiscoveryFilter(first, state.filter) || !state.order.every(id => group.order.includes(id))) return null;
   return group;
@@ -173,11 +183,11 @@ export function useHomeDiscovery() {
   const preview = group && ready && catalog.items.get(ready.order[0]);
   const cover: HomeDeckCover | null = group && preview ? {
     type: 'cover', group, preview,
-    title: `${group.type === 'persona' ? group.name : `${group.categoryTitle}（${group.name}）`} ${HOME_DECK_SELECTION_SIZE}選`,
+    title: `${group.type === 'theory' && group.subcategoryId ? `${group.categoryTitle}（${group.name}）` : group.name} ${HOME_DECK_SELECTION_SIZE}選`,
   } : null;
   const items: (HomeDeckCard | null)[] = cover && ready ? [cover, ...ready.order.map(id => catalog.items.get(id) ?? null)] : [];
   const waitingForSecure = scope === 'paid' && (secureContentStatus === 'idle' || secureContentStatus === 'loading') && !cover;
-  const quotationAvailable = [...catalog.groups.values()].some(group => group.order.length >= HOME_DECK_SELECTION_SIZE && matchesDiscoveryFilter(catalog.items.get(group.order[0])!, 'quotation'));
+  const quotationAvailable = catalog.maximGroup.order.length >= HOME_DECK_SELECTION_SIZE;
   const quotationState: 'available' | 'locked' | 'loading' | 'unavailable' = quotationAvailable ? 'available' : scope === 'free' ? 'locked' : secureContentStatus === 'error' || secureContentStatus === 'ready' ? 'unavailable' : 'loading';
   return { items, quotationState, filter: ready?.filter ?? 'all', cursor: ready?.cursor ?? 0, position: (ready?.offset ?? 0) + (ready?.cursor ?? 0),
     loading: !ready || waitingForSecure, error: !!ready && !cover && !waitingForSecure, shuffle, move, retry: reload };

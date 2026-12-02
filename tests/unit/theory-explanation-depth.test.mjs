@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import { taxonomyBeforeMaximMoves } from '../helpers/theory-editorial-history.mjs';
 
 const read = name => JSON.parse(fs.readFileSync(name, 'utf8'));
 const before = read('docs/content/theory-depth-before-20261023.json');
@@ -18,7 +19,7 @@ test('every short explanation gains context while definitions, quotations and id
   assert.equal(new Set(review.changes.map(row => row.addition)).size, changes.size);
   for (const old of before) {
     const live = after.find(row => row.tagId === old.tagId);
-    const current = live && { ...live, ...(freeQuotations.has(live.tagId) ? { accessTier: old.accessTier } : {}), relatedTheoryIds: live.relatedTheoryIds.filter(id => reviewedIds.has(id)) };
+    const current = live && { ...taxonomyBeforeMaximMoves(live, old), ...(freeQuotations.has(live.tagId) ? { accessTier: old.accessTier } : {}), relatedTheoryIds: live.relatedTheoryIds.filter(id => reviewedIds.has(id)) };
     const edit = changes.get(old.tagId);
     assert.ok(current && count(body(current)) >= 2, old.tagId);
     if (!edit) { assert.deepEqual(current, old); continue; }

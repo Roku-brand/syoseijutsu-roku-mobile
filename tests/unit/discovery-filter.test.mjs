@@ -40,7 +40,7 @@ for (const accessState of ['free', 'paid']) {
         assert.equal(cards.length, count);
         assert.equal(new Set(ids).size, count);
         assert.ok(cards.every(item => matchesDiscoveryFilter(item, filter)));
-        assert.ok(cards.every(item => item.type !== 'theory' || HOME_RECOMMENDED_THEORY_IDS.has(item.card.tagId)));
+        if (filter !== 'quotation') assert.ok(cards.every(item => item.type !== 'theory' || HOME_RECOMMENDED_THEORY_IDS.has(item.card.tagId)));
         assert.deepEqual(buildReadingRecommendations(input), cards);
         assert.deepEqual(ids.filter(id => previous.includes(id)), []);
         if (accessState === 'free') assert.ok(cards.every(item => item.type === 'theory' ? FREE_THEORY_ID_SET.has(readingContentId(item)) : FREE_TECHNIQUE_IDS.has(readingContentId(item))));
@@ -51,13 +51,27 @@ for (const accessState of ['free', 'paid']) {
   }
 }
 
-test('quotation filter matches the quotation section and theory still includes it', () => {
-  const quote = { type: 'theory', card: { subcategoryId: 'classics-thought-f' } };
-  const proverb = { type: 'theory', card: { subcategoryId: 'classics-thought-p' } };
+test('the maxim filter covers bracketed titles across all subcategories', () => {
+  const quote = { type: 'theory', card: { categoryId: 'classics-thought', subcategoryId: 'classics-thought-f', title: '「名言」' } };
+  const proverb = { type: 'theory', card: { categoryId: 'classics-thought', subcategoryId: 'classics-thought-p', title: '「ことわざ」' } };
   assert.equal(matchesDiscoveryFilter(quote, 'quotation'), true);
   assert.equal(matchesDiscoveryFilter(quote, 'theory'), true);
-  assert.equal(matchesDiscoveryFilter(proverb, 'quotation'), false);
+  assert.equal(matchesDiscoveryFilter(proverb, 'quotation'), true);
+  assert.equal(matchesDiscoveryFilter({ ...proverb, card: { ...proverb.card, title: '統制の二分法' } }, 'quotation'), false);
+  assert.equal(matchesDiscoveryFilter({ ...proverb, card: { ...proverb.card, categoryId: 'practical-wisdom' } }, 'quotation'), false);
   assert.equal(matchesDiscoveryFilter({ type: 'technique', card: { categoryKey: 'life' } }, 'quotation'), false);
+});
+
+test('every readable maxim is eligible, including entries outside the previous home selection', async () => {
+  const { theories } = await import('../../src/data/catalog.ts');
+  const maxims = theories.filter(card => card.categoryId === 'classics-thought' && FREE_THEORY_ID_SET.has(card.tagId));
+  assert.equal(new Set(maxims.map(card => card.subcategoryId)).size, 5);
+  assert.ok(maxims.some(card => !HOME_RECOMMENDED_THEORY_IDS.has(card.tagId)));
+  const cards = buildReadingRecommendations({
+    accessState: 'free', filter: 'quotation', historyIds: [], interests: [], savedIds: [], savedTheoryIds: [],
+    seed: 'complete-maxim-pool', count: theories.length,
+  });
+  assert.deepEqual(new Set(cards.map(readingContentId)), new Set(maxims.map(card => card.tagId)));
 });
 
 test('a small remaining pool reuses only enough old cards and stays in the chosen category', async () => {

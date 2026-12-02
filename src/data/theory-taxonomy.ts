@@ -1,6 +1,8 @@
 import bundledSubcategories from './generated/theory-subcategories.json';
 import bundledRedirects from './generated/theory-id-redirects.json';
 import subcategoryRedirects from './generated/theory-subcategory-redirects.json';
+import maximMoves from './theory-maxim-moves.json';
+import { FAMOUS_QUOTE_SUBCATEGORY_ID, FAMOUS_QUOTE_SUBCATEGORY_LABEL, MAXIM_CATEGORY_ID, normalizeTheoryCategoryTitle } from './theory-categories';
 import type { TheoryCard } from './types';
 
 export type TheorySubcategory = { id: string; categoryId: string; title: string; displayOrder: number };
@@ -17,7 +19,26 @@ export function applyTheoryRedirects(rows: TheoryCard[]) {
  for (const row of rows) for (const id of row.legacyIds ?? []) redirects.set(id,row.tagId);
 }
 export function applyTheorySubcategories(rows: TheorySubcategory[]) {
- theorySubcategories.splice(0,theorySubcategories.length,...rows.sort((a,b)=>a.displayOrder-b.displayOrder));
+  theorySubcategories.splice(0, theorySubcategories.length, ...rows.sort((a, b) => a.displayOrder - b.displayOrder)
+    .map(row => row.id === FAMOUS_QUOTE_SUBCATEGORY_ID && row.title === '格言' ? { ...row, title: FAMOUS_QUOTE_SUBCATEGORY_LABEL } : row));
+}
+
+/** Older API responses and offline caches can still carry the pre-migration taxonomy. */
+export function normalizeLegacyMaximTaxonomy(theory: TheoryCard): TheoryCard {
+  if (theory.categoryId !== MAXIM_CATEGORY_ID) return theory;
+  const move = (maximMoves as Record<string, (typeof maximMoves)[keyof typeof maximMoves]>)[theory.tagId];
+  if (move?.title === theory.title.trim()) {
+    return {
+      ...theory, categoryId: 'practical-wisdom', categoryTitle: '実践知',
+      subcategoryId: move.subcategoryId, subcategoryTitle: theorySubcategories.find(item => item.id === move.subcategoryId)?.title,
+      displayId: move.displayId, displayOrder: move.displayId, sortOrder: 1000 + move.displayId,
+    };
+  }
+  const categoryTitle = normalizeTheoryCategoryTitle(theory.categoryId, theory.categoryTitle);
+  const subcategoryTitle = theory.subcategoryId === FAMOUS_QUOTE_SUBCATEGORY_ID && theory.subcategoryTitle === '格言'
+    ? FAMOUS_QUOTE_SUBCATEGORY_LABEL : theory.subcategoryTitle;
+  return categoryTitle === theory.categoryTitle && subcategoryTitle === theory.subcategoryTitle
+    ? theory : { ...theory, categoryTitle, subcategoryTitle };
 }
 export function getTheoryPath(theory: TheoryCard) {
  const sub = theorySubcategories.find(s=>s.id===theory.subcategoryId && s.categoryId===theory.categoryId);

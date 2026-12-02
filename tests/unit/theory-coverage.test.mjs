@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { coverageRows, coverageSections, developmentMoves } from '../../scripts/theory-coverage-data.mjs';
-import { summaryReviews, titleReviews, catalogReviews, removedTheoryIds } from '../helpers/theory-editorial-history.mjs';
+import { summaryReviews, titleReviews, catalogReviews, removedTheoryIds, maximMoves } from '../helpers/theory-editorial-history.mjs';
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8'));
 const cards = read('src/data/generated/theories.json');
 const shells = read('src/data/generated/theories.public.json');
@@ -46,8 +46,13 @@ test('historical content, aliases, access and stable identities survive expansio
   for (const old of before.filter(t=>!retired.has(t.tagId)&&!removedTheoryIds.has(t.tagId))) {
     const t = byId.get(old.tagId);
     assert.ok(t);
+    const move = maximMoves[t.tagId];
     for (const key of ['title', 'summary', 'categoryId', 'categoryTitle', 'provenance', 'aliases', 'canonicalId', 'legacyIds', 'mergedFromIds', 'accessTier']) {
       if (key === 'accessTier' && freeQuotations.has(t.tagId)) { assert.equal(t.accessTier, 'free'); continue; }
+      if (key === 'categoryId' && move) { assert.equal(t.categoryId, 'practical-wisdom'); continue; }
+      if (key === 'categoryTitle' && (move || old.categoryId === 'classics-thought')) {
+        assert.equal(t.categoryTitle, move ? '実践知' : '格言'); continue;
+      }
       if(!['title','summary'].includes(key)&&catalogReviews.get(t.tagId)?.fields.includes(key)){assert.deepEqual(t[key],catalogReviews.get(t.tagId).after[key]);continue;}
       if (old.tagId==='kb_002' && ['title','aliases'].includes(key)) { assert.ok(t.aliases.includes(old.title)); continue; }
       if (old.tagId==='kb_595' && ['title','summary','provenance','aliases'].includes(key)) { assert.ok(t.quotation); continue; }
@@ -67,7 +72,8 @@ test('historical content, aliases, access and stable identities survive expansio
       assert.deepEqual(t[key], old[key], `${old.tagId}.${key}`);
     }
     for (const id of (old.relatedTheoryIds ?? []).filter(id=>!retired.has(id)&&!removedTheoryIds.has(id))) assert.ok(t.relatedTheoryIds.includes(id));
-    if (t.quotation) assert.equal(t.subcategoryId, 'classics-thought-f');
+    if (move) assert.equal(t.subcategoryId, move.subcategoryId);
+    else if (t.quotation) assert.equal(t.subcategoryId, 'classics-thought-f');
     else if (['kb_701','kb_702'].includes(old.tagId)) assert.equal(t.subcategoryId, 'classics-thought-e');
     else if(catalogReviews.get(t.tagId)?.fields.includes('subcategoryId'))assert.equal(t.subcategoryId,catalogReviews.get(t.tagId).after.subcategoryId);
     else if (!developmentMoves.includes(old.tagId)) assert.equal(t.subcategoryId, old.subcategoryId);

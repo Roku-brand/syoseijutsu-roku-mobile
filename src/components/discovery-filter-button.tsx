@@ -12,7 +12,7 @@ const descriptions: Record<DiscoveryFilter, string> = {
   work: '仕事の進め方に役立つ処世術',
   life: '生き方や考え方に役立つ処世術',
   theory: '心理学や行動科学などの知識',
-  quotation: 'すべて無料で読める、心に残る言葉',
+  quotation: '名言・ことわざなど、読める格言から選ぶ',
 };
 
 export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true, onChange, quotationState = 'available' }: { value: DiscoveryFilter; disabled: boolean; dimWhenDisabled?: boolean; onChange: (value: DiscoveryFilter) => void; quotationState?: 'available' | 'locked' | 'loading' | 'unavailable' }) {

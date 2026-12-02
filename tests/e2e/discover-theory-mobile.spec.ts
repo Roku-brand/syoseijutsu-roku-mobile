@@ -7,7 +7,7 @@ test('mobile theory category names remain readable and wrap at word boundaries',
     await page.goto('/discover');
     const grid = page.getByTestId('discover-theory-grid');
     await expect(grid.getByRole('link')).toHaveCount(6);
-    for (const label of ['組織・経営論', '古典・思想']) {
+    for (const label of ['組織・経営論', '格言']) {
       const card = grid.getByRole('link', { name: `${label}から探す`, exact: true });
       await expect(card).toBeVisible();
       await expect(card.getByText(label.match(/[^・]+・?/g)![0], { exact: true })).toBeVisible();

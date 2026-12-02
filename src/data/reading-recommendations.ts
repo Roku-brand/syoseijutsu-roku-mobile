@@ -2,6 +2,7 @@ import { matchesDiscoveryFilter, type DiscoveryFilter } from './discovery-filter
 import { FREE_TECHNIQUE_IDS, FREE_THEORY_ID_SET } from '@/access/access-config';
 import { techniqueById, techniqueCards, theories, theoryById } from './catalog';
 import homeRecommendedTheoryIds from './home-recommended-theory-ids.json';
+import { isMaxim } from './theory-categories';
 import { isLockedTheoryShell } from './theory-display';
 import type { CategoryKey, TechniqueCard, TheoryCard } from './types';
 
@@ -57,7 +58,8 @@ export function buildReadingRecommendations({ accessState, historyIds, interests
   };
   const byRotation = (a: string, b: string) => rank(a) - rank(b) || a.localeCompare(b);
   const techniqueCandidates = techniqueCards.filter(card => card.status !== 'locked' && card.title !== '完全版の処世術' && (accessState === 'paid' || FREE_TECHNIQUE_IDS.has(card.id)));
-  const theoryCandidates = theories.filter(card => HOME_RECOMMENDED_THEORY_IDS.has(card.tagId) && !isLockedTheoryShell(card) && (accessState === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));
+  const theoryCandidates = theories.filter(card => (filter === 'quotation' ? isMaxim(card) : HOME_RECOMMENDED_THEORY_IDS.has(card.tagId))
+    && !isLockedTheoryShell(card) && (accessState === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));
   const excluded = new Set(excludeIds);
   const eligible: ReadingContent[] = ([
     ...techniqueCandidates.map(card => ({ type: 'technique' as const, card })),

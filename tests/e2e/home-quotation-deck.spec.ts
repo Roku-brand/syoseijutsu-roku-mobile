@@ -3,7 +3,7 @@ import { turnDeck } from './deck-helpers';
 import fs from 'node:fs';
 
 const theories = JSON.parse(fs.readFileSync('src/data/generated/theories.json', 'utf8'));
-const quotes = theories.filter((item: any) => item.subcategoryId === 'classics-thought-f');
+const quotes = theories.filter((item: any) => item.categoryId === 'classics-thought' && /^「.+」$/.test(item.title));
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
@@ -25,6 +25,7 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   const key = '@shoseijutsu-roku/discovery-deck/v1/free';
   const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key);
   const before = await state();
+  expect(JSON.parse(before.groupId)).toEqual(['theory', 'classics-thought']);
   const ids = new Set(quotes.map((item: any) => `theory:${item.tagId}`));
   expect(before.order).toHaveLength(5);
   expect(before.order.every((id: string) => ids.has(id))).toBe(true);
@@ -33,16 +34,18 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   const shuffled = await state();
   await turnDeck(page);
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
-  const firstQuote = quotes.find((item: any) => `theory:${item.tagId}` === shuffled.order[0]);
-  expect(firstQuote).toBeTruthy();
-  await expect(page.getByTestId('home-deck-essence')).toHaveText(firstQuote.quotation.contextNote.split(/[。！？!?]/)[0] + '。');
   for (let index = 0; index < 5; index++) {
+    const quote = quotes.find((item: any) => `theory:${item.tagId}` === shuffled.order[index]);
+    await expect(page.getByTestId('home-deck-title')).toHaveText(quote.title);
+    await expect(page.getByTestId('home-deck-essence')).not.toBeEmpty();
     const metrics = await page.getByTestId('home-deck-title').evaluate(node => {
       const style = getComputedStyle(node);
       return { font: style.fontSize, lineHeight: parseFloat(style.lineHeight), height: node.getBoundingClientRect().height, padding: parseFloat(style.paddingTop) };
     });
-    expect(metrics.font).toBe('20px');
-    expect(metrics.height - metrics.padding).toBeLessThanOrEqual(metrics.lineHeight * 3 + 1);
+    if (quote.quotation) {
+      expect(metrics.font).toBe('20px');
+      expect(metrics.height - metrics.padding).toBeLessThanOrEqual(metrics.lineHeight * 3 + 1);
+    }
     if (index < 4) {
       await turnDeck(page);
       await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
@@ -53,6 +56,26 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   await expect(page).toHaveURL(/\/theory\//);
   await expect(page.getByTestId('theory-title')).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('upgrade-item-context')).toHaveCount(0);
+});
+
+test('以前の格言デッキを復元し、表紙から大分類の格言一覧を開ける', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('home-deck-filter')).toBeEnabled();
+  await page.getByTestId('home-deck-filter').click();
+  await page.getByTestId('home-deck-filter-quotation').click();
+  const key = '@shoseijutsu-roku/discovery-deck/v1/free';
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').filter, key)).toBe('quotation');
+  const order = quotes.filter((item: any) => item.subcategoryId === 'classics-thought-f').slice(0, 5).map((item: any) => `theory:${item.tagId}`);
+  await page.evaluate(({ key, order }) => {
+    const state = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...state, groupId: JSON.stringify(['theory', 'classics-thought', 'classics-thought-f']), order }));
+  }, { key, order });
+  await page.reload();
+  await expect(page.getByTestId('home-deck-title')).toHaveText('格言 5選');
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order, key)).toEqual(order);
+  await page.getByTestId('home-deck-read-arrow').click();
+  await expect(page).toHaveURL(/\/theories\?category=classics-thought$/);
+  await expect(page.getByRole('button', { name: '格言で理論を絞り込む', exact: true })).toHaveAttribute('aria-selected', 'true');
 });
 
 for (const [width, height] of [[320, 568], [390, 844]]) {
@@ -86,7 +109,7 @@ test('長い格言は3行に収め、詳細では全文を表示する', async (
   await page.getByTestId('home-deck-filter-quotation').click();
   const key = '@shoseijutsu-roku/discovery-deck/v1/free';
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').filter, key)).toBe('quotation');
-  const longest = [...quotes].sort((a: any, b: any) => [...b.title].length - [...a.title].length)[0];
+  const longest = quotes.filter((item: any) => item.quotation).sort((a: any, b: any) => [...b.title].length - [...a.title].length)[0];
   await page.evaluate(({ key, id }) => {
     const state = JSON.parse(localStorage.getItem(key)!);
     state.order = [id, ...state.order.filter((item: string) => item !== id)].slice(0, 5);

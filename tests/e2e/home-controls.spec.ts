@@ -30,6 +30,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await expect(page.getByText('あなたにおすすめ', { exact: true })).toHaveCount(0);
     const front = (await page.getByTestId('home-deck-front').boundingBox())!;
     expect(a.x).toBeCloseTo(front.x, 0);
+    expect(b.x + b.width).toBeCloseTo(front.x + front.width, 0);
     expect(front.y - a.y - a.height).toBeGreaterThanOrEqual(18);
     await expect(filter).toHaveText('すべて');
     await expect(shuffle).toHaveAccessibleName('シャッフル');
@@ -55,6 +56,19 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
         const css = getComputedStyle(node);
         return node.getBoundingClientRect().height <= parseFloat(css.lineHeight) + 1 && node.scrollWidth <= node.clientWidth;
       })).toBe(true);
+    }
+    for (const category of ['interpersonal', 'work', 'life', 'theory', 'quotation', 'all']) {
+      await filter.click();
+      await page.getByTestId(`home-deck-filter-${category}`).click();
+      await ready(page);
+      const [left, right, card] = (await Promise.all([
+        filter.boundingBox(), shuffle.boundingBox(), page.getByTestId('home-deck-front').boundingBox(),
+      ])).map(bounds => bounds!);
+      expect(left.x).toBeCloseTo(card.x, 0);
+      expect(right.x + right.width).toBeCloseTo(card.x + card.width, 0);
+      expect(left.y + left.height / 2).toBeCloseTo(right.y + right.height / 2, 0);
+      expect(right.width).toBeGreaterThanOrEqual(44);
+      expect(right.height).toBeGreaterThanOrEqual(44);
     }
   });
 }
