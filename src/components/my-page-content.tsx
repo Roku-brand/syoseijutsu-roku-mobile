@@ -30,6 +30,7 @@ export default function MyPageContent() {
   const { personalPrinciple, updatePersonalPrinciple } = useAppState();
   const [principleEditing, setPrincipleEditing] = useState(false);
   const [principleDraft, setPrincipleDraft] = useState(personalPrinciple);
+  const [principleContentHeight, setPrincipleContentHeight] = useState(0);
   const displayName = authLoading
     ? 'プロフィールを確認中'
     : user ? profile?.displayName ?? suggestedName(user.email) : guestAccountLabel;
@@ -74,7 +75,8 @@ export default function MyPageContent() {
               <Image source={principleScrollArtwork} resizeMode="stretch" style={styles.scrollImage} />
               <View style={styles.scrollLandscape}><Image source={require('../../assets/my-page/folder-sage.webp')} resizeMode="cover" style={styles.scrollImage} /></View>
             </View>
-            <View style={[styles.scrollContent, mobile && styles.scrollContentMobile]}>
+            <View style={[styles.scrollContent, mobile && styles.scrollContentMobile, { paddingVertical: Math.max(mobile ? 28 : 40, Math.ceil(principleContentHeight * 0.38)) }]}>
+              <View testID="personal-principle-content" onLayout={event => { const height = event.nativeEvent.layout.height; setPrincipleContentHeight(previous => Math.abs(previous - height) < 1 ? previous : height); }}>
               <View style={styles.principleHeading}>
                 <AppText style={styles.principleLabel}>いまの座右の銘</AppText><View style={styles.principleRule} />
                 <Pressable
@@ -85,8 +87,9 @@ export default function MyPageContent() {
                   style={({ pressed }) => [styles.editPrinciple, pressed && styles.pressed]}
                 ><AppText style={styles.editIcon}>✎</AppText></Pressable>
               </View>
-              {personalPrinciple ? <AppText style={[styles.principle, mobile && styles.principleMobile]}>{personalPrinciple}</AppText>
+              {personalPrinciple ? <AppText testID="personal-principle-value" style={[styles.principle, mobile && styles.principleMobile]}>{personalPrinciple}</AppText>
                 : <Pressable accessibilityRole="button" accessibilityLabel="座右の銘を設定" onPress={openPrincipleEditor}><AppText style={[styles.principle, mobile && styles.principleMobile]}>座右の銘を設定　›</AppText></Pressable>}
+              </View>
             </View>
           </View>
         </View>
@@ -161,8 +164,8 @@ const styles = StyleSheet.create({
   scrollWrapMobile: { minHeight: 140, marginHorizontal: -spacing.md, marginTop: spacing.md },
   scrollArtwork: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   scrollImage: { width: '100%', height: '100%' },
-  scrollContent: { flex: 1, justifyContent: 'center', paddingHorizontal: 72, paddingVertical: 40 },
-  scrollContentMobile: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  scrollContent: { flex: 1, justifyContent: 'center', paddingHorizontal: 72 },
+  scrollContentMobile: { paddingHorizontal: spacing.lg },
   principleHeading: { flexDirection: 'row', alignItems: 'center', gap: 22 },
   principleLabel: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 16, lineHeight: 24, fontWeight: '600', letterSpacing: 1 },
   principle: { marginTop: 9, color: colors.ink, fontFamily: fonts.serif, fontSize: 36, lineHeight: 50, fontWeight: '600', letterSpacing: 2 },

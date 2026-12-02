@@ -17,6 +17,7 @@ test('dialogue migration matches the bundled catalog, archives duplicates and ke
     const before = read('docs/content/theory-release-20261018-snapshot.json');
     const catalog = techniqueCards(read(`${generated}techniques.json`));
     const guidance = read(`${generated}practical-actions.json`);
+    const reviewed = read('docs/content/free-technique-sync-20261202.json');
     const theories = read(`${generated}theories.json`);
     const relations = read(`${generated}theory-relations.json`).filter(({ sourceId, targetId }) => sectionIds.some((id) => id === sourceId || id === targetId));
     const endpoints = new Set(relations.flatMap(({ sourceId, targetId }) => [sourceId, targetId]));
@@ -77,7 +78,9 @@ test('dialogue migration matches the bundled catalog, archives duplicates and ke
       const { rows: [paid] } = await db.query("select payload from public.paid_content where content_type = 'technique' and content_id = $1", [row.id]);
       if (archiveIds.includes(row.id)) { assert.equal(paid, undefined); continue; }
       assert.equal(paid.payload.explanation, card.explanation);
-      assert.deepEqual(paid.payload.practicalActions.todayActions, guidance.find(({ id }) => id === card.id).todayActions);
+      const original = reviewed.migrationOriginalActions.find(({ id }) => id === card.id);
+      assert.deepEqual(paid.payload.practicalActions.todayActions, original?.originalPractices ?? guidance.find(({ id }) => id === card.id).todayActions, card.id);
+      if (original) assert.deepEqual(guidance.find(({ id }) => id === card.id).todayActions, reviewed.practices.find(({ id }) => id === card.id).todayActions);
     }
     for (const id of requiredTheories) {
       const theory = theories.find(({ tagId }) => tagId === id);

@@ -1077,12 +1077,12 @@ test('人物像詳細は写真を右に置いたコンパクトな紹介を固�
   await page.goto('/subcategory/interpersonal/印象がいい人');
   const list = page.getByTestId('persona-technique-list');
   const cards = list.getByRole('link');
-  await expect(cards).toHaveCount(14);
+  await expect(cards).toHaveCount(16);
   await expect(page.getByTestId('technique-column-1')).toHaveCount(0);
   await expect(page.getByTestId('technique-column-2')).toHaveCount(0);
   await expect(page.getByText('STEP 1')).toHaveCount(0);
   await expect(cards.first()).toHaveAccessibleName('清潔感を意識するを開く');
-  await expect(cards.nth(1)).toHaveAccessibleName('表情・視線・姿勢・声を安定させるを開く');
+  await expect(cards.nth(1)).toHaveAccessibleName('オープンな姿勢を保つを開く');
   const titles = await list.getByTestId(/^persona-technique-title-/).allTextContents();
   const displayedContent = await cards.evaluateAll((elements) => elements.map(element => element.textContent));
   expect(displayedContent).toEqual(titles.map((title, index) => `${String(index + 1).padStart(2, '0')}${title}›`));

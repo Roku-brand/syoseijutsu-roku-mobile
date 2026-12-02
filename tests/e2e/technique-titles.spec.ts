@@ -29,7 +29,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const examples = [
       ['001', '清潔感を意識する'],
-      ['002', '表情・視線・姿勢・声を安定させる'],
+      ['002', 'オープンな姿勢を保つ'],
       ['010', '親しみやすさと馴れ馴れしさは違う'],
       ['177', '報告は事実だけでなく、意見・対処案まで入れる'],
       ['255', '大事なことから時間を使わないと取り返しがつかなくなる'],
@@ -55,21 +55,21 @@ for (const width of [320, 390, 768, 1440]) {
 
 test('処世術一覧と人物像のカードも、語尾を切らずに全文を表示する', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/techniques');
-  const indexTitle = page.getByTestId('technique-index-title').nth(1);
+  await page.goto('/techniques?q=010');
+  const indexTitle = page.getByTestId('technique-index-title');
   await expect(async () => {
     const result = await fittedLines(indexTitle);
-    expect(result.text).toBe('表情・視線・姿勢・声を安定させる');
+    expect(result.text).toBe('親しみやすさと馴れ馴れしさは違う');
     expect(result.fits).toBe(true);
     expect(result.lines.at(-1)).not.toBe('せる');
     expect(result.fontSize).toBeGreaterThanOrEqual(14);
   }).toPass();
   await page.screenshot({ path: test.info().outputPath('technique-index-title-390.png') });
   await page.goto('/subcategory/interpersonal/印象がいい人');
-  const personaTitle = page.getByTestId('persona-technique-title-2');
+  const personaTitle = page.getByText('親しみやすさと馴れ馴れしさは違う', { exact: true });
   await expect(async () => {
     const result = await fittedLines(personaTitle);
-    expect(result.text).toBe('表情・視線・姿勢・声を安定させる');
+    expect(result.text).toBe('親しみやすさと馴れ馴れしさは違う');
     expect(result.fits).toBe(true);
   }).toPass();
 });

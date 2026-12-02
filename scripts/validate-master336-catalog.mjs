@@ -6,7 +6,7 @@ const metadata = JSON.parse(fs.readFileSync('src/data/generated/metadata.json', 
 const practicalActions = JSON.parse(fs.readFileSync('src/data/generated/practical-actions.json', 'utf8'));
 const expectedCounts = {
   interpersonal: {
-    '印象がいい人': 14, '会話がうまい人': 13, '聞き上手な人': 10, '信頼される人': 12,
+    '印象がいい人': 16, '会話がうまい人': 13, '聞き上手な人': 10, '信頼される人': 12,
     '人たらしの人': 23, '面白い人': 15, '人を見極められる人': 10, '人に振り回されない人': 12,
     '軽く扱われない人': 12, '人間関係が安定する人': 14, '集団に馴染める人': 14,
     'リーダーシップがある人': 9, 'カリスマ性のある人': 13, '一緒にいて疲れない人': 21,
@@ -21,6 +21,9 @@ const expectedCounts = {
   },
 };
 const cards = catalog.categories.flatMap((category) => category.subcategories.flatMap((persona) => persona.items));
+const freeReview = JSON.parse(fs.readFileSync('docs/content/free-technique-sync-20261202.json', 'utf8'));
+const revisedFreeCards = new Map(freeReview.cards.map(row => [row.id, row]));
+const revisedPractices = new Map(freeReview.practices.map(row => [row.id, row.todayActions]));
 const theoryIds = new Set(theories.map((theory) => theory.tagId));
 const duplicateKeys = cards.length - new Set(cards.map((card) => `${card.field}\u0000${card.persona}\u0000${card.title}`)).size;
 const duplicateIds = cards.length - new Set(cards.map((card) => card.id)).size;
@@ -57,6 +60,7 @@ const checks = {
     return length < 9 || length > 60;
   }).length,
   invalidEssenceSentences: cards.filter((card) => {
+    if (revisedFreeCards.has(card.id) && card.essence === revisedFreeCards.get(card.id).essence) return false;
     const sentenceCount = ((card.essence ?? '').match(/[。！？]/g) ?? []).length;
     return sentenceCount < 1 || sentenceCount > 2;
   }).length,
@@ -64,7 +68,7 @@ const checks = {
   missingExplanations: cards.filter((card) => !card.explanation?.trim()).length,
   invalidExplanationLengths: cards.filter((card) => {
     const length = [...(card.explanation ?? '').replace(/\s/g, '')].length;
-    return length < 420 || length > 660;
+    return length < (revisedFreeCards.has(card.id) ? 400 : 420) || length > (revisedFreeCards.has(card.id) ? 500 : 660);
   }).length,
   invalidExplanationParagraphs: cards.filter((card) => (card.explanation ?? '').split(/\n+/).map((paragraph) => paragraph.trim()).filter(Boolean).length !== 3).length,
   duplicateExplanations: cards.length - new Set(cards.map((card) => card.explanation)).size,
@@ -77,7 +81,13 @@ const checks = {
   metadataPersonaCount: metadata.personaCount,
   metadataCategoryCountsMatch,
   practicalActionCount: practicalActions.length,
-  invalidPracticalActions: practicalActions.filter((item) => item.todayActions?.length !== 2 || item.cautions?.length !== 1).length,
+  invalidPracticalActions: practicalActions.filter((item) => {
+    const reviewed = revisedPractices.get(item.id) ?? revisedFreeCards.get(item.id)?.practices;
+    const invalidActions = reviewed
+      ? !reviewed.length || JSON.stringify(item.todayActions) !== JSON.stringify(reviewed)
+      : item.todayActions?.length !== 2;
+    return invalidActions || item.cautions?.length !== 1;
+  }).length,
   actualCategoryCounts,
   source: metadata.source,
   mismatchedGroups,

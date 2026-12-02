@@ -27,6 +27,7 @@ import { DataStatusBanner } from '@/components/data-status-banner';
 import { GuideProvider } from '@/onboarding/guide-provider';
 import { HomeAppearanceProvider } from '@/state/home-appearance';
 import { HOME_HEADER_COLOR, HomeHeaderBackdrop } from '@/components/home-header-backdrop';
+import { allowsStackSwipe } from '@/navigation/stack-gestures';
 
 function AppFrame() {
   const headerBack = useRef<(() => void) | null>(null);
@@ -76,8 +77,8 @@ function AppStack({ reducedMotion }: { reducedMotion: boolean }) {
       contentStyle: { backgroundColor: colors.paper },
       animation: noAnimation ? 'none' : route.name === 'upgrade' ? 'slide_from_bottom' : 'slide_from_right',
       animationDuration: motion.detailDuration,
-      gestureEnabled: !detail,
-      fullScreenGestureEnabled: !detail,
+      gestureEnabled: allowsStackSwipe(route.name),
+      fullScreenGestureEnabled: allowsStackSwipe(route.name),
     };
   }} />;
 }

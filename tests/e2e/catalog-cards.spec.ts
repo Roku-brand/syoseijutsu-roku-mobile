@@ -112,9 +112,9 @@ test('大分類から縦バーの色を選び、IDと全文タイトルを維持
     await page.goto(`/techniques?category=${category}`);
     await expect(page.getByTestId('technique-category-bar').first()).toHaveCSS('background-color', color);
   }
-  await page.goto('/techniques?q=002');
-  await expect(page.getByTestId('technique-index-title')).toHaveAccessibleName('表情・視線・姿勢・声を安定させる');
-  await expect(page.getByTestId('technique-index-id')).toHaveText('No.002');
+  await page.goto('/techniques?q=010');
+  await expect(page.getByTestId('technique-index-title')).toHaveAccessibleName('親しみやすさと馴れ馴れしさは違う');
+  await expect(page.getByTestId('technique-index-id')).toHaveText('No.010');
   await expect(page.getByTestId('technique-essence')).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 900 });
   const title = page.getByTestId('technique-index-title');
