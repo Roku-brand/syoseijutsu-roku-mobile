@@ -19,8 +19,7 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   await expect(options.nth(4)).toContainText('理論');
   await expect(options.nth(5)).toContainText('格言');
   await expect(options.nth(5)).not.toContainText('完全版');
-  await expect(page.getByTestId('home-deck-filter-popup').getByText('処世術', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('home-deck-filter-popup').getByText('知識', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('home-deck-filter-popup').getByRole('heading', { name: /^(処世術|知識)$/ })).toHaveCount(0);
   await options.nth(5).click();
   await expect(page.getByTestId('home-deck-filter')).toContainText('格言');
   const key = '@shoseijutsu-roku/discovery-deck/v1/free';
@@ -37,11 +36,77 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   const firstQuote = quotes.find((item: any) => `theory:${item.tagId}` === shuffled.order[0]);
   expect(firstQuote).toBeTruthy();
   await expect(page.getByTestId('home-deck-essence')).toHaveText(firstQuote.quotation.contextNote.split(/[。！？!?]/)[0] + '。');
+  for (let index = 0; index < 5; index++) {
+    const metrics = await page.getByTestId('home-deck-title').evaluate(node => {
+      const style = getComputedStyle(node);
+      return { font: style.fontSize, lineHeight: parseFloat(style.lineHeight), height: node.getBoundingClientRect().height, padding: parseFloat(style.paddingTop) };
+    });
+    expect(metrics.font).toBe('20px');
+    expect(metrics.height - metrics.padding).toBeLessThanOrEqual(metrics.lineHeight * 3 + 1);
+    if (index < 4) {
+      await turnDeck(page);
+      await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
+    }
+  }
   await page.waitForTimeout(360);
   await page.getByTestId('home-deck-read-arrow').click();
   await expect(page).toHaveURL(/\/theory\//);
   await expect(page.getByTestId('theory-title')).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('upgrade-item-context')).toHaveCount(0);
+});
+
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  test(`デッキ選択がスクロールなしで表示される ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.getByTestId('home-deck-filter')).toBeEnabled({ timeout: 30000 });
+    await page.getByTestId('home-deck-filter').click();
+    const popup = page.getByTestId('home-deck-filter-popup');
+    const options = popup.getByRole('radio');
+    await expect(options).toHaveCount(6);
+    const bounds = await popup.boundingBox();
+    expect(bounds).toBeTruthy();
+    await page.screenshot({ path: test.info().outputPath('options.png') });
+    for (const option of await options.all()) {
+      const box = await option.boundingBox();
+      expect(box).toBeTruthy();
+      expect(box!.y).toBeGreaterThanOrEqual(bounds!.y);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height + 1);
+    }
+    const scroll = popup.getByRole('radiogroup');
+    expect(await scroll.evaluate(node => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+  });
+}
+
+test('長い格言は3行に収め、詳細では全文を表示する', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await expect(page.getByTestId('home-deck-filter')).toBeEnabled({ timeout: 30000 });
+  await page.getByTestId('home-deck-filter').click();
+  await page.getByTestId('home-deck-filter-quotation').click();
+  const key = '@shoseijutsu-roku/discovery-deck/v1/free';
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').filter, key)).toBe('quotation');
+  const longest = [...quotes].sort((a: any, b: any) => [...b.title].length - [...a.title].length)[0];
+  await page.evaluate(({ key, id }) => {
+    const state = JSON.parse(localStorage.getItem(key)!);
+    state.order = [id, ...state.order.filter((item: string) => item !== id)].slice(0, 5);
+    state.cursor = 0;
+    state.offset = 0;
+    localStorage.setItem(key, JSON.stringify(state));
+  }, { key, id: `theory:${longest.tagId}` });
+  await page.reload();
+  await turnDeck(page);
+  await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
+  const title = page.getByTestId('home-deck-title');
+  await expect(title).toHaveAttribute('aria-label', longest.title);
+  const size = await title.evaluate(node => {
+    const style = getComputedStyle(node);
+    return { height: node.getBoundingClientRect().height, line: parseFloat(style.lineHeight), padding: parseFloat(style.paddingTop) };
+  });
+  expect(size.height - size.padding).toBeLessThanOrEqual(size.line * 3 + 1);
+  await page.waitForTimeout(360);
+  await page.getByTestId('home-deck-read-arrow').click();
+  await expect(page.getByTestId('theory-title')).toHaveText(longest.title, { timeout: 30000 });
 });
 
 test('完全版では格言だけを抽選し、シャッフルと復元ができる', async ({ page }) => {

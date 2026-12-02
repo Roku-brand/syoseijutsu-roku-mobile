@@ -78,11 +78,13 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     const context = Platform.OS === 'web' && typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
     const tallest = deck.items.reduce((height, item) => {
       if (!item) return height;
-      const layout = layoutTechniqueTitle(item.type === 'cover' ? item.title : item.card.title, width, baseSize, 17, (text, size) => {
+      const quote = item.type === 'theory' && (item.card.knowledgeType === 'aphorism' || !!item.card.quotation);
+      const titleSize = quote ? 20 : baseSize;
+      const layout = layoutTechniqueTitle(item.type === 'cover' ? item.title : item.card.title, width, titleSize, quote ? titleSize : 17, (text, size) => {
         if (context) { context.font = `700 ${size}px ${fonts.serif}`; return context.measureText(text).width + Math.max(0, [...text].length - 1) * .15; }
         return [...text].reduce((sum, char) => sum + (/^[\x20-\x7e]$/.test(char) ? .6 : 1), 0) * size * fontScale + Math.max(0, [...text].length - 1) * .15;
       });
-      return Math.max(height, layout.lines.length * Math.ceil(layout.fontSize * ratio));
+      return Math.max(height, Math.min(quote ? 3 : Infinity, layout.lines.length) * (quote ? 28 : Math.ceil(layout.fontSize * ratio)));
     }, 0);
     // Borders, padding, metadata, rule, up to three quote lines and the photo's
     // minimum height must all fit, including when a title needs extra lines.
@@ -367,6 +369,7 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
   const context = cover ? (cover.group.type === 'theory' ? 'テーマ' : '人物像')
     : theoretical ? getTheoryCategoryLabel(content.card) || getTheoryCategoryTitle(content.card.categoryId) : content.card.subcategory.trim();
   const title = cover?.title ?? content.card.title;
+  const isQuote = !cover && theoretical && (content.card.knowledgeType === 'aphorism' || !!content.card.quotation);
   const summary = cover ? coverSummary(cover) : theoretical ? getTheoryReelSummary(content.card) : content.card.essence || content.card.subtitle || '';
   const linkLabel = cover ? `${cover.group.name}の${cover.group.type === 'theory' ? '理論一覧' : '人物像ページ'}を開く` : `${title}を読む`;
   const image = imageFor(item);
@@ -376,7 +379,9 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
     <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link" accessibilityLabel={linkLabel} disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={({ pressed }) => [styles.cardLink, compact && styles.compactCardLink, pressed && { opacity: 0.88 }]}>
       <View style={styles.cardTop}><Text style={[styles.badge, { backgroundColor: accent }]}>{label}</Text><Text testID={active ? 'home-deck-context' : undefined} numberOfLines={1} accessibilityLabel={`${theoretical ? '理論分類' : '人物像'}：${context}`} style={styles.cardKind}>{context}</Text></View>
       {cover ? null : <Text testID={active ? 'home-deck-number' : undefined} style={styles.cardNumber}>{theoretical ? getTheoryDisplayId(content.card) : getTechniqueDisplayId(content.card)}</Text>}
-      <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={title} minimumFontSize={17} style={[styles.title, compact && styles.compactTitle, cover && styles.coverTitle]} />
+      {isQuote
+        ? <Text testID={active ? 'home-deck-title' : undefined} accessibilityLabel={title} numberOfLines={3} ellipsizeMode="tail" style={[styles.title, styles.quoteTitle]}>{title}</Text>
+        : <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={title} minimumFontSize={17} style={[styles.title, compact && styles.compactTitle, cover && styles.coverTitle]} />}
       <View style={styles.titleRule}><View style={styles.ruleAccent} /><View style={styles.ruleRest} /></View>
       <View style={styles.quotation}>
         <Text accessible={false} style={styles.quoteMark}>“</Text>
@@ -423,6 +428,7 @@ const styles = StyleSheet.create({
   cardKind: { flex: 1, minWidth: 0, marginLeft: 8, paddingLeft: 8, borderLeftWidth: 1, borderLeftColor: '#D8C8B0', color: '#42413E', fontFamily: fonts.serif, fontSize: 13, lineHeight: 19, fontWeight: '600' },
   cardNumber: { color: '#96702E', fontFamily: fonts.serif, fontSize: 15, lineHeight: 21, fontWeight: '600', marginTop: 3, letterSpacing: .2 },
   title: { color: '#24313A', fontFamily: fonts.serif, fontSize: 25, lineHeight: 34, fontWeight: '700', letterSpacing: .15, paddingTop: 5 },
+  quoteTitle: { fontSize: 20, lineHeight: 28 },
   coverTitle: { marginTop: 13, marginBottom: 7 },
   titleRule: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 11, marginBottom: 12 }, ruleAccent: { width: 72, height: 3, borderRadius: 2, backgroundColor: '#A67929' }, ruleRest: { flex: 1, height: 1, backgroundColor: '#E2D7C7' },
   quotation: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48 }, quoteMark: { color: '#B19152', fontFamily: fonts.serif, fontSize: 34, lineHeight: 36, width: 29 },
