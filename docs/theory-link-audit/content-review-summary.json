@@ -49,14 +49,14 @@
       "links": 63
     },
     "practical-wisdom": {
-      "theories": 80,
-      "linkedTheories": 41,
-      "links": 85
+      "theories": 94,
+      "linkedTheories": 49,
+      "links": 97
     },
     "classics-thought": {
-      "theories": 109,
-      "linkedTheories": 49,
-      "links": 80
+      "theories": 95,
+      "linkedTheories": 41,
+      "links": 68
     }
   },
   "practicalWisdomPolicy": "Only independently reviewed semantic matches; zero related techniques is valid.",
