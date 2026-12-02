@@ -80,7 +80,7 @@ function KnowledgeNetwork({ width }: { width: number }) {
   const points = [[43, 48], [36, 124], [49, 200], [306, 48], [314, 124], [303, 200], [175, 29], [175, 124], [175, 220], [92, 20], [110, 75], [90, 110], [111, 158], [92, 230], [258, 20], [239, 75], [259, 110], [238, 158], [258, 230]];
   const edges = [[0, 6], [0, 7], [1, 6], [1, 7], [1, 8], [2, 7], [2, 8], [3, 6], [3, 7], [4, 6], [4, 7], [4, 8], [5, 7], [5, 8], [6, 7], [7, 8], [9, 14], [9, 12], [9, 7], [10, 15], [10, 4], [10, 8], [11, 16], [11, 3], [11, 8], [12, 17], [12, 14], [12, 6], [13, 18], [13, 16], [13, 7], [14, 11], [14, 7], [15, 2], [15, 8], [16, 0], [16, 8], [17, 9], [17, 6], [18, 11], [18, 7]];
   const threads = edges.map(([a, b]) => `<path opacity=".32" stroke-width=".65" d="M${points[a][0]} ${points[a][1]}L${points[b][0]} ${points[b][1]}"/>`).join('') + points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${gold}" stroke="none"/>`).join('');
-  const nodes = [['心理学', 7, 32], ['行動科学', 0, 109], ['組織・経営論', 1, 186], ['戦略論', 275, 32], ['古典・思想', 270, 109], ['実践知', 275, 186]] as const;
+  const nodes = [['心理学', 7, 32], ['行動科学', 0, 109], ['組織・経営論', 1, 186], ['戦略論', 275, 32], ['格言', 270, 109], ['実践知', 275, 186]] as const;
   return <View style={{ width, height: 253 * scale }} testID="knowledge-network" accessibilityLabel="処世術、理論、学ぶを中心に心理学・行動科学・組織経営論・戦略論・古典思想・実践知が相互につながる知識ネットワーク">
     <Image source={svgSource(threads, gold, '0 0 350 253')} style={StyleSheet.absoluteFill} contentFit="fill" accessibilityElementsHidden />
     {nodes.map(([label, x, y]) => <View key={label} style={[styles.networkNode, { left: x * scale, top: y * scale, width: 75 * scale, height: 31 * scale }]}><AppText style={[styles.networkNodeText, { fontSize: 10 * scale }]}>{label}</AppText></View>)}

@@ -53,7 +53,7 @@ test('stale paid hydration cannot resurrect archived IDs',()=>{
 test('old offline quotation snapshots cannot restore paraphrased titles or the mixed proverb section',()=>{
  const t=complete.find(t=>t.tagId==='kb_595');
  try{catalog.hydratePaidTheories([{...t,title:'準備された心',subcategoryId:'classics-thought-p',subcategoryTitle:'ことわざ・格言',sortOrder:20}]);
- const restored=catalog.theoryById.get(t.tagId);assert.equal(restored.title,t.title);assert.equal(restored.subcategoryId,'classics-thought-f');assert.equal(restored.subcategoryTitle,'格言');assert.equal(restored.sortOrder,t.sortOrder);
+ const restored=catalog.theoryById.get(t.tagId);assert.equal(restored.title,t.title);assert.equal(restored.subcategoryId,'classics-thought-f');assert.equal(restored.subcategoryTitle,'名言');assert.equal(restored.sortOrder,t.sortOrder);
  }finally{catalog.resetCatalog();}
 });
 

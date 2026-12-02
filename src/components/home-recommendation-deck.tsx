@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { catalogTheme, colors, fonts } from '@/constants/theme';
 import { categoryMeta, getTechniqueDisplayId, getTheoryDisplayId, getTheoryCategoryTitle } from '@/data/catalog';
 import { getTheoryCategoryLabel, getTheoryReelSummary } from '@/data/theory-display';
+import { FAMOUS_QUOTE_SUBCATEGORY_ID } from '@/data/theory-categories';
 import { getPersonaPresentation } from '@/data/persona-presentation';
 import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
@@ -52,7 +53,11 @@ function imageFor(item: HomeDeckCard) {
 }
 
 function coverSummary({ group }: HomeDeckCover) {
-  if (group.type === 'theory') return group.subcategoryId === 'classics-thought-f' ? '心に残る、5つの格言。' : `${group.name}をひもとく、5つの理論。`;
+  if (group.type === 'theory') {
+    if (!group.subcategoryId) return '心に残る、5つの格言。';
+    if (group.subcategoryId === FAMOUS_QUOTE_SUBCATEGORY_ID) return '心に残る、5つの名言。';
+    return `${group.name}をひもとく、5つの理論。`;
+  }
   if (group.name === '言い争いに負けない人') return '相手の勢いに流されず、自分の意見を落ち着いて伝える。';
   return getPersonaPresentation(group.name)?.subtitle || 'この人物像につながる、5つの処世術。';
 }
@@ -310,7 +315,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     if (current.type === 'cover') {
       const { group } = current;
       router.push(group.type === 'persona' ? personaRoute(group.categoryId, group.name) :
-        { pathname: '/theories', params: { category: group.categoryId, subcategory: group.subcategoryId } });
+        { pathname: '/theories', params: group.subcategoryId ? { category: group.categoryId, subcategory: group.subcategoryId } : { category: group.categoryId } });
       return;
     }
     router.push(current.type === 'technique' ? techniqueRoute(current.card.id) : theoryRoute(current.card.tagId));

@@ -15,8 +15,31 @@ export const titleReviews = new Map(read('theory-saying-titles-review-20261021.j
 export const latestCatalogReview = read('knowledge-editorial-catalog-review-20261022.json');
 export const catalogReviews = new Map(latestCatalogReview.changes.map(row=>[row.id,row]));
 export const removedTheoryIds = new Set(latestCatalogReview.changes.filter(row=>row.removed).map(row=>row.id));
-export const reviewedDisplayIds = category => read('knowledge-editorial-published-20261022.json').theories
+const reviewedTheories = read('knowledge-editorial-published-20261022.json').theories;
+export const maximMoves = JSON.parse(fs.readFileSync(new URL('../../src/data/theory-maxim-moves.json', import.meta.url), 'utf8'));
+export const reviewedMaximMoves = reviewedTheories.filter(row => row.category_id === 'classics-thought' && maximMoves[row.id]);
+const reorderedSections = new Set(reviewedMaximMoves.flatMap(row => [row.subcategory_id, maximMoves[row.id].subcategoryId]));
+export function taxonomyBeforeMaximMoves(row, snapshot) {
+  const moved = Boolean(maximMoves[row.tagId]);
+  return {
+    ...row,
+    ...(moved ? {
+      categoryId: snapshot.categoryId, subcategoryId: snapshot.subcategoryId,
+      displayId: snapshot.displayId, displayOrder: snapshot.displayOrder,
+    } : {}),
+    ...(snapshot.categoryId === 'classics-thought' ? { categoryTitle: snapshot.categoryTitle } : {}),
+    ...(moved || snapshot.subcategoryId === 'classics-thought-f' ? { subcategoryTitle: snapshot.subcategoryTitle } : {}),
+    ...(reorderedSections.has(snapshot.subcategoryId) ? { sortOrder: snapshot.sortOrder } : {}),
+  };
+}
+export const reviewedDisplayIds = category => reviewedTheories
   .filter(t=>t.category_id===category).map(t=>t.display_id).sort((a,b)=>a-b);
+export function displayIdsAfterMaximMoves(category, additions) {
+  const numbers = reviewedTheories.filter(row => row.category_id === category)
+    .filter(row => !reviewedMaximMoves.includes(row)).map(row => row.display_id);
+  if (category === 'practical-wisdom') numbers.push(...reviewedMaximMoves.map(row => maximMoves[row.id].displayId));
+  return [...numbers, ...additions].sort((a,b)=>a-b);
+}
 for (const row of latestCatalogReview.changes.filter(row=>!row.removed)) {
   if (row.fields.includes('summary')) {
     const previous=summaryReviews.get(row.id);

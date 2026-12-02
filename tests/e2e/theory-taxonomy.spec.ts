@@ -26,11 +26,11 @@ for(const width of [320,390,1440])test(`分野タブを残して1/10から全ペ
  await page.screenshot({path:test.info().outputPath(`theory-index-controls-${width}.png`)});
 });
 
-test('格言は承認済みの言葉を見出しにし、ことわざと格言を別々に絞り込む',async({page})=>{
+test('格言は承認済みの言葉を見出しにし、ことわざと名言を別々に絞り込む',async({page})=>{
  await page.route('**/rest/v1/**',route=>route.fulfill({status:503,json:{}}));
  await page.goto('/theories?category=classics-thought&subcategory=classics-thought-f');
  await expect(page.getByTestId('theory-subcategory-tab')).toHaveCount(1);
- await expect(page.getByRole('button',{name:'格言で理論を絞り込む',exact:true})).toHaveAttribute('aria-selected','true');
+ await expect(page.getByRole('button',{name:'名言で理論を絞り込む',exact:true})).toHaveAttribute('aria-selected','true');
  const cards=page.getByTestId('theory-index-row-card');
  for(const t of rows.filter((t:any)=>t.quotation))await expect(cards.getByText(t.title,{exact:true})).toHaveCount(1);
  await expect(cards.getByText('準備された心',{exact:true})).toHaveCount(0);
@@ -40,6 +40,15 @@ test('格言は承認済みの言葉を見出しにし、ことわざと格言�
  await expect(page.getByRole('button',{name:'ことわざで理論を絞り込む',exact:true})).toBeVisible();
  await expect(cards).toHaveCount(rows.filter((t:any)=>t.subcategoryId==='classics-thought-p').length);
  await expect(cards.getByText('「人間万事塞翁が馬」',{exact:true})).toBeVisible();
+});
+test('括弧のない題名を実践知に移しても既存の閲覧権限が保たれる',async({page})=>{
+ await page.route('**/rest/v1/**',route=>route.fulfill({status:503,json:{}}));
+ await page.goto('/theories?category=practical-wisdom&subcategory=practical-wisdom-j');
+ const card=page.getByTestId('theory-index-row-card').filter({hasText:'統制の二分法'});
+ await expect(card).toHaveCount(1);
+ await card.click();
+ await expect(page).toHaveURL(/\/theory\/kb_579/);
+ await expect(page.getByTestId('upgrade-item-context')).toContainText('統制の二分法');
 });
 test('概要は冒頭で核を示し、格言の言葉・出典と短い意味説明を分けて表示する',async({page})=>{
  await mockOwner(page);
