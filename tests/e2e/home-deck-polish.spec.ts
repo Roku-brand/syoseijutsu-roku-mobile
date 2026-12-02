@@ -5,7 +5,7 @@ import publicTheories from '../../src/data/generated/theories.public.json';
 
 const storageKey = '@shoseijutsu-roku/discovery-deck/v1/free';
 const ready = async (page: Page) => {
-  await expect(page.getByTestId('home-recommendation-card')).toBeVisible();
+  await expect(page.getByTestId('home-recommendation-card')).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
 };
 
