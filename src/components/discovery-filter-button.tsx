@@ -2,11 +2,10 @@ import { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { BookPopup } from './book-popup';
-import { catalogTheme, colors, fonts } from '@/constants/theme';
+import { colors, fonts } from '@/constants/theme';
 import { discoveryFilters, type DiscoveryFilter } from '@/data/discovery-filter';
 import { DiscoveryActionButton } from './discovery-action-button';
 
-export const discoveryFilterColor = (value: DiscoveryFilter) => value === 'all' ? colors.gold : value === 'theory' || value === 'quotation' ? catalogTheme.theory.ink : catalogTheme.categoryBars[value];
 const descriptions: Record<DiscoveryFilter, string> = {
   all: 'すべての種類からおまかせ',
   interpersonal: '人との関わりに役立つ処世術',
@@ -16,7 +15,7 @@ const descriptions: Record<DiscoveryFilter, string> = {
   quotation: 'すべて無料で読める、心に残る言葉',
 };
 
-export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true, onChange, outlined = false, quotationState = 'available' }: { value: DiscoveryFilter; disabled: boolean; dimWhenDisabled?: boolean; onChange: (value: DiscoveryFilter) => void; outlined?: boolean; quotationState?: 'available' | 'locked' | 'loading' | 'unavailable' }) {
+export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true, onChange, quotationState = 'available' }: { value: DiscoveryFilter; disabled: boolean; dimWhenDisabled?: boolean; onChange: (value: DiscoveryFilter) => void; quotationState?: 'available' | 'locked' | 'loading' | 'unavailable' }) {
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(-1);
   const { desktop } = useResponsiveLayout();
@@ -24,7 +23,7 @@ export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true,
   const choices = useRef<(View | null)[]>([]);
   const close = () => { setOpen(false); setTimeout(() => trigger.current?.focus(), 0); };
   return <>
-    <DiscoveryActionButton ref={trigger} testID="home-deck-filter" label={discoveryFilters.find(option => option.key === value)!.label} accessibilityLabel={`デッキの種類：${discoveryFilters.find(option => option.key === value)!.label}`} expanded={open} disabled={disabled} dimWhenDisabled={dimWhenDisabled} variant={outlined ? 'outline' : 'filled'} color={outlined && value === 'all' ? '#C6A15D' : discoveryFilterColor(value)} onPress={() => setOpen(true)} />
+    <DiscoveryActionButton ref={trigger} testID="home-deck-filter" label={discoveryFilters.find(option => option.key === value)!.label} accessibilityLabel={`デッキの種類：${discoveryFilters.find(option => option.key === value)!.label}`} expanded={open} disabled={disabled} dimWhenDisabled={dimWhenDisabled} variant="outline" onPress={() => setOpen(true)} />
     <BookPopup visible={open} compact={!desktop} title="デッキを選ぶ" closeLabel="種類の選択を閉じる" onClose={close} testID="home-deck-filter-popup" onShow={() => choices.current[discoveryFilters.findIndex(option => option.key === value)]?.focus()}>
       {scrollProps => <View style={styles.body} {...(Platform.OS === 'web' ? { onKeyDown: (event: any) => {
         event.stopPropagation();

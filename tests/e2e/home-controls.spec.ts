@@ -27,20 +27,22 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     expect(a.y).toBe(b.y);
     expect(a.x + a.width).toBeLessThan(b.x);
     expect(b.x + b.width).toBeLessThanOrEqual(width);
-    const heading = (await page.getByTestId('home-deck-heading').boundingBox())!;
-    if (width < 1000) expect(heading.y + heading.height).toBeLessThan(a.y);
+    await expect(page.getByText('あなたにおすすめ', { exact: true })).toHaveCount(0);
+    const front = (await page.getByTestId('home-deck-front').boundingBox())!;
+    expect(a.x).toBeCloseTo(front.x, 0);
+    expect(front.y - a.y - a.height).toBeGreaterThanOrEqual(18);
     await expect(filter).toHaveText('すべて');
     await expect(shuffle).toHaveAccessibleName('シャッフル');
-    const shape = (node: HTMLElement | SVGElement) => {
-      const css = getComputedStyle(node);
-      return { radius: css.borderRadius, background: css.backgroundColor };
-    };
-    expect((await filter.evaluate(shape)).radius).toBe((await shuffle.evaluate(shape)).radius);
+    await expect(shuffle).toHaveText('');
+    expect(b.width).toBe(44);
+    await expect(filter).toHaveCSS('border-radius', '999px');
+    await expect(filter).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(filter).toHaveCSS('border-color', 'rgb(198, 161, 93)');
-    await expect(shuffle).toHaveCSS('background-color', 'rgb(146, 107, 46)');
+    await expect(shuffle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(shuffle).toHaveCSS('border-top-width', '0px');
     await expect(page.getByTestId('book-header-safe-area')).toHaveCSS('background-color', 'rgb(247, 240, 228)');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.screenshot({ path: `release-evidence/home-controls-20261115/after-${width}-top.png` });
+    await page.screenshot({ path: test.info().outputPath(`controls-${width}.png`) });
     await expect(page.getByTestId('home-deck-controls')).toHaveCount(0);
     await expect(page.getByTestId('home-deck-position')).toHaveCount(0);
     for (const [testID, lines] of [['home-shortcut-popular', ['人気', 'ランキング']], ['home-create-technique', ['処世術を', '作る']]] as const) {
@@ -57,7 +59,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
   });
 }
 
-test('theme follows selection immediately; shuffle excludes the old hand', async ({ page }) => {
+test('the deck label updates immediately and shuffle keeps the shortcut shelf in place', async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -65,16 +67,18 @@ test('theme follows selection immediately; shuffle excludes the old hand', async
   await ready(page);
   const filter = page.getByTestId('home-deck-filter');
   const shuffle = page.getByTestId('home-discovery-refresh');
-  for (const [category, label, color] of [
-    ['interpersonal', '対人術', 'rgb(185, 76, 85)'], ['work', '仕事術', 'rgb(67, 116, 157)'],
-    ['life', '人生術', 'rgb(78, 123, 96)'], ['theory', '理論', 'rgb(32, 63, 105)'], ['all', 'すべて', 'rgb(146, 107, 46)'],
+  await page.evaluate(() => document.fonts.ready);
+  const shortcuts = page.getByTestId('home-shortcuts');
+  const shortcutTop = (await shortcuts.boundingBox())!.y;
+  for (const [category, label] of [
+    ['interpersonal', '対人術'], ['work', '仕事術'], ['life', '人生術'], ['theory', '理論'], ['all', 'すべて'],
   ]) {
     await filter.click();
     await page.getByTestId(`home-deck-filter-${category}`).click();
     await expect(filter).toHaveText(label);
     await filter.evaluate((node: HTMLElement) => node.blur());
-    await expect(filter).toHaveCSS('border-color', category === 'all' ? 'rgb(198, 161, 93)' : color);
-    await expect(shuffle).toHaveCSS('background-color', color);
+    await expect(filter).toHaveCSS('border-color', 'rgb(198, 161, 93)');
+    await expect(shuffle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await ready(page);
     const old = await state(page);
     await shuffle.click();
@@ -82,6 +86,7 @@ test('theme follows selection immediately; shuffle excludes the old hand', async
     await expect(filter).toBeDisabled();
     await ready(page);
     const updated = await state(page);
+    expect((await shortcuts.boundingBox())!.y).toBeCloseTo(shortcutTop, 0);
     expect(updated.round).toBe(old.round + 1);
     expect(updated.filter).toBe(category);
     expect(updated.cursor).toBe(0);
@@ -89,7 +94,7 @@ test('theme follows selection immediately; shuffle excludes the old hand', async
     await expectDeckCursor(page, 0);
     if (category !== 'all') await expect(page.getByTestId('home-recommendation-card').getByText(label, { exact: true })).toBeVisible();
     await filter.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `release-evidence/home-controls-20261115/theme-${category}.png` });
+    await page.screenshot({ path: test.info().outputPath(`selected-${category}.png`) });
   }
 });
 

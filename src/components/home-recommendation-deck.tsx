@@ -17,8 +17,8 @@ import type { ScrollRefreshTask } from '@/hooks/use-web-page-elasticity';
 import { useWebDeckMotion } from '@/hooks/use-web-deck-motion';
 import { deckPose, deckReturnEdge, deckShuffleFrames, HOME_DECK_SIZE, HOME_DECK_LAST } from '@/data/deck-motion';
 import { useAppState } from '@/state/app-state';
-import { DiscoveryFilterButton, discoveryFilterColor } from './discovery-filter-button';
-import { DiscoveryActionButton } from './discovery-action-button';
+import { DiscoveryFilterButton } from './discovery-filter-button';
+import { DiscoveryActionButton, HOME_DECK_CONTROL_GOLD } from './discovery-action-button';
 import { DiscoveryControlIcon } from './discovery-control-icon';
 import { TechniqueTitle } from './technique-title';
 import type { DiscoveryFilter } from '@/data/discovery-filter';
@@ -31,6 +31,7 @@ const deckImages: Record<string, number> = {
   work: require('../../assets/home/deck-work.webp'),
   life: require('../../assets/home/deck-life.webp'),
 };
+const compactPhotoMinHeight = 53;
 const webGesture = Platform.OS === 'web' ? {
   touchAction: 'pan-y pinch-zoom',
   userSelect: 'none', WebkitUserSelect: 'none',
@@ -89,7 +90,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     }, 0);
     // Borders, padding, metadata, rule, up to three quote lines and the photo's
     // minimum height must all fit, including when a title needs extra lines.
-    const otherContent = 2 + (compact ? 26 : 32) + 24 + 24 + 5 + 26 + 69 + 17 + (compact ? 100 : 110);
+    const otherContent = 2 + (compact ? 26 : 32) + 24 + 24 + 5 + (compact ? 20 : 26) + 69 + (compact ? 10 : 17) + (compact ? compactPhotoMinHeight : 110);
     return Math.max(baseCardHeight, otherContent + Math.ceil(tallest * fontScale) + Math.ceil(Math.max(0, fontScale - 1) * 117));
   }, [baseCardHeight, cardWidth, deck.items, desktop, fontScale, fontRevision, night]);
   const root = useRef<View>(null);
@@ -327,12 +328,10 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   };
   return <View ref={root} style={fillViewport && styles.fillViewport} testID="home-recommendation-deck" tabIndex={0} aria-label="おすすめのカードデッキ。左右にスワイプ、または矢印キーでカードをめくる。ホームの先頭で下に引いてシャッフル" aria-busy={busy || deck.loading} accessibilityState={{ busy: busy || deck.loading }}
     {...(Platform.OS === 'web' ? { onKeyDown: (event: any) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); root.current?.focus(); navigate(event.key === 'ArrowLeft' ? -1 : 1); } } } : {})}>
-    <View style={[styles.heading, !desktop && styles.mobileHeading, night && styles.nightHeading]}>
-      <View style={[styles.headingCopy, night && styles.nightHeadingCopy]}><Text testID="home-deck-heading" accessibilityRole="header" style={[styles.headingTitle, night && styles.nightTitle]}>あなたにおすすめ</Text></View>
-      <View style={[styles.headingActions, night && styles.nightActions]}><DiscoveryFilterButton outlined={night} value={selectedFilter} disabled={busy || deck.loading} dimWhenDisabled={deck.loading} quotationState={deck.quotationState} onChange={filter => { if (filter === 'quotation' && deck.quotationState === 'locked') router.push(upgradeRoute('theory', '格言')); else void shuffle(filter); }} />
-      <DiscoveryActionButton testID="home-discovery-refresh" label="シャッフル" disabled={deck.loading || deck.error} dimWhenDisabled={deck.loading || deck.error} onPress={() => { void shuffle(); }} color={discoveryFilterColor(selectedFilter)}
-        icon={<Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}><DiscoveryControlIcon name="refresh" color={colors.white} /></Animated.View>} />
-      </View>
+    <View style={[styles.actions, { width: cardWidth }]}>
+      <DiscoveryFilterButton value={selectedFilter} disabled={busy || deck.loading} dimWhenDisabled={deck.loading} quotationState={deck.quotationState} onChange={filter => { if (filter === 'quotation' && deck.quotationState === 'locked') router.push(upgradeRoute('theory', '格言')); else void shuffle(filter); }} />
+      <DiscoveryActionButton testID="home-discovery-refresh" label="シャッフル" variant="icon" disabled={deck.loading || deck.error} dimWhenDisabled={deck.loading || deck.error} onPress={() => { void shuffle(); }}
+        icon={<Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}><DiscoveryControlIcon name="refresh" color={HOME_DECK_CONTROL_GOLD} size={22} /></Animated.View>} />
     </View>
     <View ref={stage} testID="home-deck-stage" style={[styles.stage, { height: cardHeight + 30 }]}>
       {deck.error ? <View style={styles.empty}><Text style={styles.emptyTitle}>この種類のデッキを用意できませんでした</Text><Pressable accessibilityRole="button" onPress={deck.retry} style={styles.retry}><Text style={styles.subtitle}>もう一度読み込む →</Text></Pressable></View>
@@ -385,7 +384,7 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
       {isQuote
         ? <Text testID={active ? 'home-deck-title' : undefined} accessibilityLabel={title} numberOfLines={3} ellipsizeMode="tail" style={[styles.title, styles.quoteTitle]}>{title}</Text>
         : <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={title} minimumFontSize={17} style={[styles.title, compact && styles.compactTitle, cover && styles.coverTitle]} />}
-      <View style={styles.titleRule}><View style={styles.ruleAccent} /><View style={styles.ruleRest} /></View>
+      <View style={[styles.titleRule, compact && styles.compactTitleRule]}><View style={styles.ruleAccent} /><View style={styles.ruleRest} /></View>
       <View style={styles.quotation}>
         <Text accessible={false} style={styles.quoteMark}>“</Text>
         <Text testID={active ? 'home-deck-essence' : undefined} numberOfLines={3} style={styles.summary}>{summary}</Text>
@@ -415,13 +414,13 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
 }
 
 const styles = StyleSheet.create({
-  nightHeading: { marginBottom: 0, gap: 8, flexDirection: 'column', alignItems: 'flex-start' }, nightHeadingCopy: { borderLeftWidth: 3, borderLeftColor: '#BC9650', paddingLeft: 11 }, nightTitle: { color: '#FFFDF5', fontSize: 26, lineHeight: 34, letterSpacing: .5 }, nightActions: { marginLeft: 14, gap: 10 },
-  compactCardLink: { padding: 14, paddingTop: 13, paddingBottom: 13 }, compactTitle: { fontSize: 24, lineHeight: 33, fontWeight: '700', paddingTop: 5 }, compactPhoto: { marginTop: 17, minHeight: 100 },
+  compactCardLink: { padding: 14, paddingTop: 13, paddingBottom: 13 }, compactTitle: { fontSize: 24, lineHeight: 33, fontWeight: '700', paddingTop: 5 },
+  compactTitleRule: { marginTop: 8, marginBottom: 9 },
+  compactPhoto: { marginTop: 10, minHeight: compactPhotoMinHeight },
   fillViewport: { flexGrow: 1 },
-  mobileHeading: { flexDirection: 'column', alignItems: 'flex-start', gap: 12 },
-  headingActions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0, gap: 8 },
+  actions: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
   paper: { backgroundColor: '#F8F1E5' },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }, headingCopy: { flexShrink: 1 }, headingTitle: { color: colors.ink, fontFamily: fonts.serif, fontWeight: '700', fontSize: 21, lineHeight: 31, letterSpacing: 0.3 }, subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 20, color: colors.inkSoft, marginTop: 3 },
+  subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 20, color: colors.white, marginTop: 3 },
   flipFace: { borderRadius: 20, ...faceShadow },
   stage: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8, zIndex: 1 }, slot: { position: 'absolute', top: 8, borderRadius: 20 },
   card: { borderRadius: 20, backgroundColor: '#FFF9F0', borderWidth: 1, borderColor: '#CDB98F', overflow: 'hidden' },
@@ -441,6 +440,6 @@ const styles = StyleSheet.create({
   save: { position: 'absolute', right: 6, top: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, focused: { borderColor: colors.gold },
   saveDiamond: { width: 22, height: 22 },
   paperEdge: { position: 'absolute', left: 0, top: 12, bottom: 12, width: 7, opacity: .35, borderRadius: 3 }, paperEdgeRight: { left: undefined, right: 0 },
-  empty: { height: 300, justifyContent: 'center', alignItems: 'center' }, emptyTitle: { fontFamily: fonts.serif, color: colors.ink, fontSize: 17 }, retry: { minHeight: 44, justifyContent: 'center' },
+  empty: { height: 300, justifyContent: 'center', alignItems: 'center' }, emptyTitle: { fontFamily: fonts.serif, color: colors.white, fontSize: 17 }, retry: { minHeight: 44, justifyContent: 'center' },
   skeletonLabel: { height: 22, width: 58, borderRadius: 12, backgroundColor: '#E9E3D8', margin: 20 }, skeletonTitle: { height: 55, marginHorizontal: 20, backgroundColor: '#EFEAE1', borderRadius: 4 }, skeletonText: { height: 32, margin: 20, backgroundColor: '#F1EDE5', borderRadius: 4 }, skeletonImage: { flex: 1, margin: 18, backgroundColor: '#E9E3D8', borderRadius: 8 },
 });
