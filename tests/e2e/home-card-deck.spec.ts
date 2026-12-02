@@ -392,7 +392,7 @@ test('スワイプを軽量描画し、移動中のシャッフルも受け付�
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).round, storageKey)).toBe(1);
 });
 
-test('戻るスワイプは最下段から右へ引き出して手前へ重ねる', async ({ page }) => {
+test('戻るスワイプは最下段から左へ引き出して左から手前へ重ねる', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -409,7 +409,7 @@ test('戻るスワイプは最下段から右へ引き出して手前へ重ね�
   await page.mouse.down();
   await page.mouse.move(box.x + 68, box.y + 102, { steps: 10 });
   await expect(bottom).toContainText(coverTitle!);
-  await expect.poll(async () => (await matrix('#home-deck-slot-5')).x).toBeGreaterThan(0);
+  await expect.poll(async () => (await matrix('#home-deck-slot-5')).x).toBeLessThan(-20);
   expect(Math.abs((await matrix('#home-deck-slot-0')).x)).toBeLessThan(3);
   expect((await matrix('#home-deck-slot-5')).z).toBeLessThan((await matrix('#home-deck-slot-0')).z);
   await page.waitForTimeout(100);
@@ -453,12 +453,12 @@ test('戻るスワイプは最下段から右へ引き出して手前へ重ね�
   });
   // The animation finish callback can run between two WebKit RAF samples.
   // Observe the actual stacking change instead of requiring that endpoint frame.
-  expect(liftedAt).toBeGreaterThan(box.width);
-  expect(returnPath.start).toBeGreaterThan(box.width);
+  expect(liftedAt).toBeLessThan(-box.width);
+  expect(returnPath.start).toBeLessThan(-box.width);
   expect(returnPath.end).toBeCloseTo(0, 2);
   const lifted = frames.filter(frame => frame.z === 7);
   expect(lifted.length).toBeGreaterThan(0);
-  expect(lifted.some(frame => frame.bottomX < liftedAt - 20)).toBe(true);
+  expect(lifted.some(frame => frame.bottomX > liftedAt + 20)).toBe(true);
   expect(frames.every(frame => Math.abs(frame.frontX) < 11)).toBe(true);
   await expect(page.getByTestId('home-deck-photo')).toHaveCount(2);
   await turnDeck(page);

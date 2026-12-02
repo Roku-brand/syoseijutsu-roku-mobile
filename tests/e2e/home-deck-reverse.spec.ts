@@ -40,7 +40,7 @@ test('a fresh mobile deck cycles backwards, restores its position and reverses a
   await page.mouse.down();
   await page.mouse.move(box.x + 68, box.y + 102, { steps: 10 });
   const bottomX = () => page.locator('#home-deck-slot-5').evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m41);
-  await expect.poll(bottomX).toBeGreaterThan(7);
+  await expect.poll(bottomX).toBeLessThan(-20);
   await page.waitForTimeout(120);
   await page.mouse.up();
   await expect.poll(bottomX).toBeCloseTo(-11, 0);
