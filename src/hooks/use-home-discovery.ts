@@ -181,9 +181,12 @@ export function useHomeDiscovery() {
   const ready = state && readyScope.current === scope ? state : null;
   const group = ready && getGroup(catalog, ready);
   const preview = group && ready && catalog.items.get(ready.order[0]);
+  const theme = group && group.type === 'theory'
+    ? group.subcategoryId ? group.name : preview && preview.type === 'theory' ? preview.card.subcategoryTitle : undefined
+    : undefined;
   const cover: HomeDeckCover | null = group && preview ? {
     type: 'cover', group, preview,
-    title: `${group.type === 'theory' && group.subcategoryId ? `${group.categoryTitle}（${group.name}）` : group.name} ${HOME_DECK_SELECTION_SIZE}選`,
+    title: `${group.type === 'theory' && theme ? `${group.categoryTitle}（${theme}）` : group.name} ${HOME_DECK_SELECTION_SIZE}選`,
   } : null;
   const items: (HomeDeckCard | null)[] = cover && ready ? [cover, ...ready.order.map(id => catalog.items.get(id) ?? null)] : [];
   const waitingForSecure = scope === 'paid' && (secureContentStatus === 'idle' || secureContentStatus === 'loading') && !cover;

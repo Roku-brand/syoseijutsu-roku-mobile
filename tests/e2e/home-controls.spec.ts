@@ -12,33 +12,41 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1440, 1000]]) {
-  test(`unified actions and unobstructed navigation at ${width}x${height}`, async ({ page }) => {
+  test(`centered deck controls and unobstructed navigation at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await ready(page);
     const filter = page.getByTestId('home-deck-filter');
     const shuffle = page.getByTestId('home-discovery-refresh');
+    const actions = page.getByTestId('home-deck-actions');
+    const outline = actions.getByTestId('home-deck-actions-outline');
     await filter.scrollIntoViewIfNeeded();
     const a = (await filter.boundingBox())!;
     const b = (await shuffle.boundingBox())!;
+    const capsule = (await actions.boundingBox())!;
     expect(a.height).toBe(44);
     expect(b.height).toBe(a.height);
     expect(a.y).toBe(b.y);
-    expect(a.x + a.width).toBeLessThan(b.x);
-    expect(b.x + b.width).toBeLessThanOrEqual(width);
+    expect(b.x - (a.x + a.width)).toBeGreaterThan(0);
+    expect(b.x - (a.x + a.width)).toBeLessThanOrEqual(1);
+    const content = (await page.getByTestId('home-scroll').boundingBox())!;
+    expect(capsule.x + capsule.width / 2).toBeCloseTo(content.x + content.width / 2, 0);
+    expect(capsule.height).toBe(44);
     await expect(page.getByText('あなたにおすすめ', { exact: true })).toHaveCount(0);
     const front = (await page.getByTestId('home-deck-front').boundingBox())!;
-    expect(a.x).toBeCloseTo(front.x, 0);
-    expect(b.x + b.width).toBeCloseTo(front.x + front.width, 0);
+    expect(capsule.x + capsule.width / 2).toBeCloseTo(front.x + front.width / 2, 0);
+    expect(capsule.width).toBeLessThan(front.width);
     expect(front.y - a.y - a.height).toBeGreaterThanOrEqual(18);
     await expect(filter).toHaveText('すべて');
     await expect(shuffle).toHaveAccessibleName('シャッフル');
     await expect(shuffle).toHaveText('');
-    expect(b.width).toBe(44);
-    await expect(filter).toHaveCSS('border-radius', '999px');
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    await expect(outline).toHaveCSS('border-radius', '999px');
+    await expect(outline).toHaveCSS('border-color', 'rgb(198, 161, 93)');
+    await expect(actions).toHaveCSS('background-color', 'rgba(7, 27, 25, 0.2)');
     await expect(filter).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(filter).toHaveCSS('border-color', 'rgb(198, 161, 93)');
+    await expect(filter).toHaveCSS('border-top-width', '0px');
     await expect(shuffle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(shuffle).toHaveCSS('border-top-width', '0px');
     await expect(page.getByTestId('book-header-safe-area')).toHaveCSS('background-color', 'rgb(247, 240, 228)');
@@ -61,11 +69,13 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
       await filter.click();
       await page.getByTestId(`home-deck-filter-${category}`).click();
       await ready(page);
-      const [left, right, card] = (await Promise.all([
-        filter.boundingBox(), shuffle.boundingBox(), page.getByTestId('home-deck-front').boundingBox(),
+      const [left, right, group] = (await Promise.all([
+        filter.boundingBox(), shuffle.boundingBox(), actions.boundingBox(),
       ])).map(bounds => bounds!);
-      expect(left.x).toBeCloseTo(card.x, 0);
-      expect(right.x + right.width).toBeCloseTo(card.x + card.width, 0);
+      expect(group.x).toBeCloseTo(capsule.x, 0);
+      expect(group.width).toBeCloseTo(capsule.width, 0);
+      expect(left.x).toBeCloseTo(group.x, 0);
+      expect(right.x + right.width).toBeCloseTo(group.x + group.width, 0);
       expect(left.y + left.height / 2).toBeCloseTo(right.y + right.height / 2, 0);
       expect(right.width).toBeGreaterThanOrEqual(44);
       expect(right.height).toBeGreaterThanOrEqual(44);
@@ -91,7 +101,6 @@ test('the deck label updates immediately and shuffle keeps the shortcut shelf in
     await page.getByTestId(`home-deck-filter-${category}`).click();
     await expect(filter).toHaveText(label);
     await filter.evaluate((node: HTMLElement) => node.blur());
-    await expect(filter).toHaveCSS('border-color', 'rgb(198, 161, 93)');
     await expect(shuffle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await ready(page);
     const old = await state(page);

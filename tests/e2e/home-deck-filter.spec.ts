@@ -319,7 +319,7 @@ test('完全版の追加データを待つ間も、読める初期デッキは�
   } finally { release(); }
 });
 
-test('モバイルでは透明なデッキ選択とシャッフルアイコンを横に並べる', async ({ page }) => {
+test('モバイルではデッキ選択とシャッフルアイコンを一つの枠に並べる', async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
   await page.setViewportSize({ width: 320, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -328,12 +328,12 @@ test('モバイルでは透明なデッキ選択とシャッフルアイコン�
   const filter = page.getByTestId('home-deck-filter');
   const shuffle = page.getByTestId('home-discovery-refresh');
   await expect(shuffle).toHaveAccessibleName('シャッフル');
+  await expect(page.getByTestId('home-deck-actions-outline')).toHaveCSS('border-color', 'rgb(198, 161, 93)');
   for (const [key, label] of [['all', 'すべて'], ['interpersonal', '対人術'], ['work', '仕事術'], ['life', '人生術'], ['theory', '理論']]) {
     if (key !== 'all') { await filter.click(); await page.getByTestId(`home-deck-filter-${key}`).click(); await ready(page); }
     await expect(filter).toContainText(label);
     await filter.evaluate((node: HTMLElement) => node.blur());
     await expect(filter).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(filter).toHaveCSS('border-color', 'rgb(198, 161, 93)');
     await expect(shuffle).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     const a = (await filter.boundingBox())!, b = (await shuffle.boundingBox())!;
     expect(a.height).toBeGreaterThanOrEqual(44);
