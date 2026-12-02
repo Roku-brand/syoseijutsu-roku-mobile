@@ -333,10 +333,12 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   };
   return <View ref={root} style={fillViewport && styles.fillViewport} testID="home-recommendation-deck" tabIndex={0} aria-label="おすすめのカードデッキ。左右にスワイプ、または矢印キーでカードをめくる。ホームの先頭で下に引いてシャッフル" aria-busy={busy || deck.loading} accessibilityState={{ busy: busy || deck.loading }}
     {...(Platform.OS === 'web' ? { onKeyDown: (event: any) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); root.current?.focus(); navigate(event.key === 'ArrowLeft' ? -1 : 1); } } } : {})}>
-    <View style={[styles.actions, { width: cardWidth }]}>
+    <View testID="home-deck-actions" style={styles.actions}>
       <DiscoveryFilterButton value={selectedFilter} disabled={busy || deck.loading} dimWhenDisabled={deck.loading} quotationState={deck.quotationState} onChange={filter => { if (filter === 'quotation' && deck.quotationState === 'locked') router.push(upgradeRoute('theory', '格言')); else void shuffle(filter); }} />
+      <View pointerEvents="none" style={styles.actionDivider} />
       <DiscoveryActionButton testID="home-discovery-refresh" label="シャッフル" variant="icon" disabled={deck.loading || deck.error} dimWhenDisabled={deck.loading || deck.error} onPress={() => { void shuffle(); }}
         icon={<Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}><DiscoveryControlIcon name="refresh" color={HOME_DECK_CONTROL_GOLD} size={22} /></Animated.View>} />
+      <View testID="home-deck-actions-outline" pointerEvents="none" style={styles.actionOutline} />
     </View>
     <View ref={stage} testID="home-deck-stage" style={[styles.stage, { height: cardHeight + 30 }]}>
       {deck.error ? <View style={styles.empty}><Text style={styles.emptyTitle}>この種類のデッキを用意できませんでした</Text><Pressable accessibilityRole="button" onPress={deck.retry} style={styles.retry}><Text style={styles.subtitle}>もう一度読み込む →</Text></Pressable></View>
@@ -423,7 +425,9 @@ const styles = StyleSheet.create({
   compactTitleRule: { marginTop: 8, marginBottom: 9 },
   compactPhoto: { marginTop: 10, minHeight: compactPhotoMinHeight },
   fillViewport: { flexGrow: 1 },
-  actions: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7, marginBottom: 10 },
+  actions: { alignSelf: 'center', flexDirection: 'row', marginBottom: 10, borderRadius: 999, backgroundColor: 'rgba(7, 27, 25, 0.20)' },
+  actionDivider: { alignSelf: 'center', width: StyleSheet.hairlineWidth, height: 24, backgroundColor: HOME_DECK_CONTROL_GOLD, opacity: 0.65 },
+  actionOutline: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: HOME_DECK_CONTROL_GOLD, borderRadius: 999 },
   paper: { backgroundColor: '#F8F1E5' },
   subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 20, color: colors.white, marginTop: 3 },
   flipFace: { borderRadius: 20, ...faceShadow },

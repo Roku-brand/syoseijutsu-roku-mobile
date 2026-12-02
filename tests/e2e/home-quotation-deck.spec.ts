@@ -25,13 +25,19 @@ test('無料版で格言を選び、シャッフルして詳細を読める', as
   const key = '@shoseijutsu-roku/discovery-deck/v1/free';
   const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key);
   const before = await state();
+  const expectCoverFor = (id: string) => {
+    const quote = quotes.find((item: any) => `theory:${item.tagId}` === id);
+    return expect(page.getByTestId('home-deck-title')).toHaveText(`格言（${quote.subcategoryTitle}） 5選`);
+  };
   expect(JSON.parse(before.groupId)).toEqual(['theory', 'classics-thought']);
   const ids = new Set(quotes.map((item: any) => `theory:${item.tagId}`));
   expect(before.order).toHaveLength(5);
   expect(before.order.every((id: string) => ids.has(id))).toBe(true);
+  await expectCoverFor(before.order[0]);
   await page.getByTestId('home-discovery-refresh').click();
   await expect.poll(async () => (await state()).round).toBe(before.round + 1);
   const shuffled = await state();
+  await expectCoverFor(shuffled.order[0]);
   await turnDeck(page);
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
   for (let index = 0; index < 5; index++) {
@@ -71,7 +77,7 @@ test('以前の格言デッキを復元し、表紙から大分類の格言一�
     localStorage.setItem(key, JSON.stringify({ ...state, groupId: JSON.stringify(['theory', 'classics-thought', 'classics-thought-f']), order }));
   }, { key, order });
   await page.reload();
-  await expect(page.getByTestId('home-deck-title')).toHaveText('格言 5選');
+  await expect(page.getByTestId('home-deck-title')).toHaveText('格言（名言） 5選');
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order, key)).toEqual(order);
   await page.getByTestId('home-deck-read-arrow').click();
   await expect(page).toHaveURL(/\/theories\?category=classics-thought$/);

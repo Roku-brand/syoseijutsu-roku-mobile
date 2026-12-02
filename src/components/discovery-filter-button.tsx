@@ -23,7 +23,7 @@ export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true,
   const choices = useRef<(View | null)[]>([]);
   const close = () => { setOpen(false); setTimeout(() => trigger.current?.focus(), 0); };
   return <>
-    <DiscoveryActionButton ref={trigger} testID="home-deck-filter" label={discoveryFilters.find(option => option.key === value)!.label} accessibilityLabel={`デッキの種類：${discoveryFilters.find(option => option.key === value)!.label}`} expanded={open} disabled={disabled} dimWhenDisabled={dimWhenDisabled} variant="outline" onPress={() => setOpen(true)} />
+    <DiscoveryActionButton ref={trigger} testID="home-deck-filter" label={discoveryFilters.find(option => option.key === value)!.label} accessibilityLabel={`デッキの種類：${discoveryFilters.find(option => option.key === value)!.label}`} expanded={open} disabled={disabled} dimWhenDisabled={dimWhenDisabled} variant="filter" onPress={() => setOpen(true)} />
     <BookPopup visible={open} compact={!desktop} title="デッキを選ぶ" closeLabel="種類の選択を閉じる" onClose={close} testID="home-deck-filter-popup" onShow={() => choices.current[discoveryFilters.findIndex(option => option.key === value)]?.focus()}>
       {scrollProps => <View style={styles.body} {...(Platform.OS === 'web' ? { onKeyDown: (event: any) => {
         event.stopPropagation();
