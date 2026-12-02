@@ -114,7 +114,7 @@ test('文字の濃い金色・拡大許可・設定アイコン・OSS重複解�
   await expect(page.getByRole('button', { name: /オープンソースの通知/ })).toHaveCount(1);
   await page.goto('/');
   await expect(page.getByTestId('home-recommendation-deck')).toBeVisible();
-  await expect(page.getByTestId('home-deck-heading')).toHaveText('あなたにおすすめ');
+  await expect(page.getByRole('button', { name: /^デッキの種類：/ })).toBeVisible();
   await page.getByTestId('home-editorial-section').scrollIntoViewIfNeeded();
   await expect(page.getByTestId('home-editorial-section')).toBeVisible();
 });

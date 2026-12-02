@@ -49,8 +49,9 @@ for (const width of [320, 375, 390, 430, 768, 1440]) {
     expect(boxes).toHaveLength(4); expect(new Set(boxes.map(b => b.y)).size).toBe(1);
     expect(new Set(boxes.map(b => b.height)).size).toBe(1);
     if (width < 700) expect(boxes[0].height).toBeLessThanOrEqual(88);
-    const stage = (await page.getByTestId('home-deck-stage').boundingBox())!;
-    expect(boxes[0].y - stage.y - stage.height).toBeLessThanOrEqual(12);
+    const deckBottom = Math.max(front.y + front.height, ...await page.getByTestId('home-deck-layer').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().bottom)));
+    expect(boxes[0].y - deckBottom).toBeGreaterThanOrEqual(32);
+    expect(boxes[0].y - deckBottom).toBeLessThanOrEqual(40);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`portrait-${width}.png`) });
     await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -1,5 +1,5 @@
 import { HomeShortcutDecoration } from '@/components/home-shortcut-decoration';
-import { HomeThemeBackdrop } from '@/components/home-theme-backdrop';
+import { HOME_PAGE_PAPER, HomeThemeBackdrop } from '@/components/home-theme-backdrop';
 import { useRouter, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useRef, useState } from 'react';
@@ -36,10 +36,11 @@ export default function HomeScreen() {
   const shuffleDeck = useCallback(() => refreshDeck.current?.(), []);
   const requestRefresh = useCallback<RequestScrollRefresh>(task => { refreshPage.current?.(task); }, []);
   const { accessState, secureContentStatus, refreshAccess } = useAccess();
-  const cardWidth = desktop ? 400 : Math.max(240, Math.min(380, width - 68));
-  // The content determines its breathing room; short viewports scroll rather
-  // than shrinking the central reading experience to fit the editorial shelf.
-  const cardHeight = (desktop ? 422 : Math.round(Math.max(324, cardWidth * 1.06))) + Math.max(0, fontScale - 1) * 180;
+  const deckInset = Math.min(38, Math.max(24, Math.round(width * .097)));
+  const cardWidth = desktop ? 400 : width > 0 ? Math.min(380, width - 2 * deckInset) : 240;
+  // Narrow cards reserve more height for wrapped titles.
+  const mobileCardHeight = Math.round(Math.max(317 + Math.max(0, 294 - cardWidth) / 2, cardWidth * 1.01));
+  const cardHeight = (desktop ? 422 : mobileCardHeight) + Math.max(0, fontScale - 1) * 180;
 
 
   return (
@@ -94,8 +95,8 @@ const styles = StyleSheet.create({
   dataStatus: { minHeight: 44, justifyContent: 'center' },
   dataStatusText: { color: colors.muted, fontSize: 12, lineHeight: 21, marginTop: 8 },
   discovery: { width: '100%', position: 'relative' },
-  deckContent: { width: '100%', maxWidth: layout.readingWidth, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 0 },
-  page: { backgroundColor: '#FAF7EF', maxWidth: '100%', paddingHorizontal: 0, paddingTop: 0, paddingBottom: 16 }, pageDesktop: { paddingBottom: 20 },
+  deckContent: { width: '100%', maxWidth: layout.readingWidth, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 18, paddingBottom: 19 },
+  page: { backgroundColor: HOME_PAGE_PAPER, maxWidth: '100%', paddingHorizontal: 0, paddingTop: 0, paddingBottom: 16 }, pageDesktop: { paddingBottom: 20 },
   pageMobile: { paddingBottom: 12 },
   body: { width: '100%', maxWidth: layout.readingWidth, alignSelf: 'center', paddingHorizontal: 16 },
   bodyCompact: { paddingHorizontal: 12 },

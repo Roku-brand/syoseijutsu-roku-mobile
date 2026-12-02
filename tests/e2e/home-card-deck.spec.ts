@@ -26,12 +26,10 @@ for (const width of [375, 390, 430, 768, 1440]) {
     await expect(page.getByTestId('home-premium-banner')).toBeVisible();
     await expect(page.getByTestId('home-deck-layer')).toHaveCount(5);
     await expect(page.getByTestId('home-shortcuts').getByRole('link')).toHaveCount(3);
-    const heading = (await page.getByTestId('home-deck-heading').boundingBox())!;
     const filter = (await page.getByTestId('home-deck-filter').boundingBox())!;
     const shuffle = (await page.getByTestId('home-discovery-refresh').boundingBox())!;
     const shortcuts = (await page.getByTestId('home-shortcuts').boundingBox())!;
     const premium = (await page.getByTestId('home-premium-banner').boundingBox())!;
-    if (width < 1000) expect(filter.y).toBeGreaterThan(heading.y + heading.height);
     expect(Math.abs(filter.y - shuffle.y)).toBeLessThan(2);
     expect(shortcuts.y).toBeLessThan(premium.y);
     const card = await page.getByTestId('home-recommendation-card').boundingBox();
