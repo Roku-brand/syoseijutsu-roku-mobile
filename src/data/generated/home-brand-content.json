@@ -4,6 +4,8 @@
       "techniqueIds": [
         "master336-001",
         "master336-002",
+        "master336-453",
+        "master336-454",
         "master336-003",
         "master336-004",
         "master336-005",
@@ -124,6 +126,7 @@
       ],
       "theoryIds": [
         "kb_003",
+        "kb_001",
         "kb_402",
         "kb_007",
         "kb_008",
@@ -405,7 +408,7 @@
       "categoryName": "対人術",
       "name": "印象がいい人",
       "description": "印象がいい人を形づくる、対人術の実践知。",
-      "techniqueCount": 14
+      "techniqueCount": 16
     },
     "work": {
       "categoryKey": "work",
@@ -460,6 +463,46 @@
           }
         ],
         "attribution": "E.L. Thorndike（参照文献の著者）"
+      },
+      "accessTier": "free",
+      "knowledgeType": "phenomenon"
+    },
+    {
+      "tagId": "kb_001",
+      "title": "初頭効果",
+      "summary": "最初に受けた印象が、その後の評価にも強く残ること。\n最初の挨拶が、その後のやり取りの受け取り方にも影響する場合など。",
+      "categoryId": "psychology",
+      "categoryTitle": "心理学",
+      "subcategoryId": "psychology-c",
+      "subcategoryTitle": "認知・判断",
+      "sortOrder": 3,
+      "canonicalId": "kb_001",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [
+        "primacy effect",
+        "初頭性効果"
+      ],
+      "relatedTheoryIds": [
+        "kb_399",
+        "kb_739"
+      ],
+      "displayId": 3,
+      "displayOrder": 3,
+      "provenance": {
+        "note": "印象形成の代表的研究。記憶課題での初頭効果とは区別します。",
+        "works": [
+          "Forming impressions of personality. (1946). The Journal of Abnormal and Social Psychology, 41(3), 258-290"
+        ],
+        "period": "1946年（参照文献）",
+        "status": "書誌確認済み",
+        "sources": [
+          {
+            "url": "https://doi.org/10.1037/h0055756",
+            "title": "文献情報・原文（DOI）"
+          }
+        ],
+        "attribution": "S. E. Asch（参照文献の著者）"
       },
       "accessTier": "free",
       "knowledgeType": "phenomenon"

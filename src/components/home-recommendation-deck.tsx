@@ -9,6 +9,7 @@ import { getPersonaPresentation } from '@/data/persona-presentation';
 import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
 import { personaRoute, techniqueRoute, theoryRoute, upgradeRoute } from '@/navigation/app-routes';
+import { allowsHomeDeckSwipeStart } from '@/navigation/stack-gestures';
 import { useHomeDiscovery, type HomeDeckCard, type HomeDeckCover } from '@/hooks/use-home-discovery';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
@@ -223,7 +224,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       return false;
     },
     onMoveShouldSetPanResponder: (_, gesture) => {
-      if (locked.current || latest.current.deck.loading || latest.current.deck.error || gesture.numberActiveTouches > 1 || gestureStartX.current <= 22) return false;
+      if (locked.current || latest.current.deck.loading || latest.current.deck.error || gesture.numberActiveTouches > 1 || !allowsHomeDeckSwipeStart(Platform.OS, gestureStartX.current)) return false;
       if (gestureAxis.current === 'undecided' && Math.max(Math.abs(gesture.dx), Math.abs(gesture.dy)) >= 8) {
         if (Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25) gestureAxis.current = 'horizontal';
         else if (Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.25) gestureAxis.current = 'vertical';
@@ -260,7 +261,9 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       animation.current = Animated.spring(x, { toValue: 0, stiffness: 240, damping: 28, useNativeDriver: driver });
       animation.current.start(({ finished }) => { if (finished) reset(); });
     },
-    onPanResponderTerminationRequest: () => !locked.current,
+    // Once a horizontal drag wins, keep it until release; vertical gestures
+    // are never claimed, so the parent ScrollView can still scroll normally.
+    onPanResponderTerminationRequest: () => gestureAxis.current !== 'horizontal' && !locked.current,
   })).current;
   const shuffle = (filter?: DiscoveryFilter) => {
     if (deck.loading || (deck.error && !filter)) return;

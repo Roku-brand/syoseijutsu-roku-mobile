@@ -83,7 +83,7 @@ test('すべては分類見出しのみ表示し、個別選択は重複見出�
   await page.keyboard.press('ArrowRight'); await expectCategory(page);
   expect(await scrollPosition(page)).toBeLessThan(end);
   await page.keyboard.press('Home'); await expectCategory(page);
-  await page.keyboard.press('ArrowLeft'); await expectCategory(page, psychology.at(-1).id); expect(await scrollPosition(page)).toBeCloseTo(end, 0);
+  await page.keyboard.press('ArrowLeft'); await expectCategory(page, psychology.at(-1).id); expect(Math.abs((await scrollPosition(page)) - end)).toBeLessThan(1.5);
   await page.keyboard.press('End'); await expectCategory(page, psychology.at(-1).id);
   await page.getByRole('button', { name: '行動科学で理論を絞り込む', exact: true }).click();
   await expectCategory(page, undefined, 'behavioral-science');

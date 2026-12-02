@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "complete": {
-    "techniques": 348,
+    "techniques": 350,
     "theories": 970
   },
   "free": {
-    "techniques": 197,
+    "techniques": 199,
     "theories": 180,
     "personas": [
       "印象がいい人",

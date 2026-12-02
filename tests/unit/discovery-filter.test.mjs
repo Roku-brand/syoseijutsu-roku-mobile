@@ -14,10 +14,10 @@ test('the theory selection contains 299 existing IDs and reviewed quotations are
 
 for (const accessState of ['free', 'paid']) {
   test(`${accessState}: faster selection preserves personalized ranking`, async () => {
-    const { techniqueCards, theories } = await import('../../src/data/catalog.ts');
+    const { theories } = await import('../../src/data/catalog.ts');
     const cards = buildReadingRecommendations({ accessState,
-      historyIds: techniqueCards.slice(0, 8).map(card => card.id),
-      savedIds: techniqueCards.slice(10, 14).map(card => card.id),
+      historyIds: Array.from({ length: 8 }, (_, i) => `master336-${String(i + 1).padStart(3, '0')}`),
+      savedIds: Array.from({ length: 4 }, (_, i) => `master336-${String(i + 11).padStart(3, '0')}`),
       savedTheoryIds: theories.slice(0, 4).map(card => card.tagId),
       interests: ['interpersonal'], seed: 'startup-ranking-parity', count: 5,
     });

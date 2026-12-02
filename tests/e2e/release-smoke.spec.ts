@@ -129,8 +129,8 @@ test('account login screen keeps login and registration paths distinct', async (
 
 test('persona detail presents its dynamic total at the header and list end', async ({ page }) => {
   await page.goto('/subcategory/interpersonal/%E5%8D%B0%E8%B1%A1%E3%81%8C%E3%81%84%E3%81%84%E4%BA%BA');
-  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('14の処世術');
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(14);
+  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('16の処世術');
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
 });
 
 test('mobile technique detail keeps the full essence visible', async ({ page }) => {
@@ -250,7 +250,7 @@ test('persona technique menu leaves saving to each technique detail', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(14);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
 });
 
 test('初回訪問でホームを直接表示し、再読み込み後も維持できる', async ({ page }) => {
@@ -817,7 +817,7 @@ test('人物像ページは処世術を選ぶメニューに徹する', async ({
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(14);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
 });
 
 test('理論索引はカテゴリで絞り込める', async ({ page }) => {
@@ -1077,12 +1077,12 @@ test('人物像詳細は写真を右に置いたコンパクトな紹介を固�
   await page.goto('/subcategory/interpersonal/印象がいい人');
   const list = page.getByTestId('persona-technique-list');
   const cards = list.getByRole('link');
-  await expect(cards).toHaveCount(14);
+  await expect(cards).toHaveCount(16);
   await expect(page.getByTestId('technique-column-1')).toHaveCount(0);
   await expect(page.getByTestId('technique-column-2')).toHaveCount(0);
   await expect(page.getByText('STEP 1')).toHaveCount(0);
   await expect(cards.first()).toHaveAccessibleName('清潔感を意識するを開く');
-  await expect(cards.nth(1)).toHaveAccessibleName('表情・視線・姿勢・声を安定させるを開く');
+  await expect(cards.nth(1)).toHaveAccessibleName('オープンな姿勢を保つを開く');
   const titles = await list.getByTestId(/^persona-technique-title-/).allTextContents();
   const displayedContent = await cards.evaluateAll((elements) => elements.map(element => element.textContent));
   expect(displayedContent).toEqual(titles.map((title, index) => `${String(index + 1).padStart(2, '0')}${title}›`));

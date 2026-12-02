@@ -77,7 +77,7 @@ test('通しID検索とページ送りは固定番号を保ち、詳細と完全
   await page.goto('/techniques?page=4');
   await expect(page.getByTestId('technique-index-row')).toHaveCount(techniqueCount - 300);
   await expect(page.getByTestId('technique-index-id').first()).toHaveText('No.307');
-  await expect(page.getByTestId('technique-index-id').last()).toHaveText('No.452');
+  await expect(page.getByTestId('technique-index-id').last()).toHaveText('No.454');
   await page.getByRole('button', { name: '対人術で処世術を絞り込む' }).click();
   await expect(page).not.toHaveURL(/page=4/);
   await expect(page.getByRole('textbox')).toHaveCount(0);
