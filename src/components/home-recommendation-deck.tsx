@@ -11,7 +11,7 @@ import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
 import { personaRoute, techniqueRoute, theoryRoute, upgradeRoute } from '@/navigation/app-routes';
 import { allowsHomeDeckSwipeStart } from '@/navigation/stack-gestures';
-import { useHomeDiscovery, type HomeDeckCard, type HomeDeckCover } from '@/hooks/use-home-discovery';
+import { useHomeDiscovery, homeDeckCardKey, type HomeDeckCard, type HomeDeckCover } from '@/hooks/use-home-discovery';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import type { ScrollRefreshTask } from '@/hooks/use-web-page-elasticity';
@@ -114,6 +114,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   const dragDistance = useRef(0);
   const webMotion = useWebDeckMotion(cardWidth, viewportWidth);
   const locked = useRef(false);
+  const turnStartCursor = useRef(0);
   const queuedMoves = useRef<number[]>([]);
   const queuedFrame = useRef<number | null>(null);
   const dragged = useRef(false);
@@ -138,7 +139,8 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('roku-home-ready')));
     return () => cancelAnimationFrame(frame);
   }, [deck.loading, !!current]);
-  const returning = direction > 0;
+  const turnCommitted = phase === 'moving' && deck.cursor !== turnStartCursor.current;
+  const returning = direction > 0 && !turnCommitted;
   const reset = () => { webMotion?.reset(); spin.stopAnimation(); spin.setValue(0); x.setValue(0); lift.setValue(0); mix.setValue(0); dragDistance.current = 0; locked.current = false; dragged.current = false; finish.current = null; phaseRef.current = 'idle'; setPendingFilter(null); setReturnRaised(false); setDirection(-1); setPhase('idle');
     shuffleCompletion.current?.();
     shuffleCompletion.current = undefined;
@@ -157,20 +159,12 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       reset();
     }
   }, [reduced]);
-  useEffect(() => {
-    for (const ahead of [1, 2, HOME_DECK_LAST]) {
-      const item = deck.items[(deck.cursor + ahead) % deck.items.length];
-      if (!item) continue;
-      const source = imageFor(item).source;
-      const uri = typeof source === 'number' ? Image.resolveAssetSource(source)?.uri : source.uri;
-      if (uri) void Image.prefetch(uri).catch(() => undefined);
-    }
-  }, [deck.cursor, deck.items[(deck.cursor + 1) % deck.items.length], deck.items[(deck.cursor + 2) % deck.items.length], deck.items[(deck.cursor + HOME_DECK_LAST) % deck.items.length]]);
   const navigate = (step: number, velocity = 0) => {
     const info = latest.current;
     if (info.deck.loading || info.deck.error) return;
     if (locked.current || queuedFrame.current !== null) { if (queuedMoves.current.length < HOME_DECK_SIZE * 2) queuedMoves.current.push(step); return; }
     locked.current = true;
+    turnStartCursor.current = info.deck.cursor;
     dragged.current = true;
     lastDrag.current = Date.now();
     setDirection(step > 0 ? -1 : 1);
@@ -320,8 +314,12 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     }
     router.push(current.type === 'technique' ? techniqueRoute(current.card.id) : theoryRoute(current.card.tagId));
   };
-  // Keep actual stack order stable even when a gesture changes direction.
-  const layers = Array.from({ length: HOME_DECK_SIZE }, (_, index) => HOME_DECK_LAST - index).map(depth => ({ depth, item: deck.items[(deck.cursor + depth) % deck.items.length] }));
+  // Keep each card in the same mounted view as the cursor rotates. Depth only
+  // controls its transform and stacking, so the incoming face is already laid out.
+  const layers = Array.from({ length: HOME_DECK_SIZE }, (_, index) => {
+    const slot = HOME_DECK_LAST - index;
+    return { slot, depth: (slot - deck.cursor + HOME_DECK_SIZE) % HOME_DECK_SIZE, item: deck.items[slot] };
+  });
   const nativePose = (depth: number) => {
     const edge = deckReturnEdge(cardWidth) * (returning ? 1 : -1);
     const start = deckPose(depth, 0, cardWidth, returning);
@@ -342,31 +340,34 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     </View>
     <View ref={stage} testID="home-deck-stage" style={[styles.stage, { height: cardHeight + 30 }]}>
       {deck.error ? <View style={styles.empty}><Text style={styles.emptyTitle}>この種類のデッキを用意できませんでした</Text><Pressable accessibilityRole="button" onPress={deck.retry} style={styles.retry}><Text style={styles.subtitle}>もう一度読み込む →</Text></Pressable></View>
-        : layers.map(({ depth, item }) => {
+        : layers.map(({ slot, depth, item }) => {
           const front = depth === 0;
+          const showPaper = phase !== 'shuffle' && (returning ? !front && depth !== HOME_DECK_LAST : depth > 1);
           const rest = deckPose(depth, 0, cardWidth);
           // Web motion owns these transforms. React must not overwrite a drag
           // when the phase or gesture direction changes.
-          const pose = webMotion ? { opacity: rest.opacity, transform: [{ translateX: rest.x }, { translateY: rest.y }, { rotate: `${rest.angle}deg` }, { scale: rest.scale }] } : phase === 'shuffle' ? {
+          const pose = webMotion || turnCommitted ? { opacity: rest.opacity, transform: [{ translateX: rest.x }, { translateY: rest.y }, { rotate: `${rest.angle}deg` }, { scale: rest.scale }] } : phase === 'shuffle' ? {
             opacity: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].opacity }),
             transform: [{ translateX: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].x }) }, { translateY: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].y }) }, { rotate: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].angle.map(value => `${value}deg`) }) }, { scale: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].scale }) }],
           } : nativePose(depth);
-          return <Animated.View key={depth} nativeID={`home-deck-slot-${depth}`} ref={node => webMotion?.slot(depth, node)} testID={front ? 'home-deck-front' : 'home-deck-layer'} pointerEvents={front && !busy ? 'auto' : 'none'} aria-hidden={!front} accessibilityElementsHidden={!front} importantForAccessibility={!front ? 'no-hide-descendants' : 'auto'}
-            style={[styles.slot, { width: cardWidth, zIndex: returnRaised && (returning ? depth === HOME_DECK_LAST : front) ? (returning ? HOME_DECK_SIZE + 1 : 0) : HOME_DECK_SIZE - depth }, pose]}>
+          return <Animated.View key={slot} nativeID={`home-deck-slot-${depth}`} ref={node => webMotion?.slot(depth, node)} testID={front ? 'home-deck-front' : 'home-deck-layer'} pointerEvents={front && !busy ? 'auto' : 'none'} aria-hidden={!front} accessibilityElementsHidden={!front} importantForAccessibility={!front ? 'no-hide-descendants' : 'auto'}
+            style={[styles.slot, { width: cardWidth, zIndex: returnRaised && !turnCommitted && (returning ? depth === HOME_DECK_LAST : front) ? (returning ? HOME_DECK_SIZE + 1 : 0) : HOME_DECK_SIZE - depth }, pose]}>
             <View style={styles.flipFace}>
-              {phase !== 'shuffle' && (returning ? depth !== 0 && depth !== HOME_DECK_LAST : depth > 1) && item ? <View testID="home-deck-paper" style={[styles.card, styles.paper, { width: cardWidth, height: cardHeight, borderColor: cardAccent(item) }]}>
-                <View style={[styles.paperEdge, { backgroundColor: cardAccent(item) }]} /><View style={[styles.paperEdge, styles.paperEdgeRight, { backgroundColor: cardAccent(item) }]} />
-              </View> : item ? <DiscoveryFace item={item} width={cardWidth} height={cardHeight} compact={night && !desktop} active={front} disabled={busy} onPress={open} panHandlers={front ? responder.panHandlers : {}} onTouch={() => { if (!locked.current) dragged.current = false; }} />
-                : <View testID="home-deck-skeleton" style={[styles.card, { width: cardWidth, height: cardHeight }]}><View style={styles.skeletonLabel} /><View style={styles.skeletonTitle} /><View style={styles.skeletonText} /><View style={styles.skeletonImage} /></View>}
+              {item ? <>
+                <DiscoveryFace key={homeDeckCardKey(item)} item={item} width={cardWidth} height={cardHeight} compact={night && !desktop} active={front} visible={!showPaper} disabled={busy} onPress={open} panHandlers={front ? responder.panHandlers : {}} onTouch={() => { if (!locked.current) dragged.current = false; }} />
+                {showPaper ? <View testID="home-deck-paper" style={[StyleSheet.absoluteFill, styles.card, styles.paper, { borderColor: cardAccent(item) }]}>
+                  <View style={[styles.paperEdge, { backgroundColor: cardAccent(item) }]} /><View style={[styles.paperEdge, styles.paperEdgeRight, { backgroundColor: cardAccent(item) }]} />
+                </View> : null}
+              </> : <View testID="home-deck-skeleton" style={[styles.card, { width: cardWidth, height: cardHeight }]}><View style={styles.skeletonLabel} /><View style={styles.skeletonTitle} /><View style={styles.skeletonText} /><View style={styles.skeletonImage} /></View>}
             </View></Animated.View>;
         })}
     </View>
   </View>;
 }
 
-function DiscoveryFace({ item, width, height, compact, active, disabled, onPress, panHandlers, onTouch }: { item: HomeDeckCard; width: number; height: number; compact: boolean; active: boolean; disabled: boolean; onPress: () => void; panHandlers: object; onTouch: () => void }) {
+function DiscoveryFace({ item, width, height, compact, active, visible, disabled, onPress, panHandlers, onTouch }: { item: HomeDeckCard; width: number; height: number; compact: boolean; active: boolean; visible: boolean; disabled: boolean; onPress: () => void; panHandlers: object; onTouch: () => void }) {
   const { savedIds, savedTheoryIds, toggleSaved, toggleSavedTheory } = useAppState();
-  const [failed, setFailed] = useState(false);
+  const [failedSource, setFailedSource] = useState<string | number>();
   const [focused, setFocused] = useState(false);
   const cover = item.type === 'cover' ? item : undefined;
   const content = item.type === 'cover' ? item.preview : item;
@@ -381,9 +382,9 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
   const isQuote = !cover && theoretical && (content.card.knowledgeType === 'aphorism' || !!content.card.quotation);
   const summary = cover ? coverSummary(cover) : theoretical ? getTheoryReelSummary(content.card) : content.card.essence || content.card.subtitle || '';
   const linkLabel = cover ? `${cover.group.name}の${cover.group.type === 'theory' ? '理論一覧' : '人物像ページ'}を開く` : `${title}を読む`;
-  const image = imageFor(item);
-  useEffect(() => setFailed(false), [id, cover?.group.id]);
-  return <View {...panHandlers} testID={cover && active ? 'home-deck-cover' : undefined} onTouchStart={onTouch} style={[styles.card, webGesture, { width, height }, focused && styles.focused]}>
+  const image = useMemo(() => imageFor(item), [item]);
+  const imageKey = typeof image.source === 'number' ? image.source : image.source.uri;
+  return <View {...panHandlers} testID={cover && active ? 'home-deck-cover' : undefined} onTouchStart={onTouch} style={[styles.card, webGesture, { width, height }, !visible && styles.hiddenFace, active && focused && styles.focused]}>
     <View pointerEvents="none" accessible={false} style={styles.innerFrame} />
     <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link" accessibilityLabel={linkLabel} disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={({ pressed }) => [styles.cardLink, compact && styles.compactCardLink, pressed && { opacity: 0.88 }]}>
       <View style={styles.cardTop}><Text style={[styles.badge, { backgroundColor: accent }]}>{label}</Text><Text testID={active ? 'home-deck-context' : undefined} numberOfLines={1} accessibilityLabel={`${theoretical ? '理論分類' : '人物像'}：${context}`} style={styles.cardKind}>{context}</Text></View>
@@ -396,7 +397,7 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
         <Text accessible={false} style={styles.quoteMark}>“</Text>
         <Text testID={active ? 'home-deck-essence' : undefined} numberOfLines={3} style={styles.summary}>{summary}</Text>
       </View>
-      <View style={[styles.photoWrap, compact && styles.compactPhoto]}><Image testID="home-deck-photo" source={failed ? image.fallback : image.source} defaultSource={image.fallback} onError={() => setFailed(true)} resizeMode="cover" style={styles.photo} accessibilityLabel={`${label}のイメージ写真`} /><View testID={active ? 'home-deck-read-arrow' : undefined} style={styles.readArrow}><Text style={styles.readArrowText}>›</Text></View></View>
+      <View style={[styles.photoWrap, compact && styles.compactPhoto]}><Image testID={visible ? 'home-deck-photo' : undefined} source={failedSource === imageKey ? image.fallback : image.source} defaultSource={image.fallback} onError={() => setFailedSource(imageKey)} fadeDuration={0} resizeMode="cover" style={styles.photo} accessibilityLabel={`${label}のイメージ写真`} /><View testID={active ? 'home-deck-read-arrow' : undefined} style={styles.readArrow}><Text style={styles.readArrowText}>›</Text></View></View>
     </Pressable>
     {cover ? null : <Pressable
       testID={active ? 'home-deck-save' : undefined}
@@ -409,7 +410,7 @@ function DiscoveryFace({ item, width, height, compact, active, disabled, onPress
       style={styles.save}
     >
       <Image
-        testID="save-diamond"
+        testID={visible ? 'save-diamond' : undefined}
         source={saved ? saveFilled : saveOutline}
         defaultSource={saveOutline}
         fadeDuration={0}
@@ -429,6 +430,7 @@ const styles = StyleSheet.create({
   actionDivider: { alignSelf: 'center', width: StyleSheet.hairlineWidth, height: 24, backgroundColor: HOME_DECK_CONTROL_GOLD, opacity: 0.65 },
   actionOutline: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: HOME_DECK_CONTROL_GOLD, borderRadius: 999 },
   paper: { backgroundColor: '#F8F1E5' },
+  hiddenFace: { opacity: 0 },
   subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 20, color: colors.white, marginTop: 3 },
   flipFace: { borderRadius: 20, ...faceShadow },
   stage: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8, zIndex: 1 }, slot: { position: 'absolute', top: 8, borderRadius: 20 },

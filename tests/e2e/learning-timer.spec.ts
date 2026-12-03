@@ -4,7 +4,7 @@ test('one challenge click starts the fixed 60-second round without another setup
   await page.clock.install();
   await page.goto('/learn');
   await expect(page.getByRole('switch', { name: /時間制限/ })).toHaveCount(0);
-  await expect(page.getByTestId('learning-hero-lead')).toContainText('1問60秒。');
+  await expect(page.getByTestId('learning-hero-lead')).toHaveText('実践問題で、処世術を身につける。');
   await page.getByTestId('learning-challenge-1').click();
   await expect(page.getByRole('button', { name: /^A / })).toBeEnabled();
   await expect(page.getByTestId('learning-start')).toHaveCount(0);

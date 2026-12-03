@@ -21,6 +21,7 @@ export type HomeDeckCard = ReadingContent | HomeDeckCover;
 type DeckState = { day: number; round: number; groupId: string; order: string[]; cursor: number; offset: number; filter: DiscoveryFilter };
 
 const discoveryKey = (item: ReadingContent) => `${item.type}:${readingContentId(item)}`;
+export const homeDeckCardKey = (item: HomeDeckCard) => item.type === 'cover' ? `cover:${item.group.id}` : discoveryKey(item);
 const maximGroupId = JSON.stringify(['theory', MAXIM_CATEGORY_ID]);
 const legacyQuotationGroupId = JSON.stringify(['theory', MAXIM_CATEGORY_ID, FAMOUS_QUOTE_SUBCATEGORY_ID]);
 
@@ -180,18 +181,18 @@ export function useHomeDiscovery() {
 
   const ready = state && readyScope.current === scope ? state : null;
   const group = ready && getGroup(catalog, ready);
-  const preview = group && ready && catalog.items.get(ready.order[0]);
-  const theme = group && group.type === 'theory'
-    ? group.subcategoryId ? group.name : preview && preview.type === 'theory' ? preview.card.subcategoryTitle : undefined
-    : undefined;
-  const cover: HomeDeckCover | null = group && preview ? {
-    type: 'cover', group, preview,
-    title: `${group.type === 'theory' && theme ? `${group.categoryTitle}（${theme}）` : group.name} ${HOME_DECK_SELECTION_SIZE}選`,
-  } : null;
-  const items: (HomeDeckCard | null)[] = cover && ready ? [cover, ...ready.order.map(id => catalog.items.get(id) ?? null)] : [];
-  const waitingForSecure = scope === 'paid' && (secureContentStatus === 'idle' || secureContentStatus === 'loading') && !cover;
+  const order = ready?.order;
+  const items = useMemo<(HomeDeckCard | null)[]>(() => {
+    if (!group || !order) return [];
+    const preview = catalog.items.get(order[0]);
+    if (!preview) return [];
+    const theme = group.type === 'theory' ? group.subcategoryId ? group.name : preview.type === 'theory' ? preview.card.subcategoryTitle : undefined : undefined;
+    const title = `${group.type === 'theory' && theme ? `${group.categoryTitle}（${theme}）` : group.name} ${HOME_DECK_SELECTION_SIZE}選`;
+    return [{ type: 'cover', group, preview, title }, ...order.map(id => catalog.items.get(id) ?? null)];
+  }, [catalog, group, order]);
+  const waitingForSecure = scope === 'paid' && (secureContentStatus === 'idle' || secureContentStatus === 'loading') && !items.length;
   const quotationAvailable = catalog.maximGroup.order.length >= HOME_DECK_SELECTION_SIZE;
   const quotationState: 'available' | 'locked' | 'loading' | 'unavailable' = quotationAvailable ? 'available' : scope === 'free' ? 'locked' : secureContentStatus === 'error' || secureContentStatus === 'ready' ? 'unavailable' : 'loading';
   return { items, quotationState, filter: ready?.filter ?? 'all', cursor: ready?.cursor ?? 0, position: (ready?.offset ?? 0) + (ready?.cursor ?? 0),
-    loading: !ready || waitingForSecure, error: !!ready && !cover && !waitingForSecure, shuffle, move, retry: reload };
+    loading: !ready || waitingForSecure, error: !!ready && !items.length && !waitingForSecure, shuffle, move, retry: reload };
 }
