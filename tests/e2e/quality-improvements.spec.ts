@@ -125,6 +125,15 @@ test('fixed 60-second practice starts immediately and incorrect answers enter th
  await expect(page.getByRole('button',{name:/^A /})).toBeEnabled();
  await page.clock.runFor(1000);await expect(page.getByTestId('learning-seconds')).toHaveText('0:59');
  await page.getByRole('button',{name:/^A /}).click();await expect(page.getByText('おしい！',{exact:true})).toBeVisible();
- await page.getByTestId('book-header-back').click();await expect(page.getByTestId('learning-review-list')).toContainText('あとで復習');
+ await page.getByTestId('book-header-back').click();
+ const review = page.getByTestId('learning-review-toggle');
+ await expect(review).toHaveText(/あとで復習.*1 問/);
+ await expect(review).toHaveAttribute('aria-expanded','false');
+ await review.click();
+ await expect(review).toHaveAttribute('aria-expanded','true');
+ const reviewEntry = page.getByTestId('learning-review-list').getByRole('button',{name:/を復習する$/});
+ await expect(reviewEntry).toHaveCount(1);
  await page.screenshot({path:test.info().outputPath('learning-practice-mobile.png'),fullPage:true});
+ await reviewEntry.click();
+ await expect(page).toHaveURL(/\/learn\/case-01\?retry=1$/);
 });

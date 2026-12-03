@@ -1,30 +1,51 @@
 import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { BookScreen } from '@/components/book-ui';
+import { useAccess } from '@/access/access-state';
+import { canPlayLearningCase } from '@/access/access-config';
+import { BookScreen, bookCardShadow } from '@/components/book-ui';
+import { LockMark } from '@/components/lock-mark';
 import { AppText } from '@/components/ui';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import learningIndex from '@/data/generated/learning.index.json';
 import { learningStages } from '@/data/learning';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
-import { useAppState } from '@/state/app-state';
-import { useAccess } from '@/access/access-state';
-import { canPlayLearningCase } from '@/access/access-config';
-import { LockMark } from '@/components/lock-mark';
 import { upgradeRoute } from '@/navigation/app-routes';
+import { useAppState } from '@/state/app-state';
 
-const marks = ['対', '仕', '生'];
-const landscape = require('../../../assets/home/system-atlas-washi.webp');
-const study = require('../../../assets/upgrade/morning-study.webp');
 const guide = require('../../../assets/learn/rokumaru-roadmap.webp');
+const chapterDetails = {
+  1: { mark: '対', label: '対人術', topics: '安心・信頼・境界線', ink: colors.danger, seal: '#633934' },
+  2: { mark: '仕', label: '仕事術', topics: '依頼・会議・交渉', ink: '#355B7A', seal: '#334958' },
+  3: { mark: '生', label: '人生術', topics: '不安・選択・失敗', ink: colors.success, seal: '#404E3B' },
+} as const;
+
+function LearningProgress({ label, completed, total }: { label: string; completed: number; total: number }) {
+  return <View accessibilityRole="progressbar" accessibilityLabel={label}
+    aria-valuemin={0} aria-valuemax={total} aria-valuenow={completed} aria-valuetext={`${completed} / ${total} 問`} style={styles.track}>
+    <View style={[styles.fill, { width: `${total ? completed / total * 100 : 0}%` }]} />
+  </View>;
+}
+
+function Chevron({ expanded, sided = false }: { expanded?: boolean; sided?: boolean }) {
+  return <View aria-hidden accessibilityElementsHidden style={styles.chevronBox}>
+    <View style={[styles.chevron, sided ? styles.chevronRight : expanded ? styles.chevronUp : styles.chevronDown]} />
+  </View>;
+}
 
 export default function LearnHomeScreen() {
   const router = useRouter();
   const { learningRecords, reviewCaseIds } = useAppState();
   const { isPaid } = useAccess();
-  const { desktop } = useResponsiveLayout();
+  const { desktop, narrow } = useResponsiveLayout();
   const [expandedStages, setExpandedStages] = useState<number[]>([]);
-  const completed = learningIndex.filter((item) => learningRecords[item.id]).length;
+  const [reviewExpanded, setReviewExpanded] = useState(false);
+  const completed = learningIndex.filter(item => learningRecords[item.id]).length;
+  const reviewCases = learningIndex.filter(item => reviewCaseIds.includes(item.id));
+  const hasReview = reviewCases.length > 0;
+  const showReview = hasReview && reviewExpanded;
+
   const canPlay = (id: string) => canPlayLearningCase(isPaid ? 'paid' : 'free', id);
   const openCase = (item: (typeof learningIndex)[number]) => {
     if (!canPlay(item.id)) {
@@ -33,70 +54,109 @@ export default function LearnHomeScreen() {
     }
     router.push({ pathname: '/learn/[caseId]', params: { caseId: item.id, retry: '1' } });
   };
+
   return <BookScreen testID="learn-scroll" contentContainerStyle={[styles.content, desktop && styles.contentDesktop]}>
     <View testID="learning-hero" style={[styles.hero, desktop && styles.heroDesktop]}>
-      <Image source={guide} resizeMode="contain" accessibilityLabel="学びを案内する禄丸" testID="rokumaru-guide" style={[styles.guide, desktop && styles.guideDesktop]} />
       <View style={styles.heroCopy}>
-        <AppText accessibilityRole="header" aria-level={1} style={[styles.heroTitle, desktop && styles.heroTitleDesktop]}>処世術を習得しよう！</AppText>
-        <AppText testID="learning-hero-lead" style={[styles.heroLead, desktop && styles.heroLeadDesktop]}>1問60秒。{'\n'}その場で活きる判断を、{'\n'}3つのステージで{!desktop ? '\n' : ''}自分の力に。</AppText>
+        <AppText accessibilityRole="header" aria-level={1} style={[styles.heroTitle, narrow && styles.heroTitleNarrow, desktop && styles.heroTitleDesktop]}>知識を、判断力に。</AppText>
+        <View aria-hidden style={styles.heroRule} />
+        <AppText testID="learning-hero-lead" style={[styles.heroLead, desktop && styles.heroLeadDesktop]}>実践問題で、処世術を身につける。</AppText>
       </View>
-      <View style={[styles.bubble, desktop && styles.bubbleDesktop]}><AppText style={styles.bubbleText}>今日はどこから{'\n'}始める？</AppText></View>
+      <Image source={guide} resizeMode="contain" accessibilityLabel="学びを案内する禄丸" testID="rokumaru-guide"
+        style={[styles.guide, narrow && styles.guideNarrow, desktop && styles.guideDesktop]} />
     </View>
-    <View testID="learning-overall-progress" style={styles.overall}>
-      <View style={styles.overallHeading}><AppText style={styles.overallLabel}>学習の記録</AppText><AppText style={styles.overallCount}>{completed}<AppText style={styles.overallTotal}> / {learningIndex.length} 問</AppText></AppText></View>
+
+    <View testID="learning-overall-progress" style={[styles.card, styles.overall]}>
+      <View style={styles.overallHeading}>
+        <View style={styles.recordLabel}>
+          <SymbolView name={{ ios: 'book', android: 'menu_book', web: 'menu_book' }} size={20} tintColor={colors.goldDeep} />
+          <AppText accessibilityRole="header" aria-level={2} style={styles.overallLabel}>学習の記録</AppText>
+        </View>
+        <AppText style={styles.overallCount}>{completed}<AppText style={styles.overallTotal}> / {learningIndex.length} 問</AppText></AppText>
+      </View>
+      <LearningProgress label="学習全体の進捗" completed={completed} total={learningIndex.length} />
+      <View testID="learning-review-list" style={styles.reviewSection}>
+        <Pressable testID="learning-review-toggle" accessibilityRole="button" accessibilityState={{ disabled: !hasReview, expanded: showReview }}
+          aria-expanded={showReview} disabled={!hasReview} onPress={() => setReviewExpanded(value => !value)}
+          style={({ pressed }) => [styles.reviewToggle, pressed && styles.pressed]}>
+          <View style={styles.recordLabel}>
+            <SymbolView name={{ ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' }} size={18} tintColor={colors.inkSoft} />
+            <AppText style={styles.reviewLabel}>あとで復習</AppText>
+          </View>
+          <View style={styles.reviewCountGroup}>
+            <AppText style={styles.reviewLabel}>{reviewCases.length} 問</AppText>
+            {hasReview ? <Chevron sided={!showReview} expanded={showReview} /> : null}
+          </View>
+        </Pressable>
+        {showReview ? <View style={styles.caseList}>
+          {reviewCases.map(item => {
+            const locked = !canPlay(item.id);
+            return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を復習する（完全版）' : 'を復習する')}
+              onPress={() => openCase(item)} style={({ pressed }) => [styles.caseRow, pressed && styles.pressed]}>
+              <AppText style={styles.caseTitle}>{item.title}</AppText>
+              {locked ? <View style={styles.caseAccess}><LockMark /><AppText style={styles.caseAccessText}>完全版</AppText></View> : <Chevron sided />}
+            </Pressable>;
+          })}
+        </View> : null}
+      </View>
     </View>
-    {reviewCaseIds.length ? <View style={styles.practiceControls} testID="learning-review-list">
-      <AppText accessibilityRole="header" aria-level={2} style={styles.practiceLabel}>あとで復習</AppText>
-      {learningIndex.filter(item => reviewCaseIds.includes(item.id)).map(item => {
-        const locked = !canPlay(item.id);
-        return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を復習する（完全版）' : 'を復習する')} onPress={() => openCase(item)} style={styles.reviewEntry}>
-          <AppText style={styles.caseTitle}>{item.title}</AppText>
-          {locked ? <View style={styles.caseAccess}><LockMark /><AppText style={styles.caseAccessText}>完全版</AppText></View> : <AppText>›</AppText>}
-        </Pressable>;
-      })}
-    </View> : null}
+
+    <View style={styles.sectionHeading}>
+      <AppText accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>実践問題</AppText>
+      <AppText style={styles.sectionCount}>全{learningStages.length}章</AppText>
+    </View>
+
     <View testID="learning-stage-list" style={styles.roadmap}>
-      <View pointerEvents="none" style={styles.roadmapLine} />
-      {learningStages.map((stage, index) => {
-        const cases = learningIndex.filter((item) => item.stage === stage.number);
-        const completeCount = cases.filter((item) => learningRecords[item.id]).length;
+      <View pointerEvents="none" aria-hidden style={styles.roadmapLine} />
+      {learningStages.map(stage => {
+        const chapter = chapterDetails[stage.number];
+        const cases = learningIndex.filter(item => item.stage === stage.number);
+        const completeCount = cases.filter(item => learningRecords[item.id]).length;
         const expanded = expandedStages.includes(stage.number);
-        const next = cases.find((item) => !learningRecords[item.id]) ?? cases[0];
+        const next = cases.find(item => !learningRecords[item.id]) ?? cases[0];
         const stageLocked = Boolean(next && !canPlay(next.id));
+
         return <View key={stage.number} style={styles.stageRow}>
-          <View style={styles.chapter} accessibilityElementsHidden><View style={styles.chapterRing} /><AppText style={styles.chapterText}>{marks[index]}</AppText></View>
-          <View testID={`learning-stage-${stage.number}`} style={[styles.stageCard, desktop && styles.stageCardDesktop]}>
-            <Image source={stage.number === 2 ? study : landscape} resizeMode="cover" style={styles.stageArtwork} accessibilityElementsHidden />
-            <Pressable testID={`learning-stage-toggle-${stage.number}`} accessibilityRole="button" accessibilityLabel={`ステージ${stage.number}の問題一覧`} accessibilityState={{ expanded }} aria-expanded={expanded} onPress={() => setExpandedStages((current) => expanded ? current.filter((number) => number !== stage.number) : [...current, stage.number])} style={({ pressed }) => pressed && styles.pressed}>
-              <View style={styles.stageHeading}>
-                <View style={styles.stageHeadingText}>
-                  <AppText style={styles.stageNumber}>Stage {stage.number}</AppText>
-                  <AppText accessibilityRole="header" aria-level={2} style={[styles.stageTitle, desktop && styles.stageTitleDesktop]}>{stage.title}</AppText>
-                  <AppText style={styles.stageIntro}>{stage.intro}</AppText>
-                </View>
-                <AppText style={styles.stageChevron}>{expanded ? '⌃' : '⌄'}</AppText>
+          <View aria-hidden accessibilityElementsHidden style={[styles.chapter, { backgroundColor: chapter.seal }]}>
+            <AppText style={styles.chapterText}>{chapter.mark}</AppText>
+          </View>
+          <View testID={`learning-stage-${stage.number}`} style={[styles.card, styles.stageCard, desktop && styles.stageCardDesktop]}>
+            <AppText style={[styles.stageNumber, { color: chapter.ink }]}>Stage {stage.number}　{chapter.label}</AppText>
+            <AppText accessibilityRole="header" aria-level={3} style={[styles.stageTitle, desktop && styles.stageTitleDesktop]}>{stage.title}</AppText>
+            <AppText style={styles.stageIntro}>{chapter.topics}</AppText>
+            <View style={styles.caseProgress}>
+              <View style={styles.caseTrack}>
+                <LearningProgress label={`ステージ${stage.number}の進捗`} completed={completeCount} total={cases.length} />
               </View>
-              <View style={styles.caseProgress}>
-                <View accessibilityRole="progressbar" accessibilityLabel={`ステージ${stage.number}の進捗`} accessibilityValue={{ min: 0, max: cases.length, now: completeCount, text: `${completeCount} / ${cases.length}` }} style={styles.track}><View style={[styles.fill, { width: `${cases.length ? completeCount / cases.length * 100 : 0}%` }]} /></View>
-                <AppText style={styles.caseCount}>{completeCount} / {cases.length} 問</AppText>
-              </View>
-            </Pressable>
-            {expanded ? <View style={styles.stageBottom}>
-              <View style={styles.caseList}>
-                {cases.map((item, caseIndex) => {
-                  const locked = !canPlay(item.id);
-                  return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を開く（完全版）' : 'を開く')} onPress={() => openCase(item)} style={({ pressed }) => [styles.caseRow, pressed && styles.pressed]}>
-                    <AppText style={styles.caseNumber}>{String(caseIndex + 1).padStart(2, '0')}</AppText>
-                    <AppText numberOfLines={2} style={styles.caseTitle}>{item.title}</AppText>
-                    {locked ? <View style={styles.caseAccess}><LockMark /><AppText style={styles.caseAccessText}>完全版</AppText></View> : null}
-                  </Pressable>;
-                })}
-              </View>
-            </View> : null}
-              <Pressable testID={'learning-challenge-' + stage.number} accessibilityRole="button" accessibilityLabel={'ステージ' + stage.number + '、' + stage.title + (stageLocked ? '（完全版）' : '')} onPress={() => next && openCase(next)} style={({ pressed }) => [styles.challenge, pressed && styles.pressed]}>
-                {stageLocked ? <LockMark color={colors.goldLight} /> : null}
-                <AppText style={styles.challengeText}>{stageLocked ? '完全版　›' : '挑戦する　→'}</AppText>
+              <AppText style={styles.caseCount}>{completeCount} / {cases.length} 問</AppText>
+            </View>
+            <View style={styles.stageActions}>
+              <Pressable testID={`learning-stage-toggle-${stage.number}`} accessibilityRole="button" accessibilityLabel={`ステージ${stage.number}の問題一覧`}
+                accessibilityState={{ expanded }} aria-expanded={expanded}
+                onPress={() => setExpandedStages(current => current.includes(stage.number) ? current.filter(number => number !== stage.number) : [...current, stage.number])}
+                style={({ pressed }) => [styles.stageToggle, pressed && styles.pressed]}>
+                <AppText style={styles.reviewLabel}>問題一覧</AppText><Chevron expanded={expanded} />
               </Pressable>
+              <Pressable testID={`learning-challenge-${stage.number}`} accessibilityRole="button"
+                accessibilityLabel={`ステージ${stage.number}、${stage.title}${stageLocked ? '（完全版）' : 'を学習する'}`}
+                onPress={() => next && openCase(next)} style={({ pressed }) => [styles.challenge, pressed && styles.pressed]}>
+                <View style={styles.challengeFace}>
+                  {stageLocked ? <LockMark color={colors.goldLight} /> : null}
+                  <AppText style={styles.challengeText}>{stageLocked ? '完全版　›' : '学習する　→'}</AppText>
+                </View>
+              </Pressable>
+            </View>
+            {expanded ? <View style={styles.caseList}>
+              {cases.map((item, caseIndex) => {
+                const locked = !canPlay(item.id);
+                return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を開く（完全版）' : 'を開く')}
+                  onPress={() => openCase(item)} style={({ pressed }) => [styles.caseRow, pressed && styles.pressed]}>
+                  <AppText style={styles.caseNumber}>{String(caseIndex + 1).padStart(2, '0')}</AppText>
+                  <AppText numberOfLines={2} style={styles.caseTitle}>{item.title}</AppText>
+                  {locked ? <View style={styles.caseAccess}><LockMark /><AppText style={styles.caseAccessText}>完全版</AppText></View> : null}
+                </Pressable>;
+              })}
+            </View> : null}
           </View>
         </View>;
       })}
@@ -105,56 +165,65 @@ export default function LearnHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  practiceControls: { width: '100%', marginTop: 16, marginBottom: 18, padding: 14, borderWidth: 1, borderColor: colors.line, borderRadius: 14, backgroundColor: colors.surface, gap: 8 },
-  practiceLabel: { flexShrink: 1, fontFamily: fonts.serif, fontSize: 15, lineHeight: 23, color: colors.ink },
-  reviewEntry: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line },
-  content: { width: '100%', maxWidth: 1050, alignSelf: 'center', paddingHorizontal: spacing.md, paddingTop: 0, paddingBottom: 32 },
+  content: { width: '100%', maxWidth: 740, alignSelf: 'center', paddingHorizontal: spacing.md, paddingTop: 0, paddingBottom: spacing.xxl },
   contentDesktop: { paddingHorizontal: spacing.xl },
-  hero: { minHeight: 210, overflow: 'hidden', marginHorizontal: -spacing.md, paddingHorizontal: spacing.lg, paddingTop: 26 },
-  heroDesktop: { minHeight: 310, marginHorizontal: 0, paddingTop: 50 },
-  heroCopy: { zIndex: 1 },
-  heroTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 25, lineHeight: 36, fontWeight: '700', letterSpacing: 0 },
-  heroTitleDesktop: { fontSize: 36, lineHeight: 52 },
-  heroLead: { marginTop: 14, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 15, lineHeight: 27 },
-  heroLeadDesktop: { marginTop: 18, fontSize: 20, lineHeight: 34 },
-  guide: { position: 'absolute', width: '48%', height: 166, right: 0, bottom: -4 },
-  guideDesktop: { width: 430, height: 290, right: 20 },
-  bubble: { position: 'absolute', right: 13, top: 65, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: colors.goldSoft, borderRadius: radius.md, backgroundColor: colors.surface, zIndex: 2 },
-  bubbleDesktop: { top: 28, right: 35 },
-  bubbleText: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 13, lineHeight: 22 },
-  overall: { minHeight: 54, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, backgroundColor: colors.surface },
-  overallHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  overallLabel: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 12, fontWeight: '600' },
-  overallCount: { color: colors.ink, fontFamily: fonts.serif, fontSize: 21, lineHeight: 30 },
-  overallTotal: { fontSize: 14 },
-  track: { flex: 1, minWidth: 45, height: 5, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.paperDeep },
+  hero: { minHeight: 104, flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.sm, gap: spacing.xs, paddingVertical: spacing.sm },
+  heroDesktop: { minHeight: 166, gap: spacing.xl, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  heroCopy: { flex: 1, minWidth: 0 },
+  heroTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 24, lineHeight: 33, fontWeight: '700' },
+  heroTitleNarrow: { fontSize: 21, lineHeight: 29 },
+  heroTitleDesktop: { fontSize: 35, lineHeight: 48 },
+  heroRule: { width: 48, height: 2, marginTop: 2, borderRadius: 1, backgroundColor: colors.goldLight },
+  heroLead: { marginTop: 7, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 13, lineHeight: 21 },
+  heroLeadDesktop: { fontSize: 16, lineHeight: 26 },
+  guide: { width: 120, height: 88 },
+  guideNarrow: { width: 90, height: 68 },
+  guideDesktop: { width: 192, height: 136 },
+  card: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, backgroundColor: colors.surface, ...bookCardShadow },
+  overall: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+  overallHeading: { minHeight: 32, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, marginBottom: spacing.xs },
+  recordLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  overallLabel: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  overallCount: { color: colors.ink, fontFamily: fonts.serif, fontSize: 23, lineHeight: 30, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  overallTotal: { fontSize: 14, fontWeight: '400' },
+  track: { height: 6, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.paperDeep },
   fill: { height: '100%', backgroundColor: colors.gold, borderRadius: radius.pill },
-  roadmap: { position: 'relative', marginTop: 16, gap: 14 },
-  roadmapLine: { position: 'absolute', top: 0, bottom: 0, left: 24, width: 1, backgroundColor: colors.gold },
-  stageRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  chapter: { width: 49, height: 49, marginTop: 22, borderRadius: 25, backgroundColor: colors.surfaceDark, borderWidth: 2, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
-  chapterRing: { position: 'absolute', width: 41, height: 41, borderRadius: 21, borderWidth: 1, borderColor: colors.goldDeep },
-  chapterText: { color: colors.goldLight, fontFamily: fonts.serif, fontSize: 26, lineHeight: 34 },
-  stageCard: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 13, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, backgroundColor: colors.surface },
-  stageCardDesktop: { paddingHorizontal: 24, paddingVertical: 22 },
-  stageArtwork: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '48%', height: '100%', opacity: 0.1 },
-  stageHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  stageHeadingText: { flex: 1, minWidth: 0 },
-  stageChevron: { color: colors.goldDeep, fontSize: 22, lineHeight: 28 },
-  stageNumber: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 13, lineHeight: 19 },
-  stageTitle: { marginTop: 2, color: colors.ink, fontFamily: fonts.serif, fontSize: 19, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
-  stageTitleDesktop: { fontSize: 26, lineHeight: 38 },
-  stageIntro: { marginTop: 2, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 13, lineHeight: 22 },
-  caseProgress: { marginTop: 10, marginBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  caseCount: { marginLeft: 3, color: colors.ink, fontFamily: fonts.serif, fontSize: 12, lineHeight: 18, fontWeight: '600' },
-  stageBottom: { marginBottom: 10 },
-  caseList: { alignSelf: 'stretch', flex: 1, minWidth: 0, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm, backgroundColor: 'rgba(241,236,225,0.5)' },
-  caseRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingVertical: 7 },
-  caseNumber: { color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 12 },
+  reviewSection: { marginTop: spacing.sm, borderTopWidth: 1, borderColor: colors.line },
+  reviewToggle: { minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: spacing.xs },
+  reviewLabel: { color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 14, lineHeight: 21 },
+  reviewCountGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  chevronBox: { width: 12, height: 12, alignItems: 'center', justifyContent: 'center' },
+  chevron: { width: 6, height: 6, borderRightWidth: 1.4, borderBottomWidth: 1.4, borderColor: colors.inkSoft },
+  chevronRight: { transform: [{ rotate: '-45deg' }] },
+  chevronDown: { transform: [{ rotate: '45deg' }] },
+  chevronUp: { transform: [{ rotate: '225deg' }] },
+  sectionHeading: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md, marginTop: spacing.lg, marginBottom: 6 },
+  sectionTitle: { flexShrink: 1, borderLeftWidth: 3, borderColor: colors.gold, paddingLeft: spacing.sm, color: colors.ink, fontFamily: fonts.serif, fontSize: 21, lineHeight: 30, fontWeight: '700' },
+  sectionCount: { color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 13, lineHeight: 20 },
+  roadmap: { position: 'relative', gap: 10 },
+  roadmapLine: { position: 'absolute', top: 8, bottom: 8, left: 16, width: 1, backgroundColor: colors.goldSoft },
+  stageRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  chapter: { width: 33, height: 33, marginTop: 16, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.goldLight, alignItems: 'center', justifyContent: 'center' },
+  chapterText: { color: colors.white, fontFamily: fonts.serif, fontSize: 17, lineHeight: 23 },
+  stageCard: { flex: 1, minWidth: 0, paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: 3 },
+  stageCardDesktop: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
+  stageNumber: { fontFamily: fonts.serif, fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  stageTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 19, lineHeight: 27, fontWeight: '700' },
+  stageTitleDesktop: { fontSize: 23, lineHeight: 34 },
+  stageIntro: { marginTop: 1, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 13, lineHeight: 18 },
+  caseProgress: { marginTop: spacing.xs, marginBottom: spacing.xs, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  caseTrack: { flex: 1, minWidth: 0 },
+  caseCount: { color: colors.ink, fontFamily: fonts.serif, fontSize: 12, lineHeight: 19, fontVariant: ['tabular-nums'] },
+  stageActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, borderTopWidth: 1, borderColor: colors.line },
+  stageToggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: spacing.sm },
+  challenge: { marginLeft: 'auto', minHeight: 44, justifyContent: 'center' },
+  challengeFace: { minWidth: 103, minHeight: 34, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderRadius: 9, backgroundColor: '#362B20' },
+  challengeText: { color: colors.white, fontFamily: fonts.serif, fontSize: 13, lineHeight: 20, fontWeight: '600' },
+  caseList: { marginVertical: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, backgroundColor: colors.paper },
+  caseRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, paddingVertical: spacing.xs },
+  caseNumber: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 12, fontVariant: ['tabular-nums'] },
   caseAccess: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 3 },
   caseAccessText: { color: colors.goldDeep, fontSize: 10, lineHeight: 15, fontWeight: '600' },
   caseTitle: { flex: 1, minWidth: 0, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 14, lineHeight: 23 },
-  challenge: { alignSelf: 'flex-end', width: 112, minHeight: 44, paddingHorizontal: 12, flexDirection: 'row', gap: 4, borderRadius: radius.pill, backgroundColor: colors.goldDeep, alignItems: 'center', justifyContent: 'center' },
-  challengeText: { color: colors.white, fontFamily: fonts.serif, fontSize: 13, lineHeight: 20 },
   pressed: { opacity: 0.75 },
 });

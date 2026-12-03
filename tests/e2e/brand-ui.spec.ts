@@ -35,9 +35,10 @@ test('学習ロードマップは正規21ケース・保存済み進捗・自由
   await page.addInitScript(({ key }) => localStorage.setItem(key, JSON.stringify({ learningCurriculumVersion: 2, learningRecords: { 'case-01': { caseId: 'case-01', choiceId: 'b', answeredAt: '2026-10-01T00:00:00Z' }, 'case-08': { caseId: 'case-08', choiceId: 'a', answeredAt: '2026-10-01T00:00:00Z' } } })), { key: stateKey });
   await page.goto('/learn');
   await expect(page.getByTestId('learning-overall-progress')).toContainText('2 / 21', { timeout: 30000 });
+  await expect(page.getByRole('progressbar', { name: '学習全体の進捗' })).toHaveAttribute('aria-valuenow', '2');
   for (const stage of [1, 2, 3]) {
     await expect(page.getByTestId(`learning-stage-${stage}`)).toContainText(`${stage === 3 ? 0 : 1} / 7`);
-    await expect(page.getByTestId(`learning-challenge-${stage}`)).toHaveText('挑戦する　→');
+    await expect(page.getByTestId(`learning-challenge-${stage}`)).toHaveText('学習する　→');
     await expect(page.getByTestId(`learning-challenge-${stage}`)).toBeEnabled();
     const cases = index.filter((item: any) => item.stage === stage);
     const toggle = page.getByTestId(`learning-stage-toggle-${stage}`);
@@ -88,7 +89,7 @@ test('利用期間終了の表示は既存の期限判定を使う', async ({ pa
 
 test('無料版の学習ケースは完全版と分かり、購入ページにも選んだケース名が表示される', async ({ page }) => {
   await page.goto('/learn');
-  await expect(page.getByTestId('learning-challenge-1')).toHaveText('挑戦する　→');
+  await expect(page.getByTestId('learning-challenge-1')).toHaveText('学習する　→');
   const caseTitle = index.find((item: any) => item.id === 'case-08').title;
   await page.getByTestId('learning-stage-toggle-2').click();
   await expect(page.getByRole('button', { name: caseTitle + 'を開く（完全版）' })).toContainText('完全版');

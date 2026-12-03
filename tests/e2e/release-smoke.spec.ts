@@ -1116,10 +1116,10 @@ test('人物像詳細は写真を右に置いたコンパクトな紹介を固�
 test('学ぶトップは実進捗と完全版の購入導線を表示する', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/learn');
-  await expect(page.getByText('処世術を習得しよう！')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '知識を、判断力に。' })).toBeVisible();
   await expect(page.getByTestId('learning-stage-list').getByRole('button', { name: /^ステージ[123]、/ })).toHaveCount(3);
   await expect(page.getByTestId('learning-stage-1')).toContainText('0 / 7');
-  await expect(page.getByTestId('learning-challenge-1')).toContainText('挑戦する');
+  await expect(page.getByTestId('learning-challenge-1')).toContainText('学習する');
   await expect(page.getByTestId('learning-challenge-2')).toContainText('完全版');
   await expect(page.getByTestId('rokumaru-guide')).toBeVisible();
 
@@ -1186,6 +1186,19 @@ test('学ぶはスマホで縦積みになり横にはみ出さない', async ({
   await page.goto('/learn');
   await expect(page.getByTestId('learning-stage-1')).toBeVisible();
   await expect(page.getByTestId('rokumaru-guide')).toBeVisible();
+  await expect(page.getByTestId('book-header-safe-area')).toBeVisible();
+  await expect(page.getByTestId('persistent-bottom-navigation')).toBeVisible();
+  await expect(page.getByTestId('learning-review-toggle')).toBeDisabled();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const stage = page.getByTestId('learning-stage-1');
+    const [card, toggle, challenge] = await Promise.all([
+      stage.boundingBox(), page.getByTestId('learning-stage-toggle-1').boundingBox(), page.getByTestId('learning-challenge-1').boundingBox(),
+    ]);
+    expect(card!.x + card!.width).toBeLessThanOrEqual(width);
+    expect(toggle!.x + toggle!.width).toBeLessThanOrEqual(challenge!.x);
+  }
+  await page.screenshot({ path: test.info().outputPath('learning-overview-mobile.png') });
 
   await page.getByTestId('learning-challenge-1').click();
   await expect(page.getByTestId('learning-question-card')).toBeVisible();

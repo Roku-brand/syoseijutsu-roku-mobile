@@ -6,6 +6,36 @@ const ready = async (page: Page) => {
   await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
 };
 
+test('forward and backward turns reveal the same mounted card and photo', async ({ page }) => {
+  await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await ready(page);
+  const deck = page.getByTestId('home-recommendation-deck');
+  const front = page.getByTestId('home-deck-front');
+  const initial = (await state(page)).cursor;
+
+  // Include both wrap directions and a card which starts behind the paper edges.
+  for (const [key, depth, step] of [
+    ['ArrowLeft', 5, -1], ['ArrowRight', 1, 1], ['ArrowRight', 1, 1], ['ArrowLeft', 5, -1],
+  ] as const) {
+    const upcoming = page.locator(`#home-deck-slot-${depth}`);
+    const photo = await upcoming.locator('img').first().elementHandle();
+    const link = await upcoming.getByRole('link', { includeHidden: true }).elementHandle();
+    const label = await link.getAttribute('aria-label');
+    const cursor = (await state(page)).cursor;
+
+    await deck.press(key);
+    await expect.poll(async () => (await state(page)).cursor).toBe((cursor + step + 6) % 6);
+    await ready(page);
+    await expect(front.getByTestId('home-recommendation-card')).toHaveAttribute('aria-label', label!);
+    expect(await link.evaluate(node => node.closest('[data-testid="home-deck-front"]') !== null)).toBe(true);
+    expect(await photo.evaluate(node => node.closest('[data-testid="home-deck-photo"]') !== null)).toBe(true);
+    await Promise.all([photo.dispose(), link.dispose()]);
+  }
+  expect((await state(page)).cursor).toBe(initial);
+});
+
 test('short symmetric drags wrap and shuffle does not move the page, even during a turn', async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
   await page.setViewportSize({ width: 390, height: 844 });
