@@ -4,10 +4,13 @@ import { AppText } from '@/components/ui';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { COMPLETE_LEARNING_CASE_COUNT, FREE_REEL_TECHNIQUE_IDS, FREE_THEORY_IDS } from '@/access/access-config';
 import { techniqueCards, theories } from '@/data/catalog';
+import { useAccess } from '@/access/access-state';
 
 const appStoreUrl = 'https://apps.apple.com/app/id6810376658';
 
 export default function AppIntroductionScreen() {
+  // Re-render when the published catalogue is refreshed in place.
+  useAccess();
   return <BookScreen contentContainerStyle={styles.content}>
     <View style={styles.hero}>
       <AppText style={styles.kicker}>iOSアプリ</AppText>
