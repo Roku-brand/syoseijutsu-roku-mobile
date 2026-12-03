@@ -124,7 +124,11 @@ test('下端の手前で指を離しても、慣性で末尾まで進んでか�
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/learn');
   await expect(page.getByTestId('learning-challenge-1')).toBeVisible();
+  // Expand real content so the full flick begins far enough from the bottom
+  // even when the collapsed overview fits almost entirely on screen.
+  await page.getByTestId('learning-stage-toggle-1').click();
   const scroll = page.getByTestId('learn-scroll');
+  await expect.poll(() => scroll.evaluate(node => node.scrollHeight - node.clientHeight)).toBeGreaterThan(210);
   await scroll.evaluate(node => {
     node.scrollTop = node.scrollHeight - node.clientHeight - 210;
     node.addEventListener('touchend', () => {
