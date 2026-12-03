@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { BookPopup } from './book-popup';
-import { colors, fonts } from '@/constants/theme';
+import { colors, fonts, spacing } from '@/constants/theme';
 import { discoveryFilters, type DiscoveryFilter } from '@/data/discovery-filter';
 import { DiscoveryActionButton } from './discovery-action-button';
 
@@ -36,7 +36,7 @@ export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true,
         }
       } } : {})}>
           <Text style={styles.subtitle}>種類を選ぶと、関連するカードが5枚表示されます。</Text>
-          <ScrollView {...scrollProps} accessibilityRole="radiogroup" accessibilityLabel="デッキの種類" style={styles.optionsScroll} contentContainerStyle={styles.options} showsVerticalScrollIndicator={false}>
+          <ScrollView {...scrollProps} accessibilityRole="radiogroup" accessibilityLabel="デッキの種類" style={styles.optionsScroll} contentContainerStyle={styles.options}>
             {discoveryFilters.map((option, index) => <Pressable key={option.key} ref={node => { choices.current[index] = node; }} testID={`home-deck-filter-${option.key}`} accessibilityRole="radio" aria-checked={value === option.key} accessibilityState={{ checked: value === option.key, disabled: option.key === 'quotation' && (quotationState === 'loading' || quotationState === 'unavailable') }} disabled={option.key === 'quotation' && (quotationState === 'loading' || quotationState === 'unavailable')} onPress={() => { close(); if (value !== option.key) onChange(option.key); }} onFocus={() => setFocused(index)} onBlur={() => setFocused(-1)} style={({ pressed }) => [styles.option, value === option.key && styles.selected, focused === index && styles.focused, pressed && styles.pressed]}>
               <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.label}{option.key === 'quotation' && quotationState === 'locked' ? '　完全版' : ''}</Text><Text style={styles.description}>{option.key === 'quotation' && quotationState === 'loading' ? '格言を読み込み中' : option.key === 'quotation' && quotationState === 'unavailable' ? '格言を読み込めませんでした' : descriptions[option.key]}</Text></View>
               <View style={[styles.radio, value === option.key && styles.radioSelected]}>{value === option.key ? <View style={styles.dot} /> : null}</View>
@@ -48,9 +48,11 @@ export function DiscoveryFilterButton({ value, disabled, dimWhenDisabled = true,
 }
 
 const styles = StyleSheet.create({
-  body: { flexShrink: 1, paddingHorizontal: 18, paddingVertical: 8 },
-  subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 16, color: colors.muted, marginBottom: 4 }, optionsScroll: { flexShrink: 1 }, options: { gap: 3 },
-  option: { minHeight: 48, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 3, borderWidth: 1, borderColor: '#EAE4DA', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, selected: { backgroundColor: '#F6F0E3', borderColor: '#BA995C' },
+  body: { flex: 1, minHeight: 0, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 17, color: colors.muted, marginBottom: spacing.sm },
+  optionsScroll: { flex: 1, minHeight: 0 },
+  options: { flexGrow: 1, gap: spacing.sm, paddingBottom: spacing.lg },
+  option: { flexGrow: 1, minHeight: 56, borderRadius: 10, paddingHorizontal: 14, paddingVertical: spacing.sm, borderWidth: 1, borderColor: '#EAE4DA', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, selected: { backgroundColor: '#F6F0E3', borderColor: '#BA995C' },
   optionCopy: { flexShrink: 1, marginRight: 8 }, optionTitle: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 20, fontWeight: '600', color: colors.ink }, description: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 15, color: colors.inkSoft, marginTop: 1 },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1, borderColor: '#C4BAAB', justifyContent: 'center', alignItems: 'center' }, radioSelected: { borderColor: colors.goldDeep }, dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.goldDeep }, focused: { borderColor: '#987029', borderWidth: 2 }, pressed: { opacity: .8 },
 });

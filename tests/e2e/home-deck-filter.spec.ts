@@ -139,7 +139,8 @@ for (const width of [375, 1440]) {
 }
 
 test('選択は詳細往復と日本時間の日替わりで維持し、ポップアップをキーボードで扱える', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-10-28T14:59:30Z') });
+  // Cross midnight explicitly below, after the page and detail route have loaded.
+  await page.clock.install({ time: new Date('2026-10-28T14:55:00Z') });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await ready(page);
