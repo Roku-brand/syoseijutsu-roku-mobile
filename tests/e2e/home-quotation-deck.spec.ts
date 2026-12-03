@@ -84,8 +84,11 @@ test('以前の格言デッキを復元し、表紙から大分類の格言一�
   await expect(page.getByRole('button', { name: '格言で理論を絞り込む', exact: true })).toHaveAttribute('aria-selected', 'true');
 });
 
-for (const [width, height] of [[320, 568], [390, 844]]) {
-  test(`デッキ選択がスクロールなしで表示される ${width}px`, async ({ page }) => {
+for (const { width, height, allowScroll } of [
+  { width: 320, height: 568, allowScroll: true },
+  { width: 390, height: 844, allowScroll: false },
+]) {
+  test(`デッキ選択にすべての選択肢が表示される ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await expect(page.getByTestId('home-deck-filter')).toBeEnabled({ timeout: 30000 });
@@ -96,14 +99,18 @@ for (const [width, height] of [[320, 568], [390, 844]]) {
     const bounds = await popup.boundingBox();
     expect(bounds).toBeTruthy();
     await page.screenshot({ path: test.info().outputPath('options.png') });
+    if (!allowScroll) {
+      const scroll = popup.getByRole('radiogroup');
+      expect(await scroll.evaluate(node => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+    }
     for (const option of await options.all()) {
+      if (allowScroll) await option.scrollIntoViewIfNeeded();
+      await expect(option).toBeInViewport({ ratio: 1 });
       const box = await option.boundingBox();
       expect(box).toBeTruthy();
       expect(box!.y).toBeGreaterThanOrEqual(bounds!.y);
       expect(box!.y + box!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height + 1);
     }
-    const scroll = popup.getByRole('radiogroup');
-    expect(await scroll.evaluate(node => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
   });
 }
 

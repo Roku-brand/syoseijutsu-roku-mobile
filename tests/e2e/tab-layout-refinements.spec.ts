@@ -24,9 +24,9 @@ test('four tabs share one continuous header and status-area background', async (
   }
 });
 
-for (const width of [320, 390, 1440]) {
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
   test(`deck selection uses the principles popup and the editorial section ends without extra space (${width}px)`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 700 });
+    await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.getByTestId('home-recommendation-card')).toBeVisible();
@@ -37,7 +37,10 @@ for (const width of [320, 390, 1440]) {
     const box = (await popup.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
-    if (width < 1000) expect(box.y + box.height).toBeCloseTo(700, 0);
+    if (width < 1000) expect(box.y + box.height).toBeCloseTo(height, 0);
+    const lastOption = page.getByTestId('home-deck-filter-quotation');
+    if (height < 650) await lastOption.scrollIntoViewIfNeeded();
+    await expect(lastOption).toBeInViewport({ ratio: 1 });
     await page.getByTestId('home-deck-filter-work').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('home-deck-filter-work')).toContainText('仕事の進め方に役立つ処世術');
     await page.screenshot({ path: test.info().outputPath('deck-popup.png') });
@@ -46,6 +49,9 @@ for (const width of [320, 390, 1440]) {
     await expect(page.getByTestId('home-deck-layer')).toHaveCount(5);
     await page.getByTestId('home-shortcut-principles').click();
     await expect(page.getByRole('heading', { name: '処世術の五大原則' })).toBeVisible();
+    const principlesBox = (await page.getByTestId('principles-popup').boundingBox())!;
+    expect(box.y).toBeCloseTo(principlesBox.y, 0);
+    expect(box.height).toBeCloseTo(principlesBox.height, 0);
     await page.getByRole('button', { name: '原則を閉じる' }).last().click();
     await page.getByTestId('home-scroll').evaluate(node => { node.scrollTop = node.scrollHeight; });
     const rail = (await page.getByTestId('home-editorial-rail').boundingBox())!;
