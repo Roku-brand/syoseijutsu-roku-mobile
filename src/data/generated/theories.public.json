@@ -245,7 +245,8 @@
       "fundamental attribution error"
     ],
     "relatedTheoryIds": [
-      "kb_1048"
+      "kb_1048",
+      "kb_1006"
     ],
     "displayId": 8,
     "displayOrder": 8,
@@ -1563,7 +1564,8 @@
     ],
     "relatedTheoryIds": [
       "kb_709",
-      "kb_587"
+      "kb_587",
+      "kb_554"
     ],
     "displayId": 56,
     "knowledgeType": "unspecified",
@@ -3110,7 +3112,9 @@
     "mergedFromIds": [],
     "accessTier": "complete",
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_262"
+    ],
     "displayId": 117,
     "knowledgeType": "model",
     "status": "locked"
@@ -4110,7 +4114,8 @@
     "relatedTheoryIds": [
       "kb_708",
       "kb_169",
-      "kb_991"
+      "kb_991",
+      "kb_266"
     ],
     "displayId": 156,
     "knowledgeType": "phenomenon",
@@ -4330,7 +4335,9 @@
       "kb_909",
       "kb_1003",
       "kb_1005",
-      "kb_1030"
+      "kb_1030",
+      "kb_566",
+      "kb_727"
     ],
     "displayId": 166,
     "displayOrder": 166,
@@ -4796,7 +4803,9 @@
     "mergedFromIds": [],
     "accessTier": "complete",
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_241"
+    ],
     "displayId": 184,
     "knowledgeType": "method",
     "status": "locked"
@@ -5479,7 +5488,9 @@
       "theory-a70e3a53-86c5-45e0-afb4-97e081936b53",
       "kb_1007",
       "kb_1047",
-      "kb_427"
+      "kb_427",
+      "kb_480",
+      "kb_447"
     ],
     "displayId": 210,
     "displayOrder": 210,
@@ -5771,7 +5782,9 @@
     "mergedFromIds": [],
     "accessTier": "complete",
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_403"
+    ],
     "displayId": 222,
     "knowledgeType": "theory",
     "status": "locked"
@@ -5811,7 +5824,8 @@
     "aliases": [],
     "relatedTheoryIds": [
       "kb_824",
-      "kb_906"
+      "kb_906",
+      "kb_081"
     ],
     "displayId": 224,
     "knowledgeType": "theory",
@@ -5856,7 +5870,9 @@
     "mergedFromIds": [],
     "accessTier": "complete",
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_092"
+    ],
     "displayId": 226,
     "knowledgeType": "theory",
     "status": "locked"
@@ -6057,7 +6073,9 @@
     "aliases": [
       "相対的剝奪"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_266"
+    ],
     "displayId": 234,
     "knowledgeType": "unspecified",
     "status": "locked"
@@ -6707,7 +6725,8 @@
     "accessTier": "complete",
     "aliases": [],
     "relatedTheoryIds": [
-      "theory-22667bdf-940f-4226-b7ea-28a72128af6b"
+      "theory-22667bdf-940f-4226-b7ea-28a72128af6b",
+      "kb_410"
     ],
     "displayId": 262,
     "knowledgeType": "unspecified",
@@ -7179,7 +7198,8 @@
       "kb_412",
       "kb_818",
       "kb_859",
-      "kb_936"
+      "kb_936",
+      "kb_406"
     ],
     "displayId": 280,
     "knowledgeType": "theory",
@@ -7300,7 +7320,9 @@
     "mergedFromIds": [],
     "accessTier": "complete",
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_464"
+    ],
     "displayId": 285,
     "knowledgeType": "unspecified",
     "status": "locked"
@@ -7703,7 +7725,8 @@
       "kb_427",
       "kb_433",
       "kb_031",
-      "kb_431"
+      "kb_431",
+      "kb_092"
     ],
     "displayId": 408,
     "knowledgeType": "unspecified",
@@ -8930,7 +8953,8 @@
     "relatedTheoryIds": [
       "kb_927",
       "kb_939",
-      "kb_075"
+      "kb_075",
+      "kb_045"
     ],
     "displayId": 343,
     "knowledgeType": "theory",
@@ -14897,7 +14921,8 @@
     "accessTier": "complete",
     "aliases": [],
     "relatedTheoryIds": [
-      "kb_552"
+      "kb_552",
+      "kb_287"
     ],
     "displayId": 18,
     "knowledgeType": "theory",
@@ -16606,7 +16631,8 @@
     "accessTier": "complete",
     "aliases": [],
     "relatedTheoryIds": [
-      "kb_1065"
+      "kb_1065",
+      "kb_564"
     ],
     "displayId": 88,
     "knowledgeType": "unspecified",
@@ -19501,7 +19527,8 @@
     "relatedTheoryIds": [
       "kb_1025",
       "kb_1044",
-      "kb_552"
+      "kb_552",
+      "kb_290"
     ],
     "displayId": 78,
     "displayOrder": 78,
@@ -20116,7 +20143,8 @@
       "仮説提示効果"
     ],
     "relatedTheoryIds": [
-      "kb_411"
+      "kb_411",
+      "kb_789"
     ],
     "displayId": 5,
     "knowledgeType": "method",
@@ -20212,7 +20240,9 @@
     "mergedFromIds": [],
     "accessTier": "complete",
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_413"
+    ],
     "displayId": 10,
     "knowledgeType": "method",
     "status": "locked"
@@ -20733,7 +20763,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_586"
+    ],
     "displayId": 30,
     "displayOrder": 30,
     "provenance": {

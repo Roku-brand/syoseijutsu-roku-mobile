@@ -9,8 +9,7 @@
   ],
   "master336-003": [
     "kb_023",
-    "kb_388",
-    "kb_480"
+    "kb_388"
   ],
   "master336-004": [
     "kb_010",
@@ -127,7 +126,6 @@
   ],
   "master336-033": [
     "kb_404",
-    "kb_227",
     "kb_405",
     "kb_411",
     "kb_928"
@@ -487,6 +485,7 @@
   ],
   "master336-128": [
     "kb_031",
+    "kb_480",
     "kb_030",
     "kb_499"
   ],
@@ -498,7 +497,6 @@
   "master336-130": [
     "kb_045",
     "kb_053",
-    "kb_935",
     "theory-8bc430c4-f80e-4e74-bb04-aca4a0d9c8bf"
   ],
   "master336-131": [
@@ -1187,6 +1185,7 @@
     "kb_128"
   ],
   "master336-275": [
+    "kb_1006",
     "kb_559",
     "kb_258",
     "kb_606"
@@ -1227,6 +1226,7 @@
     "kb_554"
   ],
   "master336-285": [
+    "kb_290",
     "kb_552",
     "kb_519"
   ],
@@ -1456,6 +1456,7 @@
   ],
   "master336-453": [
     "kb_388",
+    "kb_037",
     "kb_399"
   ],
   "master336-454": [
@@ -1474,8 +1475,7 @@
     "kb_388"
   ],
   "technique-conversation-gaze": [
-    "kb_464",
-    "kb_388"
+    "kb_464"
   ],
   "technique-conversation-smile": [
     "kb_388",
@@ -1505,7 +1505,6 @@
     "kb_1007"
   ],
   "technique-listening-gaze": [
-    "kb_388",
     "kb_411"
   ],
   "technique-listening-smile": [
@@ -1529,8 +1528,8 @@
     "kb_411"
   ],
   "technique-listening-understand-without-agreeing": [
-    "kb_406",
-    "kb_411"
+    "kb_411",
+    "kb_406"
   ],
   "technique-listening-purpose": [
     "kb_410"
@@ -1540,7 +1539,8 @@
     "kb_413"
   ],
   "technique-listening-informed-questions": [
-    "kb_407"
+    "kb_407",
+    "kb_789"
   ],
   "technique-workplace-discretion": [
     "kb_447",
@@ -1550,11 +1550,11 @@
   "technique-keep-personal-resources-private": [
     "kb_447",
     "kb_092",
-    "kb_566",
     "kb_081"
   ],
   "technique-impression-personal-space": [
     "personal-space",
+    "kb_1007",
     "kb_434"
   ]
 }

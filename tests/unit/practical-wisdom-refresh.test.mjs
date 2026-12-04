@@ -74,7 +74,10 @@ test('directed relationship labels reverse without implying evidentiary support 
  assert.equal(relationLabel({sourceId:'a',targetId:'b',type:'contains'},'a'),'構成要素');
  assert.equal(relationLabel({sourceId:'a',targetId:'b',type:'contains'},'b'),'上位の知識');
  const rows=load('src/data/generated/theory-relations.json');
- assert.deepEqual(rows.filter(r=>reviewedIds.has(r.sourceId)&&reviewedIds.has(r.targetId)),publishedReview.relations.map(r=>({sourceId:r.source_id,targetId:r.target_id,type:r.relation_type,reviewStatus:r.review_status,rationale:r.rationale,priority:r.priority})));
+ const pairKey = (a, b) => [a, b].sort().join('/');
+ const laterPairs = new Set(load('docs/content/related-knowledge-review-20261204.json').theoryPairs.map(r=>pairKey(r.sourceId,r.targetId)));
+ const historical = r => !laterPairs.has(pairKey(r.sourceId,r.targetId));
+ assert.deepEqual(rows.filter(r=>reviewedIds.has(r.sourceId)&&reviewedIds.has(r.targetId)&&historical(r)),publishedReview.relations.map(r=>({sourceId:r.source_id,targetId:r.target_id,type:r.relation_type,reviewStatus:r.review_status,rationale:r.rationale,priority:r.priority})).filter(historical));
  for(const r of rows){assert.notEqual(r.sourceId,r.targetId);assert.ok(complete.some(t=>t.tagId===r.sourceId));assert.ok(complete.some(t=>t.tagId===r.targetId));}
 });
 test('one through six graph nodes never overlap each other or the current theory at mobile widths',()=>{

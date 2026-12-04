@@ -884,8 +884,7 @@
     "kb_559"
   ],
   "master336-275": [
-    "kb_559",
-    "kb_258"
+    "kb_1006"
   ],
   "master336-276": [
     "kb_257"
@@ -915,7 +914,7 @@
     "kb_287"
   ],
   "master336-285": [
-    "kb_552"
+    "kb_290"
   ],
   "master336-286": [
     "kb_520"
@@ -1154,8 +1153,7 @@
     "kb_388"
   ],
   "technique-conversation-gaze": [
-    "kb_464",
-    "kb_388"
+    "kb_464"
   ],
   "technique-conversation-smile": [
     "kb_388",
@@ -1177,15 +1175,13 @@
     "kb_413"
   ],
   "technique-conversation-deepen-disclosure": [
-    "kb_009",
-    "kb_008"
+    "kb_009"
   ],
   "technique-listening-open-posture": [
     "kb_388",
     "kb_1007"
   ],
   "technique-listening-gaze": [
-    "kb_388",
     "kb_411"
   ],
   "technique-listening-smile": [
@@ -1209,7 +1205,6 @@
     "kb_411"
   ],
   "technique-listening-understand-without-agreeing": [
-    "kb_406",
     "kb_411"
   ],
   "technique-listening-purpose": [

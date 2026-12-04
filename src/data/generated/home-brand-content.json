@@ -1047,7 +1047,9 @@
         "theory-a70e3a53-86c5-45e0-afb4-97e081936b53",
         "kb_1007",
         "kb_1047",
-        "kb_427"
+        "kb_427",
+        "kb_480",
+        "kb_447"
       ],
       "displayId": 210,
       "displayOrder": 210,
@@ -1282,7 +1284,9 @@
         "kb_909",
         "kb_1003",
         "kb_1005",
-        "kb_1030"
+        "kb_1030",
+        "kb_566",
+        "kb_727"
       ],
       "displayId": 166,
       "displayOrder": 166,
@@ -1693,7 +1697,8 @@
       "relatedTheoryIds": [
         "kb_1025",
         "kb_1044",
-        "kb_552"
+        "kb_552",
+        "kb_290"
       ],
       "displayId": 78,
       "displayOrder": 78,
@@ -2236,7 +2241,9 @@
       "legacyIds": [],
       "mergedFromIds": [],
       "aliases": [],
-      "relatedTheoryIds": [],
+      "relatedTheoryIds": [
+        "kb_586"
+      ],
       "displayId": 30,
       "displayOrder": 30,
       "provenance": {

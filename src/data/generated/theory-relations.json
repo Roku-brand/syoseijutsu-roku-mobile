@@ -7686,5 +7686,101 @@
     "reviewStatus": "confirmed",
     "rationale": "社会的な名付けと、分類される人から分類へ戻る相互作用を比較する。",
     "priority": 100
+  },
+  {
+    "sourceId": "kb_266",
+    "targetId": "kb_566",
+    "type": "explains",
+    "reviewStatus": "confirmed",
+    "rationale": "他人と比べる過程のうち、不足や不公平感が生まれる場合を相対的剥奪で読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_092",
+    "targetId": "kb_480",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "他者の気分を整える際の負担と、自分が引き受ける範囲を分けて考える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_266",
+    "targetId": "kb_727",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "実績があるのに評価を受け取りにくい問題を、他人の見える成果と自分の見えない不安を比べる場面から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_287",
+    "targetId": "kb_290",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "偶然を機会につなげる姿勢と、そのための探索にどれだけ時間を割くかを組み合わせる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_403",
+    "targetId": "kb_410",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "気持ちを尊重して聴く姿勢から、共感・情報・具体的な助けのどれが求められているかを確かめる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_789",
+    "targetId": "kb_406",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "共通理解を作るため、相手が訂正できるかたちでこちらの解釈を返す。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_413",
+    "targetId": "kb_464",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "話し手が交代する合図と、発話の内容が次の発話をどう呼ぶかを分けて見る。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_045",
+    "targetId": "kb_1006",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "与えられた役割によって行動が変わる説明と、事情を抜きにして性格へ帰属しやすい偏りを対照する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_586",
+    "targetId": "kb_554",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "起きなかった可能性を想像する働きを、将来どちらの選択を後悔しそうかの検討に活かす。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_081",
+    "targetId": "kb_564",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "人とのつながりから得られる資源のうち、困った場面で受ける感情的・情報的・実際的な支えを具体化する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_092",
+    "targetId": "kb_447",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "自他の責任を分ける境界と、誰が情報を受け取り、どこまで他の相手に伝えられるかという境界を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_241",
+    "targetId": "kb_262",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "回復の経過は人で異なることを踏まえ、挫折を一時的で限られた出来事と捉え直す選択肢を読む。",
+    "priority": 40
   }
 ]

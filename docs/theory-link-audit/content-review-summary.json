@@ -3,36 +3,34 @@
   "techniques": 383,
   "theories": 971,
   "links": 792,
-  "primaryLinks": 469,
-  "supplementaryLinks": 323,
+  "primaryLinks": 464,
+  "supplementaryLinks": 328,
   "linkedTheories": 378,
   "unlinkedTheories": 593,
   "minimumLinksPerTechnique": 1,
-  "maximumLinksPerTechnique": 5,
+  "maximumLinksPerTechnique": 4,
   "distribution": {
-    "1": 83,
-    "2": 204,
-    "3": 84,
-    "4": 11,
-    "5": 1
+    "1": 84,
+    "2": 201,
+    "3": 86,
+    "4": 12
   },
   "primaryDistribution": {
     "0": 1,
-    "1": 295,
-    "2": 87
+    "1": 300,
+    "2": 82
   },
   "supplementaryDistribution": {
-    "0": 128,
+    "0": 126,
     "1": 191,
     "2": 61,
-    "3": 2,
-    "4": 1
+    "3": 5
   },
   "wisdomSupportLinks": 99,
   "categoryCoverage": {
     "psychology": {
       "theories": 409,
-      "linkedTheories": 156,
+      "linkedTheories": 157,
       "links": 382
     },
     "behavioral-science": {
@@ -43,12 +41,12 @@
     "organization-management": {
       "theories": 130,
       "linkedTheories": 56,
-      "links": 127
+      "links": 128
     },
     "strategy": {
       "theories": 97,
-      "linkedTheories": 43,
-      "links": 63
+      "linkedTheories": 42,
+      "links": 62
     },
     "practical-wisdom": {
       "theories": 94,

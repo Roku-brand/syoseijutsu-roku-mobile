@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { FeatureVisual } from './feature-visual';
 import { Linking, Platform, Pressable, StyleSheet, View, type TextStyle } from 'react-native';
 import { EditorialByline } from '@/components/editorial-guide';
@@ -11,6 +11,9 @@ import { AppText } from '@/components/ui';
 import { colors, fonts } from '@/constants/theme';
 import { type FeatureArticle } from '@/data/features';
 import { techniqueById, theoryById } from '@/data/catalog';
+import { useAccess } from '@/access/access-state';
+import { resolveTechniqueId } from '@/data/technique-identity';
+import { resolveTheoryIds } from '@/data/theory-taxonomy';
 import { APP_ROUTES, featureRoute, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 
@@ -36,6 +39,7 @@ export function FeatureBody({ body, title, onNavigateSection }: { body: string; 
 }
 export function FeatureArticleContent({ article, preview = false, others = [], characters, onNavigateSection }: { article: FeatureArticle; preview?: boolean; others?: FeatureArticle[]; characters?: EditorialCharacter[]; onNavigateSection?: (section: View) => void }) {
   const router = useRouter();
+  const { catalogRevision } = useAccess();
   const publicCharacters = useEditorialCharacters(!characters);
   const character = (characters ?? publicCharacters.characters).find(item => item.id === article.editorial_character_id && item.status === 'published');
   const relatedFeatures = article.related_feature_ids.map(id => others.find(item => item.id === id && item.id !== article.id && item.status === 'published')).filter((item): item is FeatureArticle => Boolean(item));
@@ -49,8 +53,10 @@ export function FeatureArticleContent({ article, preview = false, others = [], c
   const subtitleStyle = width < 365 ? styles.guidelineSubtitleNarrow : styles.guidelineSubtitle;
   const shortArticle = article.series_id === GENERATIONAL_CONCERNS;
   const classification = shortArticle ? lifeStageLabel(article.life_stage) : article.category_id ? featureCategoryLabel(article.category_id) : null;
-  const techniques = article.related_technique_ids.map(id => techniqueById.get(id)).filter(item => item && item.title !== '完全版の処世術');
-  const theories = article.related_theory_ids.map(id => theoryById.get(id)).filter(item => item && item.title !== '完全版の理論');
+  const techniques = useMemo(() => [...new Set(article.related_technique_ids.map(resolveTechniqueId))]
+    .map(id => techniqueById.get(id)).filter(item => item && item.title !== '完全版の処世術'), [article.related_technique_ids, catalogRevision]);
+  const theories = useMemo(() => resolveTheoryIds(article.related_theory_ids)
+    .map(id => theoryById.get(id)).filter(item => item && item.title !== '完全版の理論'), [article.related_theory_ids, catalogRevision]);
   return <View style={styles.article} testID="feature-article">
     <View style={styles.articleHeader}>
       {classification ? <AppText style={styles.category}>{classification}</AppText> : null}

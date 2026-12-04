@@ -39,10 +39,20 @@ export function TheoryNetwork({ theory }: { theory: TheoryCard }) {
   const effectiveAccess = accessState === 'paid' ? 'paid' : accessState === 'free' ? 'free' : 'guest';
   // Recheck during render as well as fetching: an entitlement change must not
   // leave a protected relation visible until the next effect runs.
-  const explicit = relations.filter(r => canReadTheory(effectiveAccess, r.sourceId) && canReadTheory(effectiveAccess, r.targetId))
-    .map(relation => ({ relation, id: relation.sourceId === theory.tagId ? relation.targetId : relation.sourceId }));
-  const entries = [...explicit, ...getRelatedTheories(theory).filter(t => !explicit.some(r => r.id === t.tagId)).map(t => ({ id: t.tagId, relation: { sourceId: theory.tagId, targetId: t.tagId, type: 'related', reviewStatus: 'legacy', rationale: '', priority: 1000 } as TheoryRelation }))]
-    .filter(r => theoryById.has(r.id)).sort((a, b) => a.relation.priority - b.relation.priority || a.id.localeCompare(b.id));
+  const entriesById = new Map<string, { id: string; relation: TheoryRelation }>();
+  const explicit = relations.filter(r => (r.sourceId === theory.tagId || r.targetId === theory.tagId)
+    && canReadTheory(effectiveAccess, r.sourceId) && canReadTheory(effectiveAccess, r.targetId))
+    .sort((a, b) => Number(b.reviewStatus === 'confirmed') - Number(a.reviewStatus === 'confirmed') || a.priority - b.priority);
+  for (const relation of explicit) {
+    const id = relation.sourceId === theory.tagId ? relation.targetId : relation.sourceId;
+    if (theoryById.has(id) && !entriesById.has(id)) entriesById.set(id, { id, relation });
+  }
+  for (const candidate of getRelatedTheories(theory)) {
+    const id = candidate.tagId;
+    if (entriesById.has(id) || !canReadTheory(effectiveAccess, id)) continue;
+    entriesById.set(id, { id, relation: { sourceId: theory.tagId, targetId: id, type: 'related', reviewStatus: 'legacy', rationale: '', priority: 1000 } });
+  }
+  const entries = [...entriesById.values()];
   if (!entries.length) return null;
   const visible = entries.slice(0, 6);
   const graphWidth = Math.min(width, 560);

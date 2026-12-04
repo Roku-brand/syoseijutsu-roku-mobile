@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs';
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8'));
 const review=read('docs/content/content-network-review-20261016.json');
+const knowledgeReview=read('docs/content/related-knowledge-review-20261204.json');
 const articles=read('tests/fixtures/content-network-features.json').map((f:any)=>{const r=review.features.find((r:any)=>r.id===f.id);return{...f,related_technique_ids:r.techniqueIds,related_theory_ids:r.theoryIds,related_feature_ids:r.featureIds};});
 const theories=read('src/data/generated/theories.json');
 const categories=read('src/data/generated/techniques.json').categories;
@@ -42,6 +43,26 @@ async function mock(page:Page,paid=false,items=articles){
  });
  return metadata;
 }
+
+test('シリーズ公開のみの記事と処世術を相互にたどれる', async ({ page }) => {
+  const row = knowledgeReview.features.find((item: { slug: string }) => item.slug === 'life-turning-thirty');
+  const seriesArticle = {
+    ...articles[0], id: row.id, slug: row.slug, title: row.title, lead: '',
+    body: '年齢を問い直しの機会にする。',
+    show_in_list: false, show_in_series: true, series_id: 'generational-concerns', life_stage: 'early-career',
+    related_technique_ids: row.techniques, related_theory_ids: row.theories, related_feature_ids: [],
+  };
+  const metadata = await mock(page, false, [seriesArticle, { ...seriesArticle, id: 'hidden-series', title: '非表示', show_in_series: false }]);
+  await page.goto('/card/master336-266');
+  await page.getByRole('tab', { name: '関連知識' }).click();
+  const features = page.getByTestId('related-features');
+  await expect(features.getByRole('link')).toHaveCount(1);
+  await features.getByRole('link', { name: /20代が終わることへの焦り/ }).click();
+  await expect(page.getByTestId('feature-body')).toContainText('年齢を問い直しの機会にする。');
+  await page.getByRole('link', { name: /他人の正解/ }).click();
+  await expect(page).toHaveURL(/\/card\/master336-266$/);
+  expect(metadata[0]).not.toMatch(/\*|body|lead/);
+});
 
 for(const width of [320,390,1440])test(`処世術・特集・理論を相互にたどれ、本文の追加取得を伴わない（${width}px）`,async({page})=>{
  await page.setViewportSize({width,height:1000});const metadata=await mock(page);
