@@ -283,7 +283,12 @@ test('display IDs follow the current taxonomy order within every major while all
  for(const category of catalog.theoryCategoryOrder) {
   const rows=catalog.theories.filter(t=>t.categoryId===category);
   assert.equal(new Set(rows.map(t=>t.displayId)).size,rows.length);
-  const addedIds=category==='strategy'?[99,100,101]:category==='classics-thought'?current.filter(row=>freeQuotations.has(row.tagId)&&!reviewedDisplayIds(category).includes(row.displayId)).map(row=>row.displayId):[];
+  const laterDisplayIds = {
+   psychology: [413],
+   strategy: [99, 100, 101],
+   'classics-thought': current.filter(row=>freeQuotations.has(row.tagId)&&!reviewedDisplayIds('classics-thought').includes(row.displayId)).map(row=>row.displayId),
+  };
+  const addedIds = laterDisplayIds[category] ?? [];
   assert.deepEqual(rows.map(row=>row.displayId).sort((a,b)=>a-b),displayIdsAfterMaximMoves(category,addedIds));
   for(const row of rows)assert.ok(catalog.getTheoryDisplayId(row).endsWith('-'+String(row.displayId).padStart(3,'0')));
  }

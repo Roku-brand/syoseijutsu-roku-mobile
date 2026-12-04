@@ -66,6 +66,35 @@
               ]
             },
             {
+              "id": "technique-impression-personal-space",
+              "field": "対人術",
+              "persona": "印象がいい人",
+              "title": "身体の距離は心の距離に合わせる",
+              "essence": "パーソナルスペースの侵害は相手への脅威になる。",
+              "explanation": "初対面の人が笑顔で話しかけてきても、顔が近くて思わず一歩下がったことはないだろうか。パーソナルスペースは、人が身体の周りに保ちたい空間のこと。親しみを込めて近づいても、相手がまだその距離を心地よいと感じていなければ、言葉を受け取る前に身構えることがある。\n快適な距離は相手との関係や近づく方向で変わる。初対面の立ち話では、真正面に詰め寄るより、相手から見える斜め前に立つほうが圧迫感を抑えやすい。同じ距離でも、横並びで資料を見るときと、背後から急にのぞき込まれるときでは感じ方が違う。カフェで席が選べるなら、いきなり真横に座らず、テーブル越しの斜め向かいを選ぶと、互いに姿勢や視線を調整しやすい。\n親しい間柄では近くても落ち着くことが増えるが、相手やその日の状況によっても変わる。話している途中で相手が椅子を引いたら、その分を詰め直さず、広がった間隔で話を続ける。話しやすい位置を相手が選べると、その余裕が「この人とは落ち着いて話せる」という印象につながる。",
+              "importance": 3,
+              "relatedTheoryIds": [
+                "personal-space",
+                "kb_434"
+              ],
+              "subtitle": "パーソナルスペースの侵害は相手への脅威になる。",
+              "displayOrder": 3,
+              "status": "published",
+              "primaryTheoryIds": [
+                "personal-space"
+              ],
+              "theoryTagIds": [
+                "personal-space",
+                "kb_434"
+              ],
+              "tags": [
+                "パーソナルスペース",
+                "第一印象",
+                "対人距離",
+                "非言語"
+              ]
+            },
+            {
               "id": "master336-453",
               "field": "対人術",
               "persona": "印象がいい人",
@@ -91,7 +120,7 @@
                 "アイコンタクト",
                 "会話"
               ],
-              "displayOrder": 3
+              "displayOrder": 4
             },
             {
               "id": "master336-454",
@@ -119,7 +148,7 @@
                 "声量",
                 "第一印象"
               ],
-              "displayOrder": 4
+              "displayOrder": 5
             },
             {
               "id": "master336-003",
@@ -135,7 +164,7 @@
                 "kb_480"
               ],
               "subtitle": "笑顔は、多さより変化で本物に見える。",
-              "displayOrder": 5,
+              "displayOrder": 6,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_023",
@@ -165,7 +194,7 @@
                 "kb_387"
               ],
               "subtitle": "初対面では、魅力より先に安全性を見られる。",
-              "displayOrder": 6,
+              "displayOrder": 7,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_010",
@@ -193,7 +222,7 @@
                 "kb_402"
               ],
               "subtitle": "評価されていると感じた瞬間、人は自然体をやめる。",
-              "displayOrder": 7,
+              "displayOrder": 8,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_402"
@@ -220,7 +249,7 @@
                 "kb_012"
               ],
               "subtitle": "自分を意識するほど不自然になり、相手を見るほど自然になる。",
-              "displayOrder": 8,
+              "displayOrder": 9,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_478"
@@ -248,7 +277,7 @@
                 "kb_390"
               ],
               "subtitle": "「なんとなく合う」は、会話のリズムから生まれる。",
-              "displayOrder": 9,
+              "displayOrder": 10,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_015",
@@ -276,7 +305,7 @@
                 "kb_007"
               ],
               "subtitle": "好かれている確信がないと、人は好意を出しにくい。",
-              "displayOrder": 10,
+              "displayOrder": 11,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_007"
@@ -305,7 +334,7 @@
                 "kb_623"
               ],
               "subtitle": "聞くだけでは近づけず、話しすぎれば離れていく。",
-              "displayOrder": 11,
+              "displayOrder": 12,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_008",
@@ -336,7 +365,7 @@
                 "kb_037"
               ],
               "subtitle": "好意も、相手より速く距離を詰めれば侵入になる。",
-              "displayOrder": 12,
+              "displayOrder": 13,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_038",
@@ -364,7 +393,7 @@
                 "kb_025"
               ],
               "subtitle": "完璧さは評価を生むが、隙は親近感を生む。",
-              "displayOrder": 13,
+              "displayOrder": 14,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_025"
@@ -391,7 +420,7 @@
                 "kb_025"
               ],
               "subtitle": "結果だけなら比較され、過程まで見せれば共感される。",
-              "displayOrder": 14,
+              "displayOrder": 15,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_112"
@@ -419,7 +448,7 @@
                 "kb_111"
               ],
               "subtitle": "人は「一言で何者か」が分かる人ほど覚えやすい。",
-              "displayOrder": 15,
+              "displayOrder": 16,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_746"
@@ -447,7 +476,7 @@
                 "kb_002"
               ],
               "subtitle": "最後の感情が、その人との時間全体を上書きする。",
-              "displayOrder": 16,
+              "displayOrder": 17,
               "status": "published",
               "primaryTheoryIds": [
                 "kb_029",
@@ -3210,6 +3239,12 @@
               "title": "完全版の処世術",
               "displayOrder": 12,
               "status": "locked"
+            },
+            {
+              "id": "technique-keep-personal-resources-private",
+              "title": "完全版の処世術",
+              "displayOrder": 13,
+              "status": "locked"
             }
           ]
         },
@@ -5520,27 +5555,33 @@
               "status": "locked"
             },
             {
-              "id": "master336-246",
+              "id": "technique-workplace-discretion",
               "title": "完全版の処世術",
               "displayOrder": 7,
               "status": "locked"
             },
             {
-              "id": "master336-247",
+              "id": "master336-246",
               "title": "完全版の処世術",
               "displayOrder": 8,
               "status": "locked"
             },
             {
-              "id": "master336-248",
+              "id": "master336-247",
               "title": "完全版の処世術",
               "displayOrder": 9,
               "status": "locked"
             },
             {
-              "id": "master336-249",
+              "id": "master336-248",
               "title": "完全版の処世術",
               "displayOrder": 10,
+              "status": "locked"
+            },
+            {
+              "id": "master336-249",
+              "title": "完全版の処世術",
+              "displayOrder": 11,
               "status": "locked"
             }
           ]

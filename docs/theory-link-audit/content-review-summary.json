@@ -1,37 +1,39 @@
 {
   "reviewPolicy": "本文の本質に直接対応する知識を主要とし、異なる説明・実践・思想のみ補完する。網羅数・分類一致・用語一致だけで接続を増やさない。",
-  "techniques": 359,
-  "theories": 970,
-  "links": 783,
-  "primaryLinks": 464,
-  "supplementaryLinks": 319,
-  "linkedTheories": 377,
-  "unlinkedTheories": 595,
+  "techniques": 383,
+  "theories": 971,
+  "links": 792,
+  "primaryLinks": 469,
+  "supplementaryLinks": 323,
+  "linkedTheories": 378,
+  "unlinkedTheories": 593,
   "minimumLinksPerTechnique": 1,
-  "maximumLinksPerTechnique": 4,
+  "maximumLinksPerTechnique": 5,
   "distribution": {
-    "1": 80,
-    "2": 185,
+    "1": 83,
+    "2": 204,
     "3": 84,
-    "4": 10
+    "4": 11,
+    "5": 1
   },
   "primaryDistribution": {
     "0": 1,
-    "1": 291,
-    "2": 67
+    "1": 295,
+    "2": 87
   },
   "supplementaryDistribution": {
-    "0": 107,
-    "1": 189,
+    "0": 128,
+    "1": 191,
     "2": 61,
-    "3": 2
+    "3": 2,
+    "4": 1
   },
   "wisdomSupportLinks": 99,
   "categoryCoverage": {
     "psychology": {
-      "theories": 408,
-      "linkedTheories": 155,
-      "links": 343
+      "theories": 409,
+      "linkedTheories": 156,
+      "links": 382
     },
     "behavioral-science": {
       "theories": 146,
@@ -41,7 +43,7 @@
     "organization-management": {
       "theories": 130,
       "linkedTheories": 56,
-      "links": 125
+      "links": 127
     },
     "strategy": {
       "theories": 97,
@@ -51,7 +53,7 @@
     "practical-wisdom": {
       "theories": 94,
       "linkedTheories": 49,
-      "links": 97
+      "links": 106
     },
     "classics-thought": {
       "theories": 95,

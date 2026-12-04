@@ -4,6 +4,7 @@
       "techniqueIds": [
         "master336-001",
         "master336-002",
+        "technique-impression-personal-space",
         "master336-453",
         "master336-454",
         "master336-003",
@@ -428,7 +429,7 @@
       "categoryName": "対人術",
       "name": "印象がいい人",
       "description": "印象がいい人を形づくる、対人術の実践知。",
-      "techniqueCount": 16
+      "techniqueCount": 17
     },
     "work": {
       "categoryKey": "work",

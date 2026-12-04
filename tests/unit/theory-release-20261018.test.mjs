@@ -65,9 +65,14 @@ test('dated generator is reproducible, idempotent and refuses later CMS data edi
 
 test('release has exactly 124 distinct, sourced, editable cards in the six existing categories',()=>{
   assert.equal(restoredQuotationNumbers.length,20);
-  assert.equal(byId.size,latestCatalogReview.publishedCount+3+restoredQuotationNumbers.length);assert.equal(additions.length,124);
+  const personalSpace = byId.get('personal-space');
+  assert.equal(personalSpace?.title, 'パーソナルスペース');
+  assert.equal(personalSpace.categoryId, 'psychology');
+  assert.equal(personalSpace.accessTier, 'complete');
+  assert.equal(shells.find(theory => theory.tagId === personalSpace.tagId).summary, '');
+  assert.equal(byId.size,latestCatalogReview.publishedCount+3+restoredQuotationNumbers.length+1);assert.equal(additions.length,124);
   assert.deepEqual(Object.fromEntries(Object.keys(release.categories).map(id=>[id,full.filter(t=>t.categoryId===id).length])),{
-    ...latestCatalogReview.categories,strategy:latestCatalogReview.categories.strategy+3,
+    ...latestCatalogReview.categories,psychology:latestCatalogReview.categories.psychology+1,strategy:latestCatalogReview.categories.strategy+3,
     'classics-thought':latestCatalogReview.categories['classics-thought']+restoredQuotationNumbers.length-reviewedMaximMoves.length,
     'practical-wisdom':latestCatalogReview.categories['practical-wisdom']+reviewedMaximMoves.length,
   });
@@ -87,7 +92,8 @@ test('release has exactly 124 distinct, sourced, editable cards in the six exist
     const shell=shells.find(x=>x.tagId===t.tagId);assert.equal(shell.status,'locked');assert.equal(shell.summary,'');assert.equal(shell.provenance,undefined);assert.equal(shell.quotation,undefined);
   }
   for(const t of full)for(const id of t.relatedTheoryIds??[])assert.ok(byId.has(id)&&id!==t.tagId,`${t.tagId}/${id}`);
-  for(const category of Object.keys(release.categories))assert.deepEqual(full.filter(t=>t.categoryId===category).map(t=>t.displayId).sort((a,b)=>a-b),displayIdsAfterMaximMoves(category,category==='strategy'?[99,100,101]:category==='classics-thought'?restoredQuotationNumbers:[]));
+  const laterDisplayIds = { psychology: [413], strategy: [99, 100, 101], 'classics-thought': restoredQuotationNumbers };
+  for(const category of Object.keys(release.categories))assert.deepEqual(full.filter(t=>t.categoryId===category).map(t=>t.displayId).sort((a,b)=>a-b),displayIdsAfterMaximMoves(category,laterDisplayIds[category]??[]));
   for(const section of sections)assert.deepEqual(full.filter(t=>t.subcategoryId===section.id).map(t=>t.sortOrder),Array.from({length:full.filter(t=>t.subcategoryId===section.id).length},(_,i)=>i+1));
 });
 

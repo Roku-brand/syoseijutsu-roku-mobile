@@ -7,5 +7,8 @@ export const master336PrimaryTheoryLinks = {
   'master336-452': ['kb_1151'],
   ...Object.fromEntries(freeReview.cards.map(card => [card.id, card.primary])),
   ...Object.fromEntries(conversationReview.groups.flat().filter(card => card.links).map(card => [card.id, card.links])),
+  'technique-workplace-discretion': ['kb_447', 'kb_111'],
+  'technique-keep-personal-resources-private': ['kb_447', 'kb_092'],
+  'technique-impression-personal-space': ['personal-space'],
 };
 export const master336TheoryLinks = master336PrimaryTheoryLinks;
