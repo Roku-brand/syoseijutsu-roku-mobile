@@ -46,7 +46,7 @@ for (const width of [320, 390]) {
     await expect(supplementary).not.toContainText(/助言も気遣いも|実践手法｜|思想・言葉による補完｜/);
     const relatedTechniques = page.getByTestId('related-techniques').getByRole('link');
     await expect(relatedTechniques).toHaveCount(4);
-    await expect(relatedTechniques.first()).toHaveText('01質問と自己開示のバランスがいい›');
+    await expect(relatedTechniques.first()).toHaveText('01質問と自己開示のバランスを取る›');
     await expect(relatedTechniques.first()).toHaveAttribute('href', '/card/master336-021');
 
     for (const [name, list] of [['主要理論', primary], ['あわせて読む理論', supplementary]] as const) {
