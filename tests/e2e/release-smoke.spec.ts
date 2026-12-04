@@ -4,6 +4,10 @@ import scope from '../../src/data/content-scope.json';
 import metadata from '../../src/data/generated/metadata.json';
 import publicTechniques from '../../src/data/generated/techniques.public.json';
 
+const impressionTechniqueCount = publicTechniques.categories
+  .flatMap(category => category.subcategories)
+  .find(persona => persona.name === '印象がいい人')!.items.length;
+
 async function startFreeHome(page: Page) {
   await expect(page.getByTestId('home-recommendation-deck')).toBeVisible();
 }
@@ -129,9 +133,9 @@ test('account login screen keeps login and registration paths distinct', async (
 
 test('persona detail presents its dynamic total at the header and list end', async ({ page }) => {
   await page.goto('/subcategory/interpersonal/%E5%8D%B0%E8%B1%A1%E3%81%8C%E3%81%84%E3%81%84%E4%BA%BA');
-  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('17の処世術');
+  await expect(page.getByTestId('persona-header-subtitle')).toHaveText(`${impressionTechniqueCount}の処世術`);
   const cards = page.getByTestId('persona-technique-list').getByRole('link');
-  await expect(cards).toHaveCount(17);
+  await expect(cards).toHaveCount(impressionTechniqueCount);
   await expect(cards.nth(1)).toContainText('オープンな姿勢を保つ');
   await expect(cards.nth(2)).toContainText('身体の距離は心の距離に合わせる');
   await expect(cards.nth(3)).toContainText('視線は会話全体の60％で向ける');
@@ -260,7 +264,7 @@ test('persona technique menu leaves saving to each technique detail', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(17);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(impressionTechniqueCount);
 });
 
 test('初回訪問でホームを直接表示し、再読み込み後も維持できる', async ({ page }) => {
@@ -827,7 +831,7 @@ test('人物像ページは処世術を選ぶメニューに徹する', async ({
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(impressionTechniqueCount);
 });
 
 test('理論索引はカテゴリで絞り込める', async ({ page }) => {
@@ -1087,7 +1091,7 @@ test('人物像詳細は写真を右に置いたコンパクトな紹介を固�
   await page.goto('/subcategory/interpersonal/印象がいい人');
   const list = page.getByTestId('persona-technique-list');
   const cards = list.getByRole('link');
-  await expect(cards).toHaveCount(16);
+  await expect(cards).toHaveCount(impressionTechniqueCount);
   await expect(page.getByTestId('technique-column-1')).toHaveCount(0);
   await expect(page.getByTestId('technique-column-2')).toHaveCount(0);
   await expect(page.getByText('STEP 1')).toHaveCount(0);
