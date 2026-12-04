@@ -1541,5 +1541,20 @@
   ],
   "technique-listening-informed-questions": [
     "kb_407"
+  ],
+  "technique-workplace-discretion": [
+    "kb_447",
+    "kb_111",
+    "kb_402"
+  ],
+  "technique-keep-personal-resources-private": [
+    "kb_447",
+    "kb_092",
+    "kb_566",
+    "kb_081"
+  ],
+  "technique-impression-personal-space": [
+    "personal-space",
+    "kb_434"
   ]
 }

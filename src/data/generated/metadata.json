@@ -1,7 +1,7 @@
 {
   "source": "master336 + 一緒にいて疲れない人（18処世術、統合元3件を保管）",
-  "techniqueCount": 380,
-  "theoryCount": 970,
+  "techniqueCount": 383,
+  "theoryCount": 971,
   "personaCount": 27,
   "adoptedAllSourceCategories": [
     "psychology",
@@ -10,15 +10,15 @@
     "strategy"
   ],
   "categoryCounts": {
-    "psychology": 408,
+    "psychology": 409,
     "behavioral-science": 146,
     "organization-management": 130,
     "strategy": 97,
     "practical-wisdom": 94,
     "classics-thought": 95
   },
-  "catalogVersion": "master380",
-  "productTechniqueCount": 369,
-  "productTheoryCount": 970,
+  "catalogVersion": "master383",
+  "productTechniqueCount": 372,
+  "productTheoryCount": 971,
   "productPersonaCount": 27
 }

@@ -7710,6 +7710,25 @@
     "status": "locked"
   },
   {
+    "tagId": "personal-space",
+    "title": "パーソナルスペース",
+    "summary": "",
+    "categoryId": "psychology",
+    "categoryTitle": "心理学",
+    "subcategoryId": "psychology-i",
+    "subcategoryTitle": "人間関係・コミュニケーション",
+    "sortOrder": 114,
+    "legacyIds": [],
+    "accessTier": "complete",
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_1007"
+    ],
+    "displayId": 413,
+    "knowledgeType": "unspecified",
+    "status": "locked"
+  },
+  {
     "tagId": "kb_058",
     "title": "社会的アイデンティティ理論",
     "summary": "所属集団を自分の一部と感じ、その評価から自尊心を得るという理論。\n所属する会社や学校への批判を、自分への批判のように感じる場面など。集団への評価と、自分個人の価値を切り分ける手がかりになる。",

@@ -129,8 +129,18 @@ test('account login screen keeps login and registration paths distinct', async (
 
 test('persona detail presents its dynamic total at the header and list end', async ({ page }) => {
   await page.goto('/subcategory/interpersonal/%E5%8D%B0%E8%B1%A1%E3%81%8C%E3%81%84%E3%81%84%E4%BA%BA');
-  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('16の処世術');
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
+  await expect(page.getByTestId('persona-header-subtitle')).toHaveText('17の処世術');
+  const cards = page.getByTestId('persona-technique-list').getByRole('link');
+  await expect(cards).toHaveCount(17);
+  await expect(cards.nth(1)).toContainText('オープンな姿勢を保つ');
+  await expect(cards.nth(2)).toContainText('身体の距離は心の距離に合わせる');
+  await expect(cards.nth(3)).toContainText('視線は会話全体の60％で向ける');
+  await cards.nth(2).click();
+  await expect(page.getByTestId('technique-essence')).toHaveText('パーソナルスペースの侵害は相手への脅威になる。');
+  await page.getByRole('tab', { name: '実践' }).click();
+  await expect(page.getByText(/初対面では相手に見える斜め前/)).toBeVisible();
+  await page.getByRole('tab', { name: '関連知識' }).click();
+  await expect(page.getByTestId('primary-theories').getByRole('link', { name: 'パーソナルスペースを開く' })).toHaveAttribute('href', /^\/upgrade/);
 });
 
 test('mobile technique detail keeps the full essence visible', async ({ page }) => {
@@ -250,7 +260,7 @@ test('persona technique menu leaves saving to each technique detail', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/subcategory/interpersonal/印象がいい人');
   await expect(page.getByRole('button', { name: 'お気に入りに保存' })).toHaveCount(0);
-  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(16);
+  await expect(page.getByTestId('persona-technique-list').getByRole('link')).toHaveCount(17);
 });
 
 test('初回訪問でホームを直接表示し、再読み込み後も維持できる', async ({ page }) => {

@@ -11278,6 +11278,25 @@
     "knowledgeType": "unspecified"
   },
   {
+    "tagId": "personal-space",
+    "title": "パーソナルスペース",
+    "summary": "人が無意識に持っている、他人に踏み込まれたくない身体周辺の空間のこと。\n前方は約1m、左右は約70cm、後方は約50cmが目安とされることがあるが、距離には個人差があり、文化や状況によっても変わる。親密な相手ほど狭くなる傾向がある。\n親しくなるまでは適度な距離を保ち、正面よりも斜めや横から接することで、相手に圧迫感を与えにくくなる。相手の様子に合わせて距離を調整する。",
+    "categoryId": "psychology",
+    "categoryTitle": "心理学",
+    "subcategoryId": "psychology-i",
+    "subcategoryTitle": "人間関係・コミュニケーション",
+    "sortOrder": 114,
+    "legacyIds": [],
+    "aliases": [],
+    "relatedTheoryIds": [
+      "kb_1007"
+    ],
+    "displayId": 413,
+    "displayOrder": 413,
+    "accessTier": "complete",
+    "knowledgeType": "unspecified"
+  },
+  {
     "tagId": "kb_058",
     "title": "社会的アイデンティティ理論",
     "summary": "所属集団を自分の一部と感じ、その評価から自尊心を得るという理論。\n所属する会社や学校への批判を、自分への批判のように感じる場面など。集団への評価と、自分個人の価値を切り分ける手がかりになる。",

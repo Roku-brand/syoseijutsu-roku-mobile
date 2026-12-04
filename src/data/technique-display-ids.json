@@ -355,7 +355,6 @@
   "master336-354": 354,
   "master336-355": 355,
   "master336-356": 356,
-  "master336-452": 452,
   "master336-357": 357,
   "technique-78313854-0129-41a7-8784-b7af75078595": 358,
   "master336-370": 359,
@@ -444,6 +443,7 @@
   "master336-420": 442,
   "master336-421": 443,
   "master336-422": 444,
+  "master336-452": 452,
   "master336-453": 453,
   "master336-454": 454,
   "master336-455": 455,
@@ -470,5 +470,8 @@
   "technique-listening-understand-without-agreeing": 476,
   "technique-listening-purpose": 477,
   "technique-listening-speaker-interest": 478,
-  "technique-listening-informed-questions": 479
+  "technique-listening-informed-questions": 479,
+  "technique-impression-personal-space": 480,
+  "technique-workplace-discretion": 481,
+  "technique-keep-personal-resources-private": 482
 }
