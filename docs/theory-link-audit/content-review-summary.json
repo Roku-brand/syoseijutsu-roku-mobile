@@ -2,10 +2,10 @@
   "reviewPolicy": "本文の本質に直接対応する知識を主要とし、異なる説明・実践・思想のみ補完する。網羅数・分類一致・用語一致だけで接続を増やさない。",
   "techniques": 359,
   "theories": 970,
-  "links": 742,
-  "primaryLinks": 425,
-  "supplementaryLinks": 317,
-  "linkedTheories": 375,
+  "links": 783,
+  "primaryLinks": 464,
+  "supplementaryLinks": 319,
+  "linkedTheories": 377,
   "unlinkedTheories": 595,
   "minimumLinksPerTechnique": 1,
   "maximumLinksPerTechnique": 4,
@@ -30,7 +30,7 @@
   "categoryCoverage": {
     "psychology": {
       "theories": 408,
-      "linkedTheories": 153,
+      "linkedTheories": 155,
       "links": 343
     },
     "behavioral-science": {

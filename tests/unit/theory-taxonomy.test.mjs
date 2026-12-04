@@ -59,7 +59,10 @@ test('technique public IDs match their stable numbers and survive reordering, ca
  const ids=JSON.parse(fs.readFileSync(path.join(root,'src/data/technique-display-ids.json'),'utf8'));
  assert.ok(Object.keys(ids).length>=sourceTechniqueRows.length);
  assert.equal(new Set(Object.values(ids)).size,Object.keys(ids).length);
- for(const {id} of sourceTechniqueRows) assert.equal(ids[id],Number(id.replace('master336-','')),id);
+ for (const { id } of sourceTechniqueRows) {
+  if (/^master336-\d+$/.test(id)) assert.equal(ids[id], Number(id.replace('master336-', '')), id);
+  else assert.ok(Number.isInteger(ids[id]) && ids[id] > 0, id);
+ }
  const before=new Map(catalog.techniqueCards.map(card=>[card.id,catalog.getTechniqueDisplayId(card)]));
  assert.equal(before.get('master336-337'),'No.337');
  try {
@@ -303,7 +306,7 @@ test('coverage additions support every alias, detail path and paid hydration',as
   for(const t of additions) {
    assert.equal(catalog.theoryById.get(t.tagId).summary,t.summary);
    assert.deepEqual(catalog.theoryById.get(t.tagId).provenance,t.provenance);
-   const expected=networkReview.techniques.filter(r=>[...r.primary,...r.supplementary].includes(t.tagId)).map(r=>r.id).sort();
+   const expected=[...new Set(networkReview.techniques.filter(r=>[...r.primary,...r.supplementary].includes(t.tagId)).map(r=>resolveTechniqueId(r.id)))].sort();
    assert.deepEqual(catalog.getTechniquesForTheory(t.tagId).map(c=>c.id).sort(),expected);
    for(const removed of networkReview.techniques.filter(r=>r.before.theoryIds.includes(t.tagId)&&!expected.includes(r.id))) {
     assert.ok(removed.core&&removed.rationale,`${removed.id}/${t.tagId}: removal needs an editorial reason`);

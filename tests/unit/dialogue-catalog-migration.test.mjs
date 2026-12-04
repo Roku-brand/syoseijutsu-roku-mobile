@@ -6,7 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 const read = (name) => JSON.parse(fs.readFileSync(name, 'utf8'));
 const generated = 'src/data/generated/';
 const sectionIds = ['kb_1151', 'kb_1152', 'kb_1153'];
-const archiveIds = Object.keys(read('src/data/technique-id-redirects.json'));
+const archiveIds = ['master336-346', 'master336-349', 'master336-354'];
 const revisedIds = ['338', '340', '345', '348', '350', '351', '353', '357'].map((number) => `master336-${number}`);
 const techniqueCards = (source) => source.categories.flatMap(({ subcategories }) => subcategories.flatMap(({ items }) => items));
 

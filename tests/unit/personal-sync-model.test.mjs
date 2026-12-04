@@ -1,6 +1,7 @@
+import './register-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { personalSyncItems, personalSyncChanges, newSyncJournal, queueSyncChanges, startSyncBatch, readSyncPage, applySyncPage, projectSyncState } from '../../src/state/personal-sync-model.ts';
+const { personalSyncItems, personalSyncChanges, newSyncJournal, queueSyncChanges, startSyncBatch, readSyncPage, applySyncPage, projectSyncState } = await import('../../src/state/personal-sync-model.ts');
 
 const state = () => ({
   savedIds: [], savedTheoryIds: [], savedFeatureIds: [], reviewCaseIds: [],
@@ -30,6 +31,27 @@ test('keys remain distinct even when record identifiers contain delimiters', () 
 const key = (field, id) => JSON.stringify([field, id]);
 const now = '2026-11-22T00:00:00.000Z';
 const blankPage = { epoch: 1, cursor: 0, more: false, ack: 0, reset: false, items: [] };
+
+test('a canonical bookmark removal also removes its saved legacy key without touching unrelated saves', () => {
+  const oldKey = key('savedIds', 'master336-019');
+  const otherKey = key('savedIds', 'master336-105');
+  const anotherKey = key('savedIds', 'master336-001');
+  const canonicalKey = key('savedIds', 'master336-033');
+  const journal = { ...newSyncJournal('device'), epoch: 1, cursor: 9 };
+  journal.items[oldKey] = { key: oldKey, value: true, revision: 7 };
+  journal.items[otherKey] = { key: otherKey, value: true, revision: 8 };
+  journal.items[anotherKey] = { key: anotherKey, value: true, revision: 9 };
+  const edited = queueSyncChanges(journal, [{ key: canonicalKey, value: null, deleted: true }]);
+  assert.deepEqual(edited.pending[oldKey], { key: oldKey, value: null, deleted: true, base: 7 });
+  assert.deepEqual(projectSyncState(edited, state()).savedIds, ['master336-105', 'master336-001']);
+  assert.equal(edited.pending[otherKey], undefined);
+  const restarted = JSON.parse(JSON.stringify(startSyncBatch(edited)));
+  const synced = applySyncPage(restarted, { ...blankPage, ack: 1, cursor: 11, items: [
+    { key: canonicalKey, value: null, revision: 10 },
+    { key: oldKey, value: null, revision: 11 },
+  ] }, now);
+  assert.deepEqual(projectSyncState(synced, state()).savedIds, ['master336-105', 'master336-001']);
+});
 
 test('the first login keeps legacy account edits offline, and a later epoch invalidates stale queues', () => {
   const old = { ...state(), savedIds: ['private'] };

@@ -85,7 +85,8 @@
     "kb_012"
   ],
   "master336-025": [
-    "kb_412"
+    "kb_412",
+    "kb_413"
   ],
   "master336-026": [
     "kb_416"
@@ -1140,5 +1141,85 @@
   ],
   "master336-454": [
     "kb_001"
+  ],
+  "technique-conversation-stay-present": [
+    "kb_478",
+    "kb_232"
+  ],
+  "technique-conversation-speak-in-the-moment": [
+    "kb_464",
+    "kb_413"
+  ],
+  "technique-conversation-open-posture": [
+    "kb_388"
+  ],
+  "technique-conversation-gaze": [
+    "kb_464",
+    "kb_388"
+  ],
+  "technique-conversation-smile": [
+    "kb_388",
+    "kb_023"
+  ],
+  "technique-conversation-pace": [
+    "kb_390",
+    "kb_015"
+  ],
+  "technique-conversation-change-abstraction": [
+    "kb_413",
+    "kb_407"
+  ],
+  "technique-conversation-topic-freshness": [
+    "kb_413"
+  ],
+  "technique-conversation-own-perspective": [
+    "kb_008",
+    "kb_413"
+  ],
+  "technique-conversation-deepen-disclosure": [
+    "kb_009",
+    "kb_008"
+  ],
+  "technique-listening-open-posture": [
+    "kb_388",
+    "kb_1007"
+  ],
+  "technique-listening-gaze": [
+    "kb_388",
+    "kb_411"
+  ],
+  "technique-listening-smile": [
+    "kb_388",
+    "kb_411"
+  ],
+  "technique-listening-pace": [
+    "kb_416",
+    "kb_390"
+  ],
+  "technique-listening-backchannel": [
+    "kb_406",
+    "kb_412"
+  ],
+  "technique-listening-vary-reaction": [
+    "kb_388",
+    "kb_412"
+  ],
+  "technique-listening-known-story": [
+    "kb_407",
+    "kb_411"
+  ],
+  "technique-listening-understand-without-agreeing": [
+    "kb_406",
+    "kb_411"
+  ],
+  "technique-listening-purpose": [
+    "kb_410"
+  ],
+  "technique-listening-speaker-interest": [
+    "kb_407",
+    "kb_413"
+  ],
+  "technique-listening-informed-questions": [
+    "kb_407"
   ]
 }

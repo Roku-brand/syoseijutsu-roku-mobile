@@ -1,0 +1,218 @@
+[
+  {
+    "id": "master336-015",
+    "persona_id": "会話がうまい人",
+    "title": "会話は内容よりテンポ",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 1,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-016",
+    "persona_id": "会話がうまい人",
+    "title": "相手の言葉から話題を拾う",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 2,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-017",
+    "persona_id": "会話がうまい人",
+    "title": "固有名詞を拾う",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 3,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-018",
+    "persona_id": "会話がうまい人",
+    "title": "一つの話題を深く広げる",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 4,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-019",
+    "persona_id": "会話がうまい人",
+    "title": "事実より感情を聞く",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 5,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-020",
+    "persona_id": "会話がうまい人",
+    "title": "質問より仮定で聞く",
+    "updated_at": "2026-12-03 10:29:42.086204+00",
+    "display_order": 6,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-021",
+    "persona_id": "会話がうまい人",
+    "title": "質問と自己開示のバランスがいい",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 7,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-022",
+    "persona_id": "会話がうまい人",
+    "title": "自分の話＋返球で巻き込む",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 8,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-023",
+    "persona_id": "会話がうまい人",
+    "title": "共通点を見つける",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 9,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-024",
+    "persona_id": "会話がうまい人",
+    "title": "前に話した話の続きを聞く",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 10,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-025",
+    "persona_id": "会話がうまい人",
+    "title": "知らないふりをする",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 11,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-026",
+    "persona_id": "会話がうまい人",
+    "title": "間を使う",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 12,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-027",
+    "persona_id": "会話がうまい人",
+    "title": "沈黙を恐れない",
+    "updated_at": "2026-11-23 06:28:03.594266+00",
+    "display_order": 13,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-028",
+    "persona_id": "聞き上手な人",
+    "title": "否定されない安心感をつくる",
+    "updated_at": "2026-12-03 10:29:42.086204+00",
+    "display_order": 1,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-029",
+    "persona_id": "聞き上手な人",
+    "title": "相手が話しきるまで待つ",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 2,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-030",
+    "persona_id": "聞き上手な人",
+    "title": "自分の話で奪わない",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 3,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-031",
+    "persona_id": "聞き上手な人",
+    "title": "分かったふりをしない",
+    "updated_at": "2026-12-03 10:29:42.086204+00",
+    "display_order": 4,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-032",
+    "persona_id": "聞き上手な人",
+    "title": "助言より先に共感",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 5,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-033",
+    "persona_id": "聞き上手な人",
+    "title": "事実より感情を聞く",
+    "updated_at": "2026-12-03 10:29:42.086204+00",
+    "display_order": 6,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-034",
+    "persona_id": "聞き上手な人",
+    "title": "感情が動いたところを拾う",
+    "updated_at": "2026-11-23 06:26:49.789058+00",
+    "display_order": 7,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-035",
+    "persona_id": "聞き上手な人",
+    "title": "繰り返す言葉から価値を読む",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 8,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-036",
+    "persona_id": "聞き上手な人",
+    "title": "話したくないことは追わない",
+    "updated_at": "2026-12-03 10:29:42.086204+00",
+    "display_order": 9,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-037",
+    "persona_id": "聞き上手な人",
+    "title": "話しの深さだけで親しさを測らない",
+    "updated_at": "2026-11-23 05:38:13.145357+00",
+    "display_order": 10,
+    "status": "published",
+    "access_tier": "free"
+  },
+  {
+    "id": "master336-127",
+    "persona_id": "人間関係が安定する人",
+    "title": "深い話の量で親密さを測らない",
+    "updated_at": "2026-12-03 10:29:42.086204+00",
+    "display_order": 6,
+    "status": "published",
+    "access_tier": "complete"
+  }
+]

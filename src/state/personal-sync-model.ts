@@ -1,4 +1,5 @@
 import type { PersistedState } from './app-state';
+import { mergedTechniqueIds, resolveTechniqueId } from '@/data/technique-identity';
 
 /** A stable identity for one independently synchronised personal record. */
 export type PersonalSyncItem = { key: string; value: unknown };
@@ -108,9 +109,25 @@ export function queueSyncChanges(journal: SyncJournal, changes: PersonalSyncChan
   if (!changes.length) return journal;
   const pending = { ...journal.pending };
   const sending = new Set(journal.flight?.changes.map(change => change.key));
-  for (const change of changes) {
+  const queue = (change: PersonalSyncChange) => {
     const base = pending[change.key]?.base ?? (sending.has(change.key) ? -1 : journal.items[change.key]?.revision ?? 0);
     pending[change.key] = { ...change, base };
+  };
+  for (const change of changes) {
+    queue(change);
+    // The displayed record can be canonical while an older device still
+    // stores the original ID. Remove those copies only on an explicit edit.
+    const [field, id] = syncIdentity(change.key);
+    const folderEdit = field === 'libraryFolderByItem' && id?.startsWith('technique:');
+    const techniqueRemoval = change.deleted && (field === 'savedIds' || field === 'historyIds');
+    if (!folderEdit && !techniqueRemoval) continue;
+    const target = folderEdit ? id?.slice('technique:'.length) : id;
+    for (const oldId of mergedTechniqueIds.filter(oldId => resolveTechniqueId(oldId) === target)) {
+      const key = JSON.stringify([field, folderEdit ? `technique:${oldId}` : oldId]);
+      if (journal.items[key]?.value != null || pending[key] || sending.has(key)) {
+        queue({ key, value: null, deleted: true });
+      }
+    }
   }
   return { ...journal, pending };
 }

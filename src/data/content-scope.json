@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "complete": {
-    "techniques": 350,
+    "techniques": 369,
     "theories": 970
   },
   "free": {
-    "techniques": 199,
+    "techniques": 218,
     "theories": 180,
     "personas": [
       "印象がいい人",
@@ -34,7 +34,9 @@
     "master336-084",
     "master336-346",
     "master336-349",
-    "master336-354"
+    "master336-354",
+    "master336-019",
+    "master336-037"
   ],
   "freeTheoryDisplayIds": [
     "P-002",

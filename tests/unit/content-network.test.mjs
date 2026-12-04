@@ -9,11 +9,28 @@ const theories=read('src/data/generated/theories.json');
 const cards=read('src/data/generated/techniques.json').categories.flatMap(c=>c.subcategories.flatMap(p=>p.items));
 const reviewedCards=read('docs/content/theory-release-20261018-snapshot.json')['src/data/generated/techniques.json'].categories.flatMap(c=>c.subcategories.flatMap(p=>p.items));
 const revisedFreeCards=new Map(read('docs/content/free-technique-sync-20261202.json').cards.map(row=>[row.id,row]));
+const conversationCards = new Map(read('docs/content/conversation-listening-20261204.json').groups.flat().map(row => [row.id, row]));
+const releaseLinks = read('docs/content/theory-release-20261018-changes.json').techniqueChanges;
 const sha=s=>createHash('sha256').update(s).digest('hex');
 
 test('all 356 historical mechanisms match the reviewed text and retain their exact grouped links',()=>{
  assert.equal(review.techniques.length,356);assert.equal(new Set(review.techniques.map(t=>t.id)).size,356);
- for(const r of review.techniques){const t=cards.find(t=>t.id===r.id);const old=reviewedCards.find(t=>t.id===r.id);const revised=revisedFreeCards.get(t.id);assert.ok(t);assert.equal(r.core,old.essence);assert.equal(sha(old.title+'|'+old.essence+'|'+old.explanation),review.sourceHashes.techniques[t.id]);assert.deepEqual(t.primaryTheoryIds,revised?.primary??r.primary);assert.deepEqual(t.relatedTheoryIds,revised?.related??[...r.primary,...r.supplementary,...read('docs/content/theory-release-20261018-changes.json').techniqueChanges.filter(x=>x.techniqueId===t.id).map(x=>x.theoryId)]);assert.equal(new Set(t.relatedTheoryIds).size,t.relatedTheoryIds.length);assert.ok(r.rationale);for(const id of t.relatedTheoryIds)assert.ok(theories.some(t=>t.tagId===id));for(const id of t.primaryTheoryIds)assert.ok(!theories.find(t=>t.tagId===id).quotation);}
+ for (const row of review.techniques) {
+  const card = cards.find(item => item.id === row.id);
+  const old = reviewedCards.find(item => item.id === row.id);
+  const revised = revisedFreeCards.get(row.id);
+  const conversation = conversationCards.get(row.id);
+  assert.ok(card);
+  assert.equal(row.core, old.essence);
+  assert.equal(sha(old.title + '|' + old.essence + '|' + old.explanation), review.sourceHashes.techniques[card.id]);
+  const baseline = revised?.related ?? [...row.primary, ...row.supplementary, ...releaseLinks.filter(link => link.techniqueId === row.id).map(link => link.theoryId)];
+  assert.deepEqual(card.primaryTheoryIds, conversation?.links ?? revised?.primary ?? row.primary);
+  assert.deepEqual(card.relatedTheoryIds, conversation?.links ?? [...new Set([...baseline, ...(conversation?.extraTheoryIds ?? [])])]);
+  assert.equal(new Set(card.relatedTheoryIds).size, card.relatedTheoryIds.length);
+  assert.ok(row.rationale);
+  for (const id of card.relatedTheoryIds) assert.ok(theories.some(theory => theory.tagId === id));
+  for (const id of card.primaryTheoryIds) assert.ok(!theories.find(theory => theory.tagId === id).quotation);
+ }
 });
 test('known mismatches are replaced by the actual mechanism, not a thematic keyword',()=>{
  const ids=n=>cards.find(t=>t.id==='master336-'+n).relatedTheoryIds;
