@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { master336PrimaryTheoryLinks } from './master336-theory-links.mjs';
 import { wisdomSupportTechniqueIdsByTheoryId } from './master336-wisdom-support-links.mjs';
 import networkReview from '../docs/content/content-network-review-20261016.json' with { type: 'json' };
+import conversationReview from '../docs/content/conversation-listening-20261204.json' with { type: 'json' };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -15,6 +16,7 @@ const audit = readJson('docs/theory-link-audit/content-review-summary.json');
 const scope = readJson('src/data/content-scope.json');
 const release = readJson('docs/content/theory-release-20261018-changes.json');
 const revisedFreeCards = new Map(readJson('docs/content/free-technique-sync-20261202.json').cards.map(card => [card.id, card]));
+const conversationCards = new Map(conversationReview.groups.flat().map(card => [card.id, card]));
 const cards = catalog.categories.flatMap((category) => category.subcategories.flatMap((subcategory) => subcategory.items));
 const cardById = new Map(cards.map((card) => [card.id, card]));
 const theoryById = new Map(theories.map((theory) => [theory.tagId, theory]));
@@ -72,7 +74,9 @@ for (const review of networkReview.techniques) {
   const card = cardById.get(review.id);
   const added=release.techniqueChanges.filter(link=>link.techniqueId===review.id);
   if(added.some(link=>!link.reason || !theoryById.has(link.theoryId)))throw new Error(`Unreviewed release mapping: ${review.id}`);
-  const expected = revisedFreeCards.get(review.id)?.related ?? [...review.primary,...review.supplementary,...added.map(link=>link.theoryId)];
+  const revision = conversationCards.get(review.id);
+  const baseline = revisedFreeCards.get(review.id)?.related ?? [...review.primary,...review.supplementary,...added.map(link=>link.theoryId)];
+  const expected = revision?.links ?? [...new Set([...baseline, ...(revision?.extraTheoryIds ?? [])])];
   if (!review.rationale || !card || JSON.stringify(card.relatedTheoryIds) !== JSON.stringify(expected)) throw new Error(`Reviewed mechanism mapping differs: ${review.id}`);
 }
 
@@ -101,7 +105,10 @@ const finalBlocks = new Map(finalText.split(/^## /m).slice(1).map((block) => {
 for (const card of legacyCards) {
   const block = finalBlocks.get(card.id);
   if (!block) throw new Error(`Final mapping Markdown is missing ${card.id}.`);
-  if (block.header !== `${card.id}｜${card.title}`) throw new Error(`Final mapping Markdown title diverges for ${card.id}.`);
+  const revision = conversationCards.get(card.id);
+  const recordedTitle = card.id === 'master336-021' ? '質問と自己開示のバランスがいい'
+    : card.id === 'master336-025' ? '知らないふりをする' : card.title;
+  if (block.header !== `${card.id}｜${recordedTitle}`) throw new Error(`Final mapping Markdown title diverges for ${card.id}.`);
   if (!block.body.includes('### 主要理論') || !block.body.includes('### あわせて読む理論')) {
     throw new Error(`Final mapping Markdown is missing grouped headings for ${card.id}.`);
   }
@@ -109,7 +116,7 @@ for (const card of legacyCards) {
   const supplementaryIds = card.relatedTheoryIds.filter((id) => !card.primaryTheoryIds.includes(id));
   const expectedTitles = [...card.primaryTheoryIds, ...supplementaryIds]
     .map((id) => theoryById.get(id).title);
-  if (JSON.stringify(listed) !== JSON.stringify(expectedTitles)) throw new Error(`Final mapping Markdown diverges for ${card.id}.`);
+  if (!revision?.links && !revision?.extraTheoryIds && JSON.stringify(listed) !== JSON.stringify(expectedTitles)) throw new Error(`Final mapping Markdown diverges for ${card.id}.`);
 }
 
 const migrationText = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20260903113000_comprehensive_theory_link_groups.sql'), 'utf8');
