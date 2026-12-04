@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
 import scope from '../../src/data/content-scope.json';
+import bundledTechniques from '../../src/data/generated/techniques.public.json';
+import displayNumbers from '../../src/data/technique-display-ids.json';
 
 const techniqueCount = scope.complete.techniques;
-const excludedDisplayIds = new Set(scope.excludedTechniqueIds.map((id) => id.replace('master336-', 'No.')));
-const firstPageDisplayIds = Array.from({ length: 100 + excludedDisplayIds.size }, (_, i) => `No.${String(i + 1).padStart(3, '0')}`)
-  .filter((id) => !excludedDisplayIds.has(id))
-  .slice(0, 100);
+const stableNumbers: Record<string, number> = displayNumbers;
+const bundledDisplayIds = bundledTechniques.categories
+  .flatMap(category => category.subcategories.flatMap(persona => persona.items.map(card => stableNumbers[card.id])))
+  .sort((a, b) => a - b)
+  .map(number => `No.${String(number).padStart(3, '0')}`);
+const firstPageDisplayIds = bundledDisplayIds.slice(0, 100);
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
@@ -76,8 +80,7 @@ test('処世術一覧は見出しのすべて見るからスマホとPCで開け
 test('通しID検索とページ送りは固定番号を保ち、詳細と完全版の制限に接続する', async ({ page }) => {
   await page.goto('/techniques?page=4');
   await expect(page.getByTestId('technique-index-row')).toHaveCount(techniqueCount - 300);
-  await expect(page.getByTestId('technique-index-id').first()).toHaveText('No.307');
-  await expect(page.getByTestId('technique-index-id').last()).toHaveText('No.454');
+  await expect(page.getByTestId('technique-index-id')).toHaveText(bundledDisplayIds.slice(300, 400));
   await page.getByRole('button', { name: '対人術で処世術を絞り込む' }).click();
   await expect(page).not.toHaveURL(/page=4/);
   await expect(page.getByRole('textbox')).toHaveCount(0);
