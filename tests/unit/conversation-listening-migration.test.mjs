@@ -6,7 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 const read = file => readFileSync(file, 'utf8');
 const { groups, redirects } = JSON.parse(read('docs/content/conversation-listening-20261204.json'));
 const previous = JSON.parse(read('tests/fixtures/conversation-listening-before.json'));
-const migration = read('supabase/migrations/20261204063005_restructure_conversation_and_listening.sql');
+const migration = read('supabase/migrations/20261204065246_restructure_conversation_and_listening.sql');
 const rollback = read('docs/content/conversation-listening-20261204-rollback.sql');
 
 test('catalog migration checks for drift and supports a repeat and rollback without deleting cards', async () => {
