@@ -142,5 +142,61 @@
     "reviewStatus": "confirmed",
     "rationale": "過去に費やしたものへの執着に気づき、今後の見込みから続行と撤退を考え直す。",
     "priority": 80
+  },
+  {
+    "sourceId": "kb_094",
+    "targetId": "kb_095",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "両立しにくい要求に挟まれることと、経験や記憶を疑うよう繰り返し仕向けられることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_098",
+    "targetId": "kb_100",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "承諾後に条件が悪化する手法と、最初の小さな依頼を足がかりに別の依頼へ進む手法を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_352",
+    "targetId": "kb_353",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "長期の目的に向けて準備を続ける故事と、敗北後に力を立て直す故事を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_240",
+    "targetId": "kb_283",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "もとに戻る・適応することと、変動を受けた結果として強くなることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_326",
+    "targetId": "kb_327",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "実行に移すことを励ます言葉と、繰り返して力をつけることを説く言葉を併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_335",
+    "targetId": "kb_620",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "心配して待つうちにできなくなることと、まず足元の一歩から始めることを並べて読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_614",
+    "targetId": "kb_616",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "まだ起きていない苦しさを想像のなかで先取りする話を併読する。",
+    "priority": 40
   }
 ]

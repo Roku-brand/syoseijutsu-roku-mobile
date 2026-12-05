@@ -306,7 +306,8 @@
     ],
     "relatedTheoryIds": [
       "kb_1048",
-      "kb_1006"
+      "kb_1006",
+      "kb_460"
     ],
     "displayId": 8,
     "displayOrder": 8,
@@ -511,7 +512,8 @@
       "kb_839",
       "kb_883",
       "kb_895",
-      "kb_994"
+      "kb_994",
+      "kb_472"
     ],
     "displayId": 13,
     "displayOrder": 13,
@@ -619,7 +621,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_477"
+    ],
     "displayId": 16,
     "displayOrder": 16,
     "provenance": {
@@ -693,7 +697,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_217"
+    ],
     "displayId": 18,
     "displayOrder": 18,
     "provenance": {
@@ -1135,7 +1141,9 @@
     "aliases": [
       "adaptation-level theory"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_268"
+    ],
     "displayId": 29,
     "displayOrder": 29,
     "provenance": {
@@ -2490,7 +2498,9 @@
       "Forer effect",
       "フォアラー効果"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_114"
+    ],
     "displayId": 64,
     "displayOrder": 64,
     "provenance": {
@@ -3353,7 +3363,9 @@
     "aliases": [
       "broaden-and-build theory"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_240"
+    ],
     "displayId": 86,
     "displayOrder": 86,
     "provenance": {
@@ -3381,7 +3393,9 @@
     "aliases": [],
     "relatedTheoryIds": [
       "kb_235",
-      "kb_1038"
+      "kb_1038",
+      "kb_215",
+      "kb_601"
     ],
     "displayId": 87,
     "displayOrder": 87,
@@ -3460,7 +3474,8 @@
       "kb_945",
       "theory-acb4311e-b6ca-416c-8d06-06cff53444b2",
       "theory-d15357a9-73da-4286-859e-91a7ebcb5f85",
-      "kb_960"
+      "kb_960",
+      "kb_425"
     ],
     "displayId": 89,
     "displayOrder": 89,
@@ -3566,7 +3581,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_234"
+    ],
     "displayId": 92,
     "displayOrder": 92,
     "provenance": {
@@ -3631,7 +3648,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_220"
+    ],
     "displayId": 94,
     "displayOrder": 94,
     "provenance": {
@@ -3964,7 +3983,9 @@
     "aliases": [
       "experiential avoidance"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_204"
+    ],
     "displayId": 103,
     "displayOrder": 103,
     "provenance": {
@@ -3998,7 +4019,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_234"
+    ],
     "displayId": 104,
     "displayOrder": 104,
     "provenance": {
@@ -4146,7 +4169,12 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_238",
+      "kb_242",
+      "kb_602",
+      "kb_283"
+    ],
     "displayId": 108,
     "displayOrder": 108,
     "provenance": {
@@ -4182,7 +4210,9 @@
     "aliases": [
       "ambiguous loss"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_255"
+    ],
     "displayId": 109,
     "displayOrder": 109,
     "provenance": {
@@ -4218,7 +4248,9 @@
     "aliases": [
       "disenfranchised grief"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_254"
+    ],
     "displayId": 110,
     "displayOrder": 110,
     "provenance": {
@@ -4300,7 +4332,9 @@
     "aliases": [
       "posttraumatic growth"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_240"
+    ],
     "displayId": 112,
     "displayOrder": 112,
     "provenance": {
@@ -4406,7 +4440,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_582"
+    ],
     "displayId": 115,
     "displayOrder": 115,
     "provenance": {
@@ -4588,7 +4624,9 @@
     "aliases": [
       "mindfulness"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_222"
+    ],
     "displayId": 120,
     "displayOrder": 120,
     "provenance": {
@@ -4707,7 +4745,9 @@
     "aliases": [
       "stress inoculation training"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_240"
+    ],
     "displayId": 123,
     "displayOrder": 123,
     "provenance": {
@@ -4743,7 +4783,9 @@
     "aliases": [
       "logotherapy"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_271"
+    ],
     "displayId": 124,
     "displayOrder": 124,
     "provenance": {
@@ -4776,7 +4818,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_225"
+    ],
     "displayId": 125,
     "displayOrder": 125,
     "provenance": {
@@ -4849,7 +4893,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_576"
+    ],
     "displayId": 127,
     "displayOrder": 127,
     "provenance": {
@@ -5581,7 +5627,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_258"
+    ],
     "displayId": 145,
     "displayOrder": 145,
     "provenance": {
@@ -6155,7 +6203,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_270",
+      "kb_581"
+    ],
     "displayId": 160,
     "displayOrder": 160,
     "provenance": {
@@ -6189,7 +6240,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_419"
+    ],
     "displayId": 161,
     "displayOrder": 161,
     "provenance": {
@@ -6257,7 +6310,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_600"
+    ],
     "displayId": 163,
     "displayOrder": 163,
     "provenance": {
@@ -6327,7 +6382,8 @@
     "aliases": [],
     "relatedTheoryIds": [
       "kb_553",
-      "kb_1004"
+      "kb_1004",
+      "kb_020"
     ],
     "displayId": 165,
     "displayOrder": 165,
@@ -6561,7 +6617,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_272"
+    ],
     "displayId": 171,
     "displayOrder": 171,
     "provenance": {
@@ -6722,7 +6780,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_582"
+    ],
     "displayId": 175,
     "displayOrder": 175,
     "provenance": {
@@ -6864,7 +6924,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_121"
+    ],
     "displayId": 179,
     "displayOrder": 179,
     "provenance": {
@@ -6975,7 +7037,10 @@
       "謙遜自慢",
       "humblebragging"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_112",
+      "kb_120"
+    ],
     "displayId": 182,
     "displayOrder": 182,
     "provenance": {
@@ -7697,7 +7762,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_094",
+      "kb_096"
+    ],
     "displayId": 201,
     "displayOrder": 201,
     "provenance": {
@@ -7902,7 +7970,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_444"
+    ],
     "displayId": 207,
     "displayOrder": 207,
     "provenance": {
@@ -7972,7 +8042,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_044"
+    ],
     "displayId": 209,
     "displayOrder": 209,
     "provenance": {
@@ -8164,7 +8236,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_022"
+    ],
     "displayId": 214,
     "displayOrder": 214,
     "provenance": {
@@ -8198,7 +8272,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_014"
+    ],
     "displayId": 215,
     "displayOrder": 215,
     "provenance": {
@@ -8232,7 +8308,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_014",
+      "kb_013"
+    ],
     "displayId": 216,
     "displayOrder": 216,
     "provenance": {
@@ -8308,7 +8387,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_042"
+    ],
     "displayId": 218,
     "displayOrder": 218,
     "provenance": {
@@ -8413,7 +8494,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_094"
+    ],
     "displayId": 221,
     "displayOrder": 221,
     "provenance": {
@@ -8749,7 +8832,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_057",
+      "kb_040"
+    ],
     "displayId": 230,
     "displayOrder": 230,
     "provenance": {
@@ -9012,7 +9098,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_095"
+    ],
     "displayId": 237,
     "displayOrder": 237,
     "provenance": {
@@ -9046,7 +9134,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_026"
+    ],
     "displayId": 238,
     "displayOrder": 238,
     "provenance": {
@@ -9080,7 +9170,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_095",
+      "kb_446"
+    ],
     "displayId": 239,
     "displayOrder": 239,
     "provenance": {
@@ -9485,7 +9578,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_021"
+    ],
     "displayId": 251,
     "displayOrder": 251,
     "provenance": {
@@ -9519,7 +9614,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_390",
+      "kb_015"
+    ],
     "displayId": 252,
     "displayOrder": 252,
     "provenance": {
@@ -9553,7 +9651,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_439"
+    ],
     "displayId": 253,
     "displayOrder": 253,
     "provenance": {
@@ -9587,7 +9687,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_041",
+      "kb_040"
+    ],
     "displayId": 254,
     "displayOrder": 254,
     "provenance": {
@@ -9655,7 +9758,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_478"
+    ],
     "displayId": 256,
     "displayOrder": 256,
     "provenance": {
@@ -9689,7 +9794,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_390"
+    ],
     "displayId": 257,
     "displayOrder": 257,
     "provenance": {
@@ -9723,7 +9830,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_105"
+    ],
     "displayId": 258,
     "displayOrder": 258,
     "provenance": {
@@ -9793,7 +9902,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_045"
+    ],
     "displayId": 260,
     "displayOrder": 260,
     "provenance": {
@@ -9827,7 +9938,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_265"
+    ],
     "displayId": 261,
     "displayOrder": 261,
     "provenance": {
@@ -9980,7 +10093,8 @@
     "relatedTheoryIds": [
       "theory-8bc430c4-f80e-4e74-bb04-aca4a0d9c8bf",
       "kb_427",
-      "kb_052"
+      "kb_052",
+      "kb_054"
     ],
     "displayId": 265,
     "displayOrder": 265,
@@ -10219,7 +10333,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_042",
+      "kb_439"
+    ],
     "displayId": 272,
     "displayOrder": 272,
     "provenance": {
@@ -10252,7 +10369,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_051"
+    ],
     "displayId": 273,
     "displayOrder": 273,
     "provenance": {
@@ -10320,7 +10439,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_100"
+    ],
     "displayId": 275,
     "displayOrder": 275,
     "provenance": {
@@ -10354,7 +10475,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_098"
+    ],
     "displayId": 276,
     "displayOrder": 276,
     "provenance": {
@@ -11376,7 +11499,9 @@
     "aliases": [
       "self-categorization theory"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_061"
+    ],
     "displayId": 300,
     "displayOrder": 300,
     "provenance": {
@@ -11484,7 +11609,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_059"
+    ],
     "displayId": 303,
     "displayOrder": 303,
     "provenance": {
@@ -11520,7 +11647,8 @@
     "aliases": [],
     "relatedTheoryIds": [
       "kb_888",
-      "theory-b16cc75c-68d0-4873-b989-2ed788bd404b"
+      "theory-b16cc75c-68d0-4873-b989-2ed788bd404b",
+      "kb_457"
     ],
     "displayId": 304,
     "displayOrder": 304,
@@ -11748,7 +11876,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_421"
+    ],
     "displayId": 310,
     "displayOrder": 310,
     "provenance": {
@@ -12112,7 +12242,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_069"
+    ],
     "displayId": 320,
     "displayOrder": 320,
     "provenance": {
@@ -12180,7 +12312,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_063"
+    ],
     "displayId": 322,
     "displayOrder": 322,
     "provenance": {
@@ -13009,7 +13143,8 @@
       "kb_927",
       "kb_939",
       "kb_075",
-      "kb_045"
+      "kb_045",
+      "kb_467"
     ],
     "displayId": 343,
     "displayOrder": 343,
@@ -13750,7 +13885,8 @@
       "kb_825",
       "kb_745",
       "kb_962",
-      "kb_1079"
+      "kb_1079",
+      "kb_409"
     ],
     "displayId": 361,
     "displayOrder": 361,
@@ -18344,7 +18480,8 @@
       "kb_941",
       "kb_884",
       "kb_833",
-      "kb_1049"
+      "kb_1049",
+      "kb_315"
     ],
     "displayId": 72,
     "displayOrder": 72,
@@ -18613,7 +18750,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_541"
+    ],
     "displayId": 79,
     "displayOrder": 79,
     "provenance": {
@@ -18647,7 +18786,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_186"
+    ],
     "displayId": 80,
     "displayOrder": 80,
     "provenance": {
@@ -18832,7 +18973,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_188"
+    ],
     "displayId": 85,
     "displayOrder": 85,
     "provenance": {
@@ -18866,7 +19009,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_533",
+      "kb_261"
+    ],
     "displayId": 86,
     "displayOrder": 86,
     "provenance": {
@@ -19013,7 +19159,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_189"
+    ],
     "displayId": 90,
     "displayOrder": 90,
     "provenance": {
@@ -19590,7 +19738,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_260"
+    ],
     "displayId": 105,
     "displayOrder": 105,
     "provenance": {
@@ -19623,7 +19773,11 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_186",
+      "kb_534",
+      "kb_530"
+    ],
     "displayId": 106,
     "displayOrder": 106,
     "provenance": {
@@ -19657,7 +19811,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_533"
+    ],
     "displayId": 107,
     "displayOrder": 107,
     "provenance": {
@@ -19886,7 +20042,9 @@
     "aliases": [
       "temptation bundling"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_438"
+    ],
     "displayId": 113,
     "displayOrder": 113,
     "provenance": {
@@ -19920,7 +20078,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_182"
+    ],
     "displayId": 114,
     "displayOrder": 114,
     "provenance": {
@@ -21824,7 +21984,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_290"
+    ],
     "displayId": 17,
     "displayOrder": 17,
     "provenance": {
@@ -21860,7 +22022,8 @@
     "aliases": [],
     "relatedTheoryIds": [
       "kb_552",
-      "kb_287"
+      "kb_287",
+      "kb_292"
     ],
     "displayId": 18,
     "displayOrder": 18,
@@ -21895,7 +22058,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_121"
+    ],
     "displayId": 19,
     "displayOrder": 19,
     "provenance": {
@@ -22535,7 +22700,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_453"
+    ],
     "displayId": 36,
     "displayOrder": 36,
     "provenance": {
@@ -22607,7 +22774,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_454"
+    ],
     "displayId": 38,
     "displayOrder": 38,
     "provenance": {
@@ -22641,7 +22810,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_066"
+    ],
     "displayId": 39,
     "displayOrder": 39,
     "provenance": {
@@ -23848,7 +24019,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_501"
+    ],
     "displayId": 72,
     "displayOrder": 72,
     "provenance": {
@@ -24058,7 +24231,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_132"
+    ],
     "displayId": 78,
     "displayOrder": 78,
     "provenance": {
@@ -24428,7 +24603,8 @@
     "aliases": [],
     "relatedTheoryIds": [
       "kb_1065",
-      "kb_564"
+      "kb_564",
+      "kb_465"
     ],
     "displayId": 88,
     "displayOrder": 88,
@@ -24739,7 +24915,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_517"
+    ],
     "displayId": 97,
     "displayOrder": 97,
     "provenance": {
@@ -24773,7 +24951,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_081"
+    ],
     "displayId": 98,
     "displayOrder": 98,
     "provenance": {
@@ -24985,7 +25165,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_1006"
+    ],
     "displayId": 104,
     "displayOrder": 104,
     "provenance": {
@@ -25196,7 +25378,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_518"
+    ],
     "displayId": 110,
     "displayOrder": 110,
     "provenance": {
@@ -25230,7 +25414,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_513"
+    ],
     "displayId": 111,
     "displayOrder": 111,
     "provenance": {
@@ -26629,7 +26815,8 @@
     "mergedFromIds": [],
     "aliases": [],
     "relatedTheoryIds": [
-      "kb_148"
+      "kb_148",
+      "kb_153"
     ],
     "displayId": 18,
     "displayOrder": 18,
@@ -26812,7 +26999,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_154"
+    ],
     "displayId": 23,
     "displayOrder": 23,
     "provenance": {
@@ -26951,7 +27140,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_159"
+    ],
     "displayId": 27,
     "displayOrder": 27,
     "provenance": {
@@ -27146,7 +27337,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_486"
+    ],
     "displayId": 33,
     "displayOrder": 33,
     "provenance": {
@@ -27286,7 +27479,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_165"
+    ],
     "displayId": 37,
     "displayOrder": 37,
     "provenance": {
@@ -27607,7 +27802,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_476"
+    ],
     "displayId": 46,
     "displayOrder": 46,
     "provenance": {
@@ -28289,7 +28486,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_282"
+    ],
     "displayId": 65,
     "displayOrder": 65,
     "provenance": {
@@ -28533,7 +28732,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_240"
+    ],
     "displayId": 72,
     "displayOrder": 72,
     "provenance": {
@@ -28567,7 +28768,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_281"
+    ],
     "displayId": 73,
     "displayOrder": 73,
     "provenance": {
@@ -28642,7 +28845,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_488"
+    ],
     "displayId": 75,
     "displayOrder": 75,
     "provenance": {
@@ -28823,7 +29028,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_284"
+    ],
     "displayId": 80,
     "displayOrder": 80,
     "provenance": {
@@ -29756,7 +29963,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_746"
+    ],
     "displayId": 8,
     "displayOrder": 8,
     "accessTier": "complete",
@@ -29795,7 +30004,8 @@
     "mergedFromIds": [],
     "aliases": [],
     "relatedTheoryIds": [
-      "kb_413"
+      "kb_413",
+      "kb_463"
     ],
     "displayId": 10,
     "displayOrder": 10,
@@ -29830,7 +30040,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_464"
+    ],
     "displayId": 11,
     "displayOrder": 11,
     "accessTier": "complete",
@@ -31265,7 +31477,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_533"
+    ],
     "displayId": 39,
     "displayOrder": 39,
     "provenance": {
@@ -31317,7 +31531,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_594"
+    ],
     "displayId": 41,
     "displayOrder": 41,
     "provenance": {
@@ -31350,7 +31566,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_592"
+    ],
     "displayId": 42,
     "displayOrder": 42,
     "provenance": {
@@ -31702,7 +31920,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_353"
+    ],
     "displayId": 111,
     "displayOrder": 111,
     "provenance": {
@@ -31725,7 +31945,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_352"
+    ],
     "displayId": 112,
     "displayOrder": 112,
     "provenance": {
@@ -32136,7 +32358,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_512"
+    ],
     "displayId": 62,
     "displayOrder": 62,
     "provenance": {
@@ -33270,7 +33494,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_335"
+    ],
     "displayId": 12,
     "displayOrder": 12,
     "provenance": {
@@ -33304,7 +33530,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_490"
+    ],
     "displayId": 13,
     "displayOrder": 13,
     "provenance": {
@@ -33364,7 +33592,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_615"
+    ],
     "displayId": 16,
     "displayOrder": 16,
     "provenance": {
@@ -33397,7 +33627,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_607"
+    ],
     "displayId": 17,
     "displayOrder": 17,
     "provenance": {
@@ -33467,7 +33699,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_609"
+    ],
     "displayId": 20,
     "displayOrder": 20,
     "provenance": {
@@ -33535,7 +33769,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_496"
+    ],
     "displayId": 22,
     "displayOrder": 22,
     "provenance": {
@@ -33569,7 +33805,10 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_608",
+      "kb_702"
+    ],
     "displayId": 23,
     "displayOrder": 23,
     "provenance": {
@@ -33603,7 +33842,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_701"
+    ],
     "displayId": 24,
     "displayOrder": 24,
     "provenance": {
@@ -33637,7 +33878,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_607"
+    ],
     "displayId": 25,
     "displayOrder": 25,
     "provenance": {
@@ -33671,7 +33914,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_603"
+    ],
     "displayId": 26,
     "displayOrder": 26,
     "provenance": {
@@ -33773,7 +34018,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_613"
+    ],
     "displayId": 29,
     "displayOrder": 29,
     "provenance": {
@@ -33807,7 +34054,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_612"
+    ],
     "displayId": 30,
     "displayOrder": 30,
     "provenance": {
@@ -33841,7 +34090,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_616"
+    ],
     "displayId": 31,
     "displayOrder": 31,
     "provenance": {
@@ -33875,7 +34126,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_614"
+    ],
     "displayId": 32,
     "displayOrder": 32,
     "provenance": {
@@ -33909,7 +34162,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_630"
+    ],
     "displayId": 42,
     "displayOrder": 42,
     "provenance": {
@@ -33979,7 +34234,9 @@
     "aliases": [
       "勝ちやすい条件を先に整える"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_505"
+    ],
     "displayId": 44,
     "displayOrder": 44,
     "provenance": {
@@ -34013,7 +34270,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_505"
+    ],
     "displayId": 45,
     "displayOrder": 45,
     "provenance": {
@@ -34085,7 +34344,9 @@
     "aliases": [
       "戦わずに目的を遂げる"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_621"
+    ],
     "displayId": 47,
     "displayOrder": 47,
     "provenance": {
@@ -34121,7 +34382,10 @@
     "aliases": [
       "危機を招かない備えを重ねる"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_503",
+      "kb_628"
+    ],
     "displayId": 48,
     "displayOrder": 48,
     "provenance": {
@@ -34157,7 +34421,9 @@
     "aliases": [
       "長引く戦いに、巧みな勝ち方はない"
     ],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_605"
+    ],
     "displayId": 49,
     "displayOrder": 49,
     "provenance": {
@@ -34191,7 +34457,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_626"
+    ],
     "displayId": 50,
     "displayOrder": 50,
     "provenance": {
@@ -34266,7 +34534,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_334"
+    ],
     "displayId": 53,
     "displayOrder": 53,
     "provenance": {
@@ -34292,7 +34562,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_333"
+    ],
     "displayId": 54,
     "displayOrder": 54,
     "provenance": {
@@ -34337,7 +34609,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_620"
+    ],
     "displayId": 56,
     "displayOrder": 56,
     "accessTier": "free",
@@ -34446,7 +34720,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_326"
+    ],
     "displayId": 64,
     "displayOrder": 64,
     "accessTier": "free",
@@ -34498,7 +34774,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_520"
+    ],
     "displayId": 66,
     "displayOrder": 66,
     "provenance": {
@@ -34524,7 +34802,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_468"
+    ],
     "displayId": 67,
     "displayOrder": 67,
     "provenance": {
@@ -34557,7 +34837,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_469"
+    ],
     "displayId": 68,
     "displayOrder": 68,
     "provenance": {
@@ -34658,7 +34940,9 @@
     "legacyIds": [],
     "mergedFromIds": [],
     "aliases": [],
-    "relatedTheoryIds": [],
+    "relatedTheoryIds": [
+      "kb_327"
+    ],
     "displayId": 71,
     "displayOrder": 71,
     "provenance": {

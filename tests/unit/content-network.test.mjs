@@ -54,3 +54,11 @@ test('related techniques require an actual shared knowledge link, never category
  for(const t of related){assert.notEqual(t.id,source.id);assert.notEqual(t.status,'locked');assert.ok(t.theoryTagIds.some(id=>source.theoryTagIds.includes(id)));}
  assert.deepEqual(catalog.getRelatedCards({...source,theoryTagIds:[],primaryTheoryIds:[]},20),[]);
 });
+test('conversation tempo has mirroring as a supporting theory, with a matching reverse link', async () => {
+ const catalog = await import('../../src/data/catalog.ts');
+ const tempo = catalog.techniqueById.get('master336-015');
+ assert.ok(tempo.primaryTheoryIds.includes('kb_390'));
+ assert.ok(tempo.theoryTagIds.includes('kb_014'));
+ assert.ok(!tempo.primaryTheoryIds.includes('kb_014'));
+ assert.ok(catalog.getTechniquesForTheory('kb_014').some(card => card.id === tempo.id));
+});

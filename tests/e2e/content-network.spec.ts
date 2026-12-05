@@ -64,6 +64,18 @@ test('シリーズ公開のみの記事と処世術を相互にたどれる', as
   expect(metadata[0]).not.toMatch(/\*|body|lead/);
 });
 
+test('会話のテンポとミラーリング効果の間を往復できる', async ({ page }) => {
+  await mock(page);
+  await page.goto('/card/master336-015');
+  await page.getByRole('tab', { name: '関連知識' }).click();
+  const supplementary = page.getByTestId('supplementary-theories');
+  await supplementary.getByRole('link', { name: 'ミラーリング効果を開く' }).click();
+  await expect(page).toHaveURL(/\/theory\/kb_014$/);
+  const techniques = page.getByTestId('theory-related-techniques');
+  await techniques.getByRole('link', { name: '会話は内容よりテンポを開く' }).click();
+  await expect(page).toHaveURL(/\/card\/master336-015$/);
+});
+
 for(const width of [320,390,1440])test(`処世術・特集・理論を相互にたどれ、本文の追加取得を伴わない（${width}px）`,async({page})=>{
  await page.setViewportSize({width,height:1000});const metadata=await mock(page);
  await page.goto('/card/master336-004');

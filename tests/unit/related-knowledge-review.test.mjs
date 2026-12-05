@@ -52,6 +52,16 @@ test('reviewed links have traceable reasons, unique targets and reciprocal featu
       assert.ok(features.get(link.id)?.articles.some(other => other.id === feature.id));
     }
   }
+  const plannedTheoryLinks = new Set([
+    ...review.techniques.flatMap(row => row.after.theories),
+    ...review.features.flatMap(row => row.theories),
+    ...review.theoryPairs.flatMap(row => [row.sourceId, row.targetId]),
+  ]);
+  assert.equal(review.coverageAudit.unresolved.length, review.coverageAudit.isolatedAfter);
+  for (const row of review.coverageAudit.unresolved) {
+    assert.ok(row.reason.trim());
+    assert.ok(!plannedTheoryLinks.has(row.id));
+  }
 });
 
 test('the migration updates the three networks atomically and refuses changed editorial work', async () => {
@@ -67,8 +77,8 @@ test('the migration updates the three networks atomically and refuses changed ed
       create table techniques (id text primary key, title text, essence text, explanation text, status text,
         theory_ids jsonb, primary_theory_ids jsonb, updated_at timestamptz);
       create table feature_articles (id text primary key, title text, lead text, body text, status text,
-        series_id text, show_in_list boolean, show_in_series boolean, related_technique_ids jsonb,
-        related_theory_ids jsonb, related_feature_ids jsonb, updated_at timestamptz);
+        series_id text, show_in_list boolean, show_in_series boolean, related_technique_ids text[],
+        related_theory_ids text[], related_feature_ids text[], updated_at timestamptz);
       create table theories (id text primary key, title text, summary text, status text);
       create table theory_relations (source_id text references theories(id), target_id text references theories(id),
         relation_type text, review_status text, rationale text, priority integer, check(source_id <> target_id));
@@ -90,7 +100,7 @@ test('the migration updates the three networks atomically and refuses changed ed
     }
     for (const row of fixture.features) {
       const series = row.id.startsWith('life-');
-      await db.query("insert into feature_articles values ($1,$1,'lead','body','published',$2,$3,$4,$5,$6,$7,null)",
+      await db.query("insert into feature_articles values ($1,$1,'lead','body','published',$2,$3,$4,array(select jsonb_array_elements_text($5::jsonb)),array(select jsonb_array_elements_text($6::jsonb)),array(select jsonb_array_elements_text($7::jsonb)),null)",
         [row.id, series ? 'generational-concerns' : 'editorial', !series, series,
           ...[row.before.techniques, row.before.theories, row.before.articles].map(value => JSON.stringify(value))]);
       row.digest = digest([row.id, 'lead', 'body']);
