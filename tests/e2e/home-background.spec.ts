@@ -32,7 +32,6 @@ test('background changes persist while the current hand, saved state and other s
   await page.goto('/');
   await expect(page.getByTestId('home-theme-background')).toHaveAttribute('aria-label', '藤の余韻');
   await expect(page.getByTestId('book-header-safe-area')).toHaveCSS('background-color', 'rgb(247, 240, 228)');
-  await expect(page.getByTestId('home-header-landscape')).toHaveCount(1);
   await expect(page.getByTestId('home-recommendation-card')).toHaveAttribute('aria-label', card!);
   await expect(page.getByTestId('home-deck-save')).toHaveAttribute('aria-pressed', saved!);
   const current = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), deckKey);
@@ -44,7 +43,7 @@ test('background changes persist while the current hand, saved state and other s
   await expect(page.locator('#roku-status-bar-background')).toHaveCSS('background-color', 'rgb(255, 253, 248)');
 });
 
-test('home header keeps its paper landscape while the page stretches and returns', async ({ page, context }) => {
+test('home header keeps its paper background while the page stretches and returns', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await expect(page.getByTestId('home-recommendation-card')).toBeVisible();

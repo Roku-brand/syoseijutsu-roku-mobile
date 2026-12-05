@@ -4,21 +4,22 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
 });
 
-test('four tabs share one continuous header and status-area background', async ({ page }) => {
+test('four tabs share one plain header and status-area background', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   let headerHeight = 0;
   for (const label of ['ホーム', '探す', '学ぶ', 'マイページ']) {
     await page.getByTestId('persistent-bottom-navigation').getByRole('link', { name: label, exact: true }).click();
     const safe = page.getByTestId('book-header-safe-area');
+    const header = safe.getByTestId('book-header');
     await expect(safe).toHaveCSS('background-color', 'rgb(247, 240, 228)');
-    await expect(page.getByTestId('book-header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    const shell = (await safe.boundingBox())!;
-    const landscape = (await page.getByTestId('home-header-landscape').boundingBox())!;
-    expect(landscape.y).toBe(shell.y);
-    expect(landscape.height).toBe(shell.height);
+    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(safe.getByTestId('home-header-landscape')).toHaveCount(0);
+    await expect(header.getByTestId('book-header-brand')).toHaveText('処世術禄');
+    await expect(header.getByRole('button', { name: '検索', exact: true })).toBeVisible();
+    await expect(header.getByRole('button', { name: '設定を開く', exact: true })).toBeVisible();
     expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe('#F7F0E4');
-    const height = (await page.getByTestId('book-header').boundingBox())!.height;
+    const height = (await header.boundingBox())!.height;
     if (headerHeight) expect(height).toBe(headerHeight);
     headerHeight = height;
   }
