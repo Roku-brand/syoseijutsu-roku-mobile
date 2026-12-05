@@ -170,13 +170,11 @@ test('無料版の関連理論は完全版のタイトルも表示し、未収�
   const primaryTheories = page.getByTestId('primary-theories');
   const supplementaryTheories = page.getByTestId('supplementary-theories');
   await expect(page.getByText('主要理論', { exact: true })).toBeVisible();
-  // This card is fully explained by its two primary mechanisms. Do not
-  // restore redundant mirroring effects just to fill a supplementary list.
-  await expect(page.getByText('あわせて読む理論', { exact: true })).toHaveCount(0);
   await expect(primaryTheories.getByText('言語スタイル同調', { exact: true })).toBeVisible();
   await expect(primaryTheories.getByText('行動同調', { exact: true })).toBeVisible();
   await expect(primaryTheories.getByRole('link')).toHaveCount(2);
-  await expect(supplementaryTheories).toHaveCount(0);
+  await expect(supplementaryTheories.getByRole('link')).toHaveCount(1);
+  await expect(supplementaryTheories.getByRole('link', { name: 'ミラーリング効果を開く' })).toHaveAttribute('href', '/theory/kb_014');
   await expect(relatedTheories).not.toContainText('完全版の理論');
   const lockedTheoryLink = relatedTheories.getByRole('link', { name: '行動同調を開く' });
   await expect(lockedTheoryLink).toHaveAttribute('href', /\/upgrade\?source=discover_theory&itemTitle=/);
@@ -231,6 +229,7 @@ test('理論詳細の関連項目は処世術詳細と同じ番号付きの一�
     await expect(rows.first().getByText('01', { exact: true })).toBeVisible();
     await expect(rows.first()).toHaveCSS('border-bottom-width', '1px');
   }
+  await expect(page.getByTestId('theory-related-theories').getByRole('link', { name: '社会的浸透理論を開く' }).getByTestId('related-content-lock')).toBeVisible();
   const techniqueRow = techniques.first();
   const theoryRow = theories.first();
   const [techniqueBox, theoryBox] = await Promise.all([techniqueRow.boundingBox(), theoryRow.boundingBox()]);
