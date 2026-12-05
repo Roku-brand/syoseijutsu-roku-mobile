@@ -69,7 +69,7 @@ for (const width of [320, 390, 768, 1672]) test(`共通背景と種類別カー�
   await expect(page.getByTestId('theory-index-screen')).toHaveCSS('background-color', 'rgb(250, 249, 245)');
   await compactPages(page.getByTestId('theory-index-pagination'), 'rgb(49, 91, 73)');
   const activeFilter = page.getByTestId('theory-category-filters').getByRole('button', { name: 'すべてで理論を絞り込む' });
-  await expect(activeFilter.locator(':scope > div').first()).toHaveCSS('background-color', 'rgb(49, 91, 73)');
+  await expect(activeFilter.locator(':scope > div').first()).toHaveCSS('background-color', 'rgb(65, 70, 73)');
   const entry = page.getByTestId('theory-card').first();
   await expect(entry).toHaveCSS('border-color', 'rgb(161, 177, 166)');
   await expect(entry).toHaveCSS('border-radius', '12px');

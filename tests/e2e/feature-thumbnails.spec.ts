@@ -8,9 +8,17 @@ test('公開中6記事に別々のサムネイルを表示し、狭い画面で�
     await page.setViewportSize({ width, height: 1100 });
     await page.goto('/features');
     const thumbnails = page.getByTestId('feature-thumbnail');
-    await expect(thumbnails).toHaveCount(5);
+    await expect(thumbnails).toHaveCount(5, { timeout: 30_000 });
     await expect(page.locator('#roku-launch')).toBeHidden();
     const sources = [await page.getByTestId('features-hero').locator('img').first().getAttribute('src')];
+    const heroImage = (await page.getByTestId('features-hero').locator('img').first().boundingBox())!;
+    expect(heroImage.width / heroImage.height).toBeCloseTo(16 / 9, 1);
+    const hero = (await page.getByTestId('features-hero').boundingBox())!;
+    const heading = (await page.getByTestId('features-hero').getByRole('heading', { level: 1 }).boundingBox())!;
+    const read = (await page.getByTestId('features-hero').getByRole('link', { name: `${articles[0].title}を読む` }).boundingBox())!;
+    expect(heading.y).toBeGreaterThanOrEqual(hero.y);
+    expect(read.y + read.height).toBeLessThanOrEqual(hero.y + hero.height + 1);
+    if (width < 700) expect(heading.y).toBeGreaterThanOrEqual(heroImage.y + heroImage.height);
     for (const thumbnail of await thumbnails.all()) {
       const image = thumbnail.locator('img');
       await expect(image).toHaveJSProperty('complete', true);

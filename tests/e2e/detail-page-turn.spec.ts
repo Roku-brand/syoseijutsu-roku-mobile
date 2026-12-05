@@ -68,11 +68,15 @@ for (const { from, to, title } of details) {
     await expect.poll(async () => (await heading.boundingBox())!.x).toBeCloseTo(originalX, 0);
     const nextHeading = await underlay.getByRole('heading', { level: 1, includeHidden: true }).innerText();
     expect(nextHeading).not.toBe(originalHeading);
+    const previewText = await underlay.innerText();
+    expect(previewText.length).toBeGreaterThan(nextHeading.length + 30);
     await expect(page).toHaveURL(from);
     await page.mouse.up();
     await expect(page).toHaveURL(to);
     await expect(heading).toHaveText(nextHeading);
     await expect(underlay).toHaveCount(0);
+    const contentText = await page.getByTestId('route-transition-content').innerText();
+    expect(contentText.replace(/\s+/g, ' ').trim()).toBe(previewText.replace(/\s+/g, ' ').trim());
 
     await drag(page, title, 158);
     await expect.poll(offset).toBeGreaterThan(110);

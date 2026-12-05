@@ -20,6 +20,7 @@ export const colors = {
   navInk: '#FFFDF8',
   sage: '#E7EEDF',
   charcoal: '#171712',
+  theoryCharcoal: '#414649',
 } as const;
 
 /** Shared page surface, with accents confined to each kind of catalogue card. */
@@ -46,7 +47,7 @@ export const catalogIndexTheme = {
   },
   theory: {
     accent: '#315B49',
-    selected: '#315B49',
+    selected: colors.theoryCharcoal,
     ink: '#172C23',
     border: '#A1B1A6',
     divider: '#8DA298',

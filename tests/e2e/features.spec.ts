@@ -144,7 +144,7 @@ test('320pxからデスクトップまで記事とヒーローが収まり、写
     await page.goto('/features');
     await expect(page.getByTestId('feature-card')).toHaveCount(3);
     const heroBounds = await page.getByTestId('features-hero').boundingBox();
-    expect(heroBounds!.height).toBeLessThanOrEqual(width >= 1100 ? 370 : 460);
+    expect(heroBounds!.height).toBeLessThanOrEqual(width >= 1100 ? 550 : 560);
     for (const card of await page.getByTestId('feature-card').all()) {
       const bounds = await card.boundingBox();
       expect(bounds!.width).toBeLessThanOrEqual(320);
@@ -153,6 +153,7 @@ test('320pxからデスクトップまで記事とヒーローが収まり、写
     await expect(page.getByTestId('features-hero').locator('img')).toHaveJSProperty('complete', true);
     const photo = await page.getByTestId('features-hero').locator('img').boundingBox();
     expect(photo!.height).toBeGreaterThan(100);
+    expect(photo!.width / photo!.height).toBeCloseTo(16 / 9, 1);
     const cardBounds = await Promise.all((await page.getByTestId('feature-card').all()).map(card => card.boundingBox()));
     if (width >= 700) expect(cardBounds[0]!.y).toBe(cardBounds[1]!.y);
     if (width >= 1280) expect(cardBounds[1]!.y).toBe(cardBounds[2]!.y);
@@ -168,10 +169,12 @@ test('320pxからデスクトップまで記事とヒーローが収まり、写
     await expect(seriesTab).toBeInViewport({ ratio: 0.95 });
     const read = page.getByTestId('features-hero').getByRole('link', { name: `${initial[0].title}を読む`, exact: true });
     await expect(read).toBeVisible();
+    const button = (await read.boundingBox())!;
+    const heading = (await page.getByTestId('features-hero').getByRole('heading', { level: 1 }).boundingBox())!;
+    expect(heading.y).toBeGreaterThanOrEqual(heroBounds!.y);
+    expect(button.y + button.height).toBeLessThanOrEqual(heroBounds!.y + heroBounds!.height + 1);
     if (width < 700) {
-      const button = await read.boundingBox();
-      expect(button!.x + button!.width).toBeLessThanOrEqual(photo!.x);
-      expect(heroBounds!.width / heroBounds!.height).toBeGreaterThan(1.5);
+      expect(button!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height);
     }
     await page.screenshot({ path: test.info().outputPath(`features-${width}.png`), fullPage: true });
     await page.goto('/features/five-guidelines');

@@ -1,12 +1,12 @@
-# Home background artwork — 2026-11-16
+# ホームの背景画像
 
-Generated with the built-in image_gen tool. These are decorative images only; text, controls and cards remain native UI. Runtime assets in `assets/home/themes/` are 768 × 1152 WebP, 32–41 KB each.
+`assets/home/themes/` の4点は、既存の絵を参照して組み込みの画像生成ツールで個別に再制作した。画像は各768 × 1152ピクセルのWebPで、4点合計は約52 KB。ホームでは選択中の画像1点を右上に配置し、画面幅に応じて表示サイズを調整する。テーマ色で画像の端をぼかし、下部は画面と同じ生成り色（`#FAF7EF`）につなぐ。
 
-Shared prompt: Decorative background asset for a premium Japanese editorial mobile app, portrait 2:3 composition, no UI. Ornament concentrated in the top right third; left half and central/lower 70% dark, calm and spacious. Fine restrained Japanese painting, subtle washi/lacquer texture, no excessive particles. No text, letters, logos, cards, buttons, borders or device mockup.
+## 生成プロンプトの要旨
 
-- `moon-maple.webp`: Deep ink green (#091F1D), antique gold full moon near upper right, subtle mist and burnt vermilion Japanese maple branches entering from the right.
-- `plum.webp`: Deep forest green (#112B26), elegant white plum blossoms with tiny gold stamens on fine upper-right branches, soft golden mist, no moon.
-- `seigaiha.webp`: Deep ink navy (#101F30), fine restrained antique gold overlapping seigaiha arcs near the upper-right edge, fading into empty ink space.
-- `wisteria.webp`: Deep aubergine (#251E31), delicate lavender wisteria hanging from upper-right branches, a few pale gold highlights and atmospheric haze.
+共通の指定は、既存の色調と和紙に描いたような質感を保ち、縦2:3の画面の右上に小さな見せ場を置くこと。左と中央は暗く静かに保ち、右端にだけモチーフの余韻を残す。下半分はテーマ色に落ち着かせる。文字やUIは描かない。
 
-The app blends image edges with theme-colored SVG washes, then fades the recommendation background into warm ivory. Reduced Motion disables the image crossfade. Preference is stored in the existing AsyncStorage library under `@shoseijutsu-roku/home-background/v1`, separate from recommendation and account state.
+- `moon-maple.webp` は墨緑の夜に古金色の満月。月面を見せ、朱の紅葉を上端と右端に添える。
+- `plum.webp` は深緑に白梅と小さなつぼみ。細い枝を右上から差し入れる。
+- `seigaiha.webp` は墨紺に古金の青海波。細い同心円弧を重ね、淡い花を右端に添える。
+- `wisteria.webp` は深紫に淡い藤の房。右上から短い花房を垂らし、奥に濃い房を置く。

@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Platform } from 'react-native';
-import { deckPose, deckReturnEdge, deckShuffleFrames, HOME_DECK_LAST, HOME_DECK_SIZE } from '@/data/deck-motion';
+import { deckLayerOrder, deckPose, deckShuffleFrames, HOME_DECK_LAST } from '@/data/deck-motion';
 
 
 /** Only transforms change during a drag. Browser animations run on the compositor
  * after release, rather than feeding Animated's JS interpolation graph each frame. */
-export function useWebDeckMotion(width: number, viewportWidth: number) {
+export function useWebDeckMotion(width: number, viewportWidth: number, returnEdge: number) {
   const slots = useRef<(HTMLElement | null)[]>([]);
   const currentWidth = useRef(width);
   currentWidth.current = width;
   const currentViewportWidth = useRef(viewportWidth);
   currentViewportWidth.current = viewportWidth;
+  const currentEdge = useRef(returnEdge);
+  currentEdge.current = returnEdge;
   const position = useRef(0);
   const reverse = useRef(false);
   const lift = useRef(0);
@@ -21,8 +23,8 @@ export function useWebDeckMotion(width: number, viewportWidth: number) {
     // The deck rotates only in the page plane. Keep its transforms 2D when
     // repainting after a gesture so a vertical scroll needn't retain a 3D layer.
     const pose = (depth: number, x: number, elevation = lift.current) => {
-      const p = deckPose(depth, x, currentWidth.current, reverse.current, elevation);
-      return { transform: `translate(${p.x}px,${p.y}px) rotate(${p.angle}deg) scale(${p.scale})`, opacity: p.opacity };
+      const p = deckPose(depth, x, currentWidth.current, reverse.current, elevation, currentEdge.current);
+      return { transform: `translate(${p.x}px,${p.y}px) rotate(${p.angle}deg) scale(${p.scale})` };
     };
     const paint = () => {
       frame.current = null;
@@ -30,8 +32,7 @@ export function useWebDeckMotion(width: number, viewportWidth: number) {
         if (!node) return;
         const style = pose(depth, position.current);
         node.style.transform = style.transform;
-        node.style.opacity = String(style.opacity);
-        node.style.zIndex = String(raised.current && (reverse.current ? depth === HOME_DECK_LAST : depth === 0) ? (reverse.current ? HOME_DECK_SIZE + 1 : 0) : HOME_DECK_SIZE - depth);
+        node.style.zIndex = String(deckLayerOrder(depth, reverse.current, raised.current));
       });
     };
     const stop = () => {
@@ -56,8 +57,8 @@ export function useWebDeckMotion(width: number, viewportWidth: number) {
         reverse.current = returning;
         lift.current = 0;
         raised.current = false;
-        const from = returning ? Math.max(0, position.current) : Math.min(0, position.current);
-        const edge = deckReturnEdge(currentWidth.current) * (returning ? 1 : -1);
+        const edge = currentEdge.current * (returning ? 1 : -1);
+        const from = returning ? Math.min(edge, Math.max(0, position.current)) : Math.max(edge, Math.min(0, position.current));
         const stage = (startX: number, endX: number, startLift: number, endLift: number, ms: number, done: () => void) => {
           paint();
           slots.current.forEach((node, depth) => {
