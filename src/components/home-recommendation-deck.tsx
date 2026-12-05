@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
-import { Animated, Easing, Image, PanResponder, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { Animated, AppState as NativeAppState, Easing, Image, PanResponder, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import { catalogTheme, colors, fonts } from '@/constants/theme';
 import { categoryMeta, getTechniqueDisplayId, getTheoryDisplayId, getTheoryCategoryTitle } from '@/data/catalog';
@@ -16,7 +16,7 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import type { ScrollRefreshTask } from '@/hooks/use-web-page-elasticity';
 import { useWebDeckMotion } from '@/hooks/use-web-deck-motion';
-import { deckPose, deckReturnEdge, deckShuffleFrames, HOME_DECK_SIZE, HOME_DECK_LAST } from '@/data/deck-motion';
+import { deckGestureAxis, deckLayerOrder, deckPose, deckReturnEdge, deckShuffleFrames, deckTurnFrames, HOME_DECK_SIZE, HOME_DECK_LAST } from '@/data/deck-motion';
 import { useAppState } from '@/state/app-state';
 import { DiscoveryFilterButton } from './discovery-filter-button';
 import { DiscoveryActionButton, HOME_DECK_CONTROL_GOLD } from './discovery-action-button';
@@ -33,6 +33,7 @@ const deckImages: Record<string, number> = {
   life: require('../../assets/home/deck-life.webp'),
 };
 const compactPhotoMinHeight = 53;
+const cardPaper = '#FFF9F0';
 const webGesture = Platform.OS === 'web' ? {
   touchAction: 'pan-y pinch-zoom',
   userSelect: 'none', WebkitUserSelect: 'none',
@@ -41,7 +42,7 @@ const faceShadow = Platform.OS === 'web' ? { boxShadow: '0 9px 18px -8px rgba(51
   : { shadowColor: '#332816', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 2 };
 function cardAccent(item: HomeDeckCard) {
   const content = item.type === 'cover' ? item.preview : item;
-  return content.type === 'theory' ? '#627593' : catalogTheme.categoryBars[content.card.categoryKey] ?? colors.moss;
+  return content.type === 'theory' ? colors.theoryCharcoal : catalogTheme.categoryBars[content.card.categoryKey] ?? colors.moss;
 }
 function imageFor(item: HomeDeckCard) {
   const content = item.type === 'cover' ? item.preview : item;
@@ -58,7 +59,7 @@ function coverSummary({ group }: HomeDeckCover) {
     if (group.subcategoryId === FAMOUS_QUOTE_SUBCATEGORY_ID) return '心に残る、5つの名言。';
     return `${group.name}をひもとく、5つの理論。`;
   }
-  if (group.name === '言い争いに負けない人') return '相手の勢いに流されず、自分の意見を落ち着いて伝える。';
+  if (group.name === '言い争いに負けない人') return '口論で”敗北者”にならないための技術';
   return getPersonaPresentation(group.name)?.subtitle || 'この人物像につながる、5つの処世術。';
 }
 
@@ -102,36 +103,34 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   const stage = useRef<View>(null);
   const router = useRouter();
   const reduced = useReducedMotion();
-  const [phase, setPhase] = useState<'idle' | 'moving' | 'shuffle'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'dragging' | 'moving' | 'settling' | 'shuffle'>('idle');
   const [pendingFilter, setPendingFilter] = useState<DiscoveryFilter | null>(null);
   const selectedFilter = pendingFilter ?? deck.filter;
-  const [direction, setDirection] = useState(-1);
+  const [reverse, setReverse] = useState(false);
   const [returnRaised, setReturnRaised] = useState(false);
   const spin = useRef(new Animated.Value(0)).current;
-  const x = useRef(new Animated.Value(0)).current;
+  const turnProgress = useRef(new Animated.Value(0)).current;
   const mix = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(0)).current;
-  const dragDistance = useRef(0);
-  const webMotion = useWebDeckMotion(cardWidth, viewportWidth);
+  const returnEdge = deckReturnEdge(cardWidth, cardHeight);
+  const webMotion = useWebDeckMotion(cardWidth, viewportWidth, returnEdge);
   const locked = useRef(false);
   const turnStartCursor = useRef(0);
   const queuedMoves = useRef<number[]>([]);
   const queuedFrame = useRef<number | null>(null);
-  const dragged = useRef(false);
+  const returnDuration = useRef(0);
+  const activeDrag = useRef<{ tracking: boolean; distance: number; lastMotion: number } | null>(null);
   const lastDrag = useRef(0);
-  const lastMotion = useRef(0);
   const gestureStartX = useRef(0);
   const gestureAxis = useRef<'undecided' | 'horizontal' | 'vertical'>('undecided');
   const shuffleCompletion = useRef<(() => void) | undefined>(undefined);
   const queuedShuffle = useRef(false);
   const phaseRef = useRef(phase);
-  phaseRef.current = phase;
   const animation = useRef<Animated.CompositeAnimation | null>(null);
   const finish = useRef<(() => void) | null>(null);
-  const latest = useRef({ deck, reduced, cardWidth });
-  latest.current = { deck, reduced, cardWidth };
+  const latest = useRef({ deck, reduced, cardWidth, returnEdge });
+  latest.current = { deck, reduced, cardWidth, returnEdge };
   const driver = Platform.OS !== 'web';
-  const busy = phase !== 'idle';
+  const busy = phase !== 'idle' || queuedFrame.current !== null;
   const current = deck.items[deck.cursor];
   const shuffleFrames = useMemo(() => Array.from({ length: HOME_DECK_SIZE }, (_, depth) => deckShuffleFrames(depth, cardWidth, viewportWidth)), [cardWidth, viewportWidth]);
   useEffect(() => {
@@ -140,14 +139,63 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     return () => cancelAnimationFrame(frame);
   }, [deck.loading, !!current]);
   const turnCommitted = phase === 'moving' && deck.cursor !== turnStartCursor.current;
-  const returning = direction > 0 && !turnCommitted;
-  const reset = () => { webMotion?.reset(); spin.stopAnimation(); spin.setValue(0); x.setValue(0); lift.setValue(0); mix.setValue(0); dragDistance.current = 0; locked.current = false; dragged.current = false; finish.current = null; phaseRef.current = 'idle'; setPendingFilter(null); setReturnRaised(false); setDirection(-1); setPhase('idle');
+  const renderTurn = !turnCommitted && (phase === 'dragging' || phase === 'moving' || phase === 'settling');
+  const returning = reverse && !turnCommitted;
+  const reset = (cancelTurn = false) => {
+    finish.current = null;
+    animation.current?.stop();
+    animation.current = null;
+    webMotion?.reset();
+    spin.setValue(0);
+    // Leave the finished pose in place until React detaches it. Reset progress
+    // at the start of the next drag, after the resting styles are in place.
+    if (cancelTurn && !webMotion) turnProgress.setValue(0);
+    mix.setValue(0);
+    locked.current = false;
+    phaseRef.current = 'idle';
+    setPendingFilter(null);
+    setReturnRaised(false);
+    setReverse(false);
+    setPhase('idle');
     shuffleCompletion.current?.();
     shuffleCompletion.current = undefined;
     if (queuedShuffle.current) { queuedShuffle.current = false; queuedFrame.current = requestAnimationFrame(() => { queuedFrame.current = null; shuffleRef.current(); }); }
     else if (queuedMoves.current.length) queuedFrame.current = requestAnimationFrame(() => { queuedFrame.current = null; const step = queuedMoves.current.shift(); if (step) navigation.current(step); });
   };
-  useLayoutEffect(() => { if (phase === 'moving') reset(); }, [deck.position]);
+  useLayoutEffect(() => {
+    if (turnCommitted) reset();
+    else if ((deck.loading || deck.error) && phase !== 'shuffle' && (locked.current || activeDrag.current)) {
+      activeDrag.current = null;
+      queuedMoves.current = [];
+      reset(true);
+    }
+  }, [turnCommitted, deck.loading, deck.error]);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const subscription = NativeAppState.addEventListener('change', state => {
+      if (state === 'active' || phaseRef.current === 'idle' || phaseRef.current === 'shuffle') return;
+      activeDrag.current = null;
+      queuedMoves.current = [];
+      const completedTurn = phaseRef.current === 'moving' && latest.current.deck.cursor !== turnStartCursor.current;
+      reset(!completedTurn);
+    });
+    return () => subscription.remove();
+  }, []);
+  useLayoutEffect(() => {
+    if (webMotion || !returnRaised || turnCommitted || !finish.current) return;
+    // Let the new native z-order reach the mounted views before moving back in.
+    const frame = requestAnimationFrame(() => {
+      const complete = finish.current;
+      if (!complete || phaseRef.current !== 'moving') return;
+      animation.current = Animated.timing(turnProgress, { toValue: returning ? 2 : -2, duration: returnDuration.current, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+      animation.current.start(({ finished }) => {
+        if (!finished) return;
+        finish.current = null;
+        complete();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [returnRaised, turnCommitted, returning, webMotion, turnProgress]);
   useEffect(() => () => { finish.current = null; animation.current?.stop(); spin.stopAnimation(); shuffleCompletion.current?.(); if (queuedFrame.current !== null) cancelAnimationFrame(queuedFrame.current); queuedMoves.current = []; }, []);
   useEffect(() => {
     if (reduced && finish.current) {
@@ -159,15 +207,13 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       reset();
     }
   }, [reduced]);
-  const navigate = (step: number, velocity = 0) => {
+  const navigate = (step: number, velocity = 0, displacement = 0) => {
     const info = latest.current;
     if (info.deck.loading || info.deck.error) return;
-    if (locked.current || queuedFrame.current !== null) { if (queuedMoves.current.length < HOME_DECK_SIZE * 2) queuedMoves.current.push(step); return; }
+    if (locked.current || activeDrag.current?.tracking || queuedFrame.current !== null) { if (queuedMoves.current.length < HOME_DECK_SIZE * 2) queuedMoves.current.push(step); return; }
     locked.current = true;
     turnStartCursor.current = info.deck.cursor;
-    dragged.current = true;
-    lastDrag.current = Date.now();
-    setDirection(step > 0 ? -1 : 1);
+    setReverse(step < 0);
     phaseRef.current = 'moving';
     setPhase('moving');
     const complete = () => info.deck.move(step);
@@ -175,38 +221,45 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     if (info.reduced) { complete(); return; }
     const duration = Math.max(260, 330 - Math.abs(velocity) * 28);
     if (webMotion) { webMotion.cycleCard(step < 0, duration, () => { finish.current = null; complete(); }); return; }
-    const edge = deckReturnEdge(info.cardWidth) * (step < 0 ? 1 : -1);
-    animation.current = Animated.timing(x, { toValue: edge, duration: Math.max(50, duration * .5 * (1 - Math.min(1, Math.abs(dragDistance.current / edge)))), easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    const target = step < 0 ? 1 : -1;
+    if (displacement === 0) turnProgress.setValue(0);
+    returnDuration.current = duration * .5;
+    animation.current = Animated.timing(turnProgress, { toValue: target, duration: Math.max(50, returnDuration.current * (1 - Math.abs(displacement / info.returnEdge))), easing: Easing.out(Easing.cubic), useNativeDriver: true });
     animation.current.start(({ finished }) => {
-      if (!finished) return;
+      if (!finished || !finish.current) return;
       // Only change stacking after the moving card has cleared the deck.
       setReturnRaised(true);
-      animation.current = Animated.timing(lift, { toValue: 1, duration: duration * .5, easing: Easing.out(Easing.cubic), useNativeDriver: true });
-      animation.current.start(({ finished: done }) => { if (done) { finish.current = null; complete(); } });
     });
   };
   const navigation = useRef(navigate);
   navigation.current = navigate;
+  const settleDrag = useRef(() => {});
+  settleDrag.current = () => {
+    if (latest.current.reduced) { reset(); return; }
+    locked.current = true;
+    phaseRef.current = 'settling';
+    setPhase('settling');
+    if (webMotion) { webMotion.animate(0, 260, reset, true); return; }
+    animation.current = Animated.timing(turnProgress, { toValue: 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    animation.current.start(({ finished }) => { if (finished) reset(); });
+  };
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node = stage.current as unknown as HTMLElement | null;
     if (!node) return;
     let touch: { id: number; x: number; y: number } | null = null;
     const start = (event: TouchEvent) => {
-      if (event.touches.length !== 1) { touch = null; return; }
+      if (event.touches.length !== 1 || !allowsHomeDeckSwipeStart('web', event.touches[0].pageX)) { touch = null; return; }
       const finger = event.touches[0];
       touch = { id: finger.identifier, x: finger.clientX, y: finger.clientY };
       gestureAxis.current = 'undecided';
     };
     const move = (event: TouchEvent) => {
       if (!touch || event.touches.length !== 1 || event.touches[0].identifier !== touch.id) return;
-      const dx = Math.abs(event.touches[0].clientX - touch.x);
-      const dy = Math.abs(event.touches[0].clientY - touch.y);
-      if (gestureAxis.current === 'undecided' && Math.max(dx, dy) >= 8) {
-        if (dx > dy * 1.25) gestureAxis.current = 'horizontal';
-        else if (dy > dx * 1.25) gestureAxis.current = 'vertical';
+      if (gestureAxis.current === 'undecided') {
+        gestureAxis.current = deckGestureAxis(event.touches[0].clientX - touch.x, event.touches[0].clientY - touch.y);
       }
-      if (gestureAxis.current === 'horizontal' && event.cancelable) event.preventDefault();
+      if (gestureAxis.current === 'horizontal' && phaseRef.current !== 'shuffle' && event.cancelable) event.preventDefault();
     };
     const end = () => { touch = null; };
     node.addEventListener('touchstart', start, { passive: true, capture: true });
@@ -215,66 +268,84 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     node.addEventListener('touchcancel', end, true);
     return () => { node.removeEventListener('touchstart', start, true); node.removeEventListener('touchmove', move, true); node.removeEventListener('touchend', end, true); node.removeEventListener('touchcancel', end, true); };
   }, []);
+  const trackDrag = (pageX: number) => {
+    const drag = activeDrag.current;
+    if (!drag || !Number.isFinite(pageX)) return;
+    const edge = latest.current.returnEdge;
+    drag.distance = Math.max(-edge, Math.min(edge, pageX - gestureStartX.current));
+    drag.lastMotion = Date.now();
+    if (!drag.tracking) return;
+    setReverse(drag.distance > 0);
+    if (webMotion) webMotion.drag(drag.distance, drag.distance > 0);
+    else turnProgress.setValue(drag.distance / edge);
+  };
+  const cancelDrag = () => {
+    const drag = activeDrag.current;
+    activeDrag.current = null;
+    if (!drag) return;
+    lastDrag.current = Date.now();
+    if (drag.tracking) settleDrag.current();
+  };
   const responder = useRef(PanResponder.create({
     // x0 is populated on grant, after the responder decision. Record touch-down
     // separately so excluding the browser edge never disables ordinary drags.
     onStartShouldSetPanResponderCapture: event => {
+      if (activeDrag.current) return false;
       gestureStartX.current = event.nativeEvent.pageX;
       gestureAxis.current = 'undecided';
       return false;
     },
     onMoveShouldSetPanResponder: (_, gesture) => {
-      if (locked.current || latest.current.deck.loading || latest.current.deck.error || gesture.numberActiveTouches > 1 || !allowsHomeDeckSwipeStart(Platform.OS, gestureStartX.current)) return false;
-      if (gestureAxis.current === 'undecided' && Math.max(Math.abs(gesture.dx), Math.abs(gesture.dy)) >= 8) {
-        if (Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25) gestureAxis.current = 'horizontal';
-        else if (Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.25) gestureAxis.current = 'vertical';
+      if (phaseRef.current === 'shuffle' || latest.current.deck.loading || latest.current.deck.error || gesture.numberActiveTouches > 1 || !allowsHomeDeckSwipeStart(Platform.OS, gestureStartX.current)) return false;
+      if (gestureAxis.current === 'undecided') {
+        gestureAxis.current = deckGestureAxis(gesture.dx, gesture.dy);
       }
       return gestureAxis.current === 'horizontal';
     },
-    onPanResponderGrant: () => { dragged.current = true; webMotion?.stop(); x.stopAnimation(); },
+    onPanResponderGrant: event => {
+      // Swipes during an animation wait for that animation to finish.
+      const tracking = !locked.current && queuedFrame.current === null;
+      activeDrag.current = { tracking, distance: 0, lastMotion: 0 };
+      if (tracking) {
+        if (!webMotion) turnProgress.setValue(0);
+        phaseRef.current = 'dragging';
+        setPhase('dragging');
+      }
+      trackDrag(event.nativeEvent.pageX);
+    },
+    onPanResponderStart: (_, gesture) => { if (gesture.numberActiveTouches > 1) cancelDrag(); },
     onPanResponderMove: (_, gesture) => {
-      if (locked.current) return;
-      lastMotion.current = Date.now();
-      const displacement = gesture.moveX - gestureStartX.current;
-      setDirection(displacement < 0 ? -1 : 1);
-      dragDistance.current = displacement;
-      if (webMotion) webMotion.drag(displacement, displacement > 0); else x.setValue(displacement);
+      if (gesture.numberActiveTouches > 1) cancelDrag();
+      else trackDrag(gesture.moveX);
     },
     onPanResponderRelease: (_, gesture) => {
+      const drag = activeDrag.current;
+      activeDrag.current = null;
+      if (!drag) return;
       lastDrag.current = Date.now();
       // PanResponder retains the last sampled velocity while the finger rests.
-      const velocity = Date.now() - lastMotion.current < 80 ? gesture.vx : 0;
-      const displacement = dragDistance.current;
-      if (Math.abs(displacement) >= latest.current.cardWidth * 0.18 || (Math.abs(velocity) > 0.5 && Math.abs(displacement) >= 12)) {
-        const step = displacement < 0 ? 1 : -1;
-        navigation.current(step, velocity);
+      const velocity = Date.now() - drag.lastMotion < 80 ? gesture.vx : 0;
+      const displacement = drag.distance;
+      const flicked = Math.abs(velocity) > 0.5 && velocity * displacement > 0 && Math.abs(displacement) >= 12;
+      if (Math.abs(displacement) >= latest.current.cardWidth * 0.18 || flicked) {
+        navigation.current(displacement < 0 ? 1 : -1, velocity, drag.tracking ? displacement : 0);
         return;
       }
-      if (latest.current.reduced) { reset(); return; }
-      if (webMotion) { webMotion.animate(0, 260, reset, true); return; }
-      animation.current = Animated.spring(x, { toValue: 0, stiffness: 240, damping: 28, mass: 0.8, useNativeDriver: driver });
-      animation.current.start(({ finished }) => { if (finished) reset(); });
+      if (drag.tracking) settleDrag.current();
     },
-    onPanResponderTerminate: () => {
-      lastDrag.current = Date.now();
-      if (webMotion) { webMotion.animate(0, 260, reset, true); return; }
-      animation.current = Animated.spring(x, { toValue: 0, stiffness: 240, damping: 28, useNativeDriver: driver });
-      animation.current.start(({ finished }) => { if (finished) reset(); });
-    },
+    onPanResponderTerminate: cancelDrag,
     // Once a horizontal drag wins, keep it until release; vertical gestures
     // are never claimed, so the parent ScrollView can still scroll normally.
-    onPanResponderTerminationRequest: () => gestureAxis.current !== 'horizontal' && !locked.current,
+    onPanResponderTerminationRequest: () => !activeDrag.current || gestureAxis.current !== 'horizontal',
   })).current;
   const shuffle = (filter?: DiscoveryFilter) => {
     if (deck.loading || (deck.error && !filter)) return;
     if (locked.current && phaseRef.current === 'shuffle') { if (!filter) queuedShuffle.current = true; return; }
-    if (locked.current || dragged.current) {
+    if (locked.current || activeDrag.current || queuedFrame.current !== null) {
+      activeDrag.current = null;
       queuedMoves.current = [];
       if (queuedFrame.current !== null) { cancelAnimationFrame(queuedFrame.current); queuedFrame.current = null; }
-      finish.current = null;
-      animation.current?.stop();
-      webMotion?.stop();
-      reset();
+      reset(true);
     }
     return new Promise<void>(onComplete => {
       locked.current = true;
@@ -304,7 +375,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   shuffleRef.current = shuffle;
   useImperativeHandle(refreshRef, () => shuffle);
   const open = () => {
-    if (!current || locked.current || dragged.current || Date.now() - lastDrag.current < 350) return;
+    if (!current || locked.current || queuedFrame.current !== null || activeDrag.current || Date.now() - lastDrag.current < 350) return;
     onOpenCard?.();
     if (current.type === 'cover') {
       const { group } = current;
@@ -320,15 +391,19 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     const slot = HOME_DECK_LAST - index;
     return { slot, depth: (slot - deck.cursor + HOME_DECK_SIZE) % HOME_DECK_SIZE, item: deck.items[slot] };
   });
-  const nativePose = (depth: number) => {
-    const edge = deckReturnEdge(cardWidth) * (returning ? 1 : -1);
-    const start = deckPose(depth, 0, cardWidth, returning);
-    const extracted = deckPose(depth, edge, cardWidth, returning);
-    const settled = deckPose(depth, edge, cardWidth, returning, 1);
-    const pull = x.interpolate({ inputRange: returning ? [0, edge] : [edge, 0], outputRange: returning ? [0, 1] : [1, 0], extrapolate: 'clamp' });
-    const value = (key: keyof typeof start) => Animated.add(start[key], Animated.add(Animated.multiply(pull, extracted[key] - start[key]), Animated.multiply(lift, settled[key] - extracted[key])));
-    return { opacity: value('opacity'), transform: [{ translateX: value('x') }, { translateY: value('y') }, { rotate: value('angle').interpolate({ inputRange: [-15, 15], outputRange: ['-15deg', '15deg'] }) }, { scale: value('scale') }] };
-  };
+  const nativePoses = useMemo(() => {
+    if (webMotion) return [];
+    return Array.from({ length: HOME_DECK_SIZE }, (_, depth) => {
+      const { stops, poses } = deckTurnFrames(depth, cardWidth, returnEdge);
+      const value = (key: keyof typeof poses[number]) => turnProgress.interpolate({
+        inputRange: stops, outputRange: poses.map(pose => pose[key]), extrapolate: 'clamp',
+      });
+      const rotate = turnProgress.interpolate({
+        inputRange: stops, outputRange: poses.map(pose => `${pose.angle}deg`), extrapolate: 'clamp',
+      });
+      return { transform: [{ translateX: value('x') }, { translateY: value('y') }, { rotate }, { scale: value('scale') }] };
+    });
+  }, [cardWidth, returnEdge, turnProgress, webMotion]);
   return <View ref={root} style={fillViewport && styles.fillViewport} testID="home-recommendation-deck" tabIndex={0} aria-label="おすすめのカードデッキ。左右にスワイプ、または矢印キーでカードをめくる。ホームの先頭で下に引いてシャッフル" aria-busy={busy || deck.loading} accessibilityState={{ busy: busy || deck.loading }}
     {...(Platform.OS === 'web' ? { onKeyDown: (event: any) => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); root.current?.focus(); navigate(event.key === 'ArrowLeft' ? -1 : 1); } } } : {})}>
     <View testID="home-deck-actions" style={styles.actions}>
@@ -338,23 +413,24 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
         icon={<Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}><DiscoveryControlIcon name="refresh" color={HOME_DECK_CONTROL_GOLD} size={22} /></Animated.View>} />
       <View testID="home-deck-actions-outline" pointerEvents="none" style={styles.actionOutline} />
     </View>
-    <View ref={stage} testID="home-deck-stage" style={[styles.stage, { height: cardHeight + 30 }]}>
+    <View ref={stage} {...responder.panHandlers} testID="home-deck-stage" style={[styles.stage, webGesture, { height: cardHeight + 30 }]}>
       {deck.error ? <View style={styles.empty}><Text style={styles.emptyTitle}>この種類のデッキを用意できませんでした</Text><Pressable accessibilityRole="button" onPress={deck.retry} style={styles.retry}><Text style={styles.subtitle}>もう一度読み込む →</Text></Pressable></View>
         : layers.map(({ slot, depth, item }) => {
           const front = depth === 0;
           const showPaper = phase !== 'shuffle' && (returning ? !front && depth !== HOME_DECK_LAST : depth > 1);
           const rest = deckPose(depth, 0, cardWidth);
-          // Web motion owns these transforms. React must not overwrite a drag
-          // when the phase or gesture direction changes.
-          const pose = webMotion || turnCommitted ? { opacity: rest.opacity, transform: [{ translateX: rest.x }, { translateY: rest.y }, { rotate: `${rest.angle}deg` }, { scale: rest.scale }] } : phase === 'shuffle' ? {
+          // A reused card gets numeric resting coordinates at the cursor handoff,
+          // so it cannot inherit the previous depth's animated position.
+          const pose = !webMotion && phase === 'shuffle' ? {
             opacity: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].opacity }),
             transform: [{ translateX: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].x }) }, { translateY: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].y }) }, { rotate: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].angle.map(value => `${value}deg`) }) }, { scale: mix.interpolate({ inputRange: shuffleFrames[depth].stops, outputRange: shuffleFrames[depth].scale }) }],
-          } : nativePose(depth);
+          } : !webMotion && renderTurn ? nativePoses[depth]
+            : { transform: [{ translateX: rest.x }, { translateY: rest.y }, { rotate: `${rest.angle}deg` }, { scale: rest.scale }] };
           return <Animated.View key={slot} nativeID={`home-deck-slot-${depth}`} ref={node => webMotion?.slot(depth, node)} testID={front ? 'home-deck-front' : 'home-deck-layer'} pointerEvents={front && !busy ? 'auto' : 'none'} aria-hidden={!front} accessibilityElementsHidden={!front} importantForAccessibility={!front ? 'no-hide-descendants' : 'auto'}
-            style={[styles.slot, { width: cardWidth, zIndex: returnRaised && !turnCommitted && (returning ? depth === HOME_DECK_LAST : front) ? (returning ? HOME_DECK_SIZE + 1 : 0) : HOME_DECK_SIZE - depth }, pose]}>
-            <View style={styles.flipFace}>
+            style={[styles.slot, { width: cardWidth, zIndex: deckLayerOrder(depth, returning, returnRaised && !turnCommitted) }, pose]}>
+            <View style={[styles.flipFace, (front || (returning && depth === HOME_DECK_LAST)) && faceShadow]}>
               {item ? <>
-                <DiscoveryFace key={homeDeckCardKey(item)} item={item} width={cardWidth} height={cardHeight} compact={night && !desktop} active={front} visible={!showPaper} disabled={busy} onPress={open} panHandlers={front ? responder.panHandlers : {}} onTouch={() => { if (!locked.current) dragged.current = false; }} />
+                <DiscoveryFace key={homeDeckCardKey(item)} item={item} width={cardWidth} height={cardHeight} compact={night && !desktop} active={front} visible={!showPaper} disabled={busy} onPress={open} />
                 {showPaper ? <View testID="home-deck-paper" style={[StyleSheet.absoluteFill, styles.card, styles.paper, { borderColor: cardAccent(item) }]}>
                   <View style={[styles.paperEdge, { backgroundColor: cardAccent(item) }]} /><View style={[styles.paperEdge, styles.paperEdgeRight, { backgroundColor: cardAccent(item) }]} />
                 </View> : null}
@@ -365,7 +441,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   </View>;
 }
 
-function DiscoveryFace({ item, width, height, compact, active, visible, disabled, onPress, panHandlers, onTouch }: { item: HomeDeckCard; width: number; height: number; compact: boolean; active: boolean; visible: boolean; disabled: boolean; onPress: () => void; panHandlers: object; onTouch: () => void }) {
+function DiscoveryFace({ item, width, height, compact, active, visible, disabled, onPress }: { item: HomeDeckCard; width: number; height: number; compact: boolean; active: boolean; visible: boolean; disabled: boolean; onPress: () => void }) {
   const { savedIds, savedTheoryIds, toggleSaved, toggleSavedTheory } = useAppState();
   const [failedSource, setFailedSource] = useState<string | number>();
   const [focused, setFocused] = useState(false);
@@ -384,9 +460,9 @@ function DiscoveryFace({ item, width, height, compact, active, visible, disabled
   const linkLabel = cover ? `${cover.group.name}の${cover.group.type === 'theory' ? '理論一覧' : '人物像ページ'}を開く` : `${title}を読む`;
   const image = useMemo(() => imageFor(item), [item]);
   const imageKey = typeof image.source === 'number' ? image.source : image.source.uri;
-  return <View {...panHandlers} testID={cover && active ? 'home-deck-cover' : undefined} onTouchStart={onTouch} style={[styles.card, webGesture, { width, height }, !visible && styles.hiddenFace, active && focused && styles.focused]}>
+  return <View testID={cover && active ? 'home-deck-cover' : undefined} style={[styles.card, { width, height }, !visible && styles.hiddenFace, active && focused && styles.focused]}>
     <View pointerEvents="none" accessible={false} style={styles.innerFrame} />
-    <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link" accessibilityLabel={linkLabel} disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={({ pressed }) => [styles.cardLink, compact && styles.compactCardLink, pressed && { opacity: 0.88 }]}>
+    <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link" accessibilityLabel={linkLabel} disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={[styles.cardLink, compact && styles.compactCardLink]}>
       <View style={styles.cardTop}><Text style={[styles.badge, { backgroundColor: accent }]}>{label}</Text><Text testID={active ? 'home-deck-context' : undefined} numberOfLines={1} accessibilityLabel={`${theoretical ? '理論分類' : '人物像'}：${context}`} style={styles.cardKind}>{context}</Text></View>
       {cover ? null : <Text testID={active ? 'home-deck-number' : undefined} style={styles.cardNumber}>{theoretical ? getTheoryDisplayId(content.card) : getTechniqueDisplayId(content.card)}</Text>}
       {isQuote
@@ -432,9 +508,9 @@ const styles = StyleSheet.create({
   paper: { backgroundColor: '#F8F1E5' },
   hiddenFace: { opacity: 0 },
   subtitle: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 20, color: colors.white, marginTop: 3 },
-  flipFace: { borderRadius: 20, ...faceShadow },
+  flipFace: { borderRadius: 20, backgroundColor: cardPaper },
   stage: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8, zIndex: 1 }, slot: { position: 'absolute', top: 8, borderRadius: 20 },
-  card: { borderRadius: 20, backgroundColor: '#FFF9F0', borderWidth: 1, borderColor: '#CDB98F', overflow: 'hidden' },
+  card: { borderRadius: 20, backgroundColor: cardPaper, borderWidth: 1, borderColor: '#CDB98F', overflow: 'hidden' },
   innerFrame: { position: 'absolute', top: 4, left: 4, right: 4, bottom: 4, borderWidth: 1, borderColor: '#D8C7A4', borderRadius: 16 },
   cardLink: { flex: 1, padding: 17, paddingTop: 15 },
   cardTop: { flexDirection: 'row', alignItems: 'center', minHeight: 24, paddingRight: 30 }, badge: { color: '#FFFFFF', fontFamily: fonts.serif, fontSize: 12, lineHeight: 20, paddingHorizontal: 12, paddingVertical: 1, borderRadius: 12, overflow: 'hidden' },

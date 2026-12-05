@@ -32,10 +32,14 @@ export function generateStaticParams() {
 }
 
 export default function TheoryDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <TheoryDetailContent key={id} id={id} />;
+}
+
+function TheoryDetailContent({ id, preview = false }: { id: string; preview?: boolean }) {
   'use no memo';
   // The catalogue is updated outside React. Preserve catalogRevision in the
   // explicit useMemo below; compiler inference otherwise drops that dependency.
-  const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { width } = useHydratedWindowDimensions();
   const compact = width > 0 && width < 700;
@@ -53,11 +57,11 @@ export default function TheoryDetailScreen() {
   const effectiveAccess = accessState === 'paid' ? 'paid' : accessState === 'free' ? 'free' : 'guest';
 
   useEffect(() => {
-    if (theory && canReadTheory(effectiveAccess, theory.tagId)) {
+    if (!preview && theory && canReadTheory(effectiveAccess, theory.tagId)) {
       addHistory(theory.tagId);
       void recordContentEvent('theory', theory.tagId, 'view').catch(() => undefined);
     }
-  }, [addHistory, effectiveAccess, theory]);
+  }, [addHistory, effectiveAccess, preview, theory]);
 
   if (isRetiredTheoryId(id)) return <Screen style={detailStyles.screen} contentContainerStyle={styles.screenContent}><EmptyState title={RETIRED_THEORY_TITLE} description="この知識は編集方針の見直しにより公開を終了しました。保存・閲覧履歴の記録は保持されています。" /></Screen>;
   if (!theory) {
@@ -91,32 +95,26 @@ export default function TheoryDetailScreen() {
     if (currentIndex < 0 || !next || next.tagId === theory.tagId) return;
     return {
       path: `/theory/${next.tagId}`,
-      open: () => router.replace({ pathname: '/theory/[id]', params: { id: next.tagId } }),
-      preview: canReadTheory(effectiveAccess, next.tagId) && !isLockedTheoryShell(next) && !isRetiredTheoryId(next.tagId) ? (
-        <Screen scroll={false} style={[detailStyles.screen, styles.preview]}>
-          <View style={[styles.readingInset, styles.introContent, styles.fixedIntro, styles.preview]}>
-            <View style={styles.article}><TheoryHeading theory={next} compact={compact} preview /></View>
-          </View>
-          <View style={styles.readingInset}><View style={styles.article}><TheorySummary theory={next} preview /></View></View>
-        </Screen>
-      ) : null,
+      open: () => router.setParams({ id: next.tagId }),
+      preview: canReadTheory(effectiveAccess, next.tagId) && !isLockedTheoryShell(next) && !isRetiredTheoryId(next.tagId)
+        ? <TheoryDetailContent id={next.tagId} preview /> : null,
     };
   };
-  const previous = adjacentTheory(-1);
-  const next = adjacentTheory(1);
+  const previous = preview ? undefined : adjacentTheory(-1);
+  const next = preview ? undefined : adjacentTheory(1);
 
   return (
     <Screen scroll={false} style={detailStyles.screen}>
-      <ScrollView ref={introScrollRef} testID="theory-fixed-intro" style={styles.fixedIntro}
+      <ScrollView ref={introScrollRef} testID={preview ? undefined : "theory-fixed-intro"} style={styles.fixedIntro}
         contentContainerStyle={[styles.readingInset, styles.introContent]} showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never">
         <DetailSwipe style={styles.article} previous={previous} next={next}>
-          <TheoryHeading theory={theory} compact={compact} />
+          <TheoryHeading theory={theory} compact={compact} preview={preview} />
         </DetailSwipe>
       </ScrollView>
-      <PageScroll rememberOnTabSwitch ref={scrollRef} testID="theory-detail-scroll" style={styles.scrollingBody}
+      <PageScroll rememberOnTabSwitch={!preview} ref={scrollRef} testID={preview ? undefined : "theory-detail-scroll"} style={styles.scrollingBody}
         contentContainerStyle={[styles.readingInset, styles.bodyContent]} keyboardShouldPersistTaps="handled">
         <DetailSwipe style={styles.article} previous={previous} next={next}>
-          <TheorySummary theory={theory} />
+          <TheorySummary theory={theory} preview={preview} />
 
           <View style={styles.sections}>
             <RelatedContentSection
@@ -235,7 +233,6 @@ function TheoryInformation({ theory, compact }: { theory: TheoryCard; compact: b
 }
 
 const styles = StyleSheet.create({
-  preview: { overflow: 'hidden' },
   screenContent: { width: '100%', maxWidth: 1480, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 12, paddingBottom: 132 },
   readingInset: { width: '100%', maxWidth: 1480, alignSelf: 'center', paddingHorizontal: 22 },
   introContent: { paddingTop: 12 },

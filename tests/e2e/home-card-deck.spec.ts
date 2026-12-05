@@ -141,7 +141,7 @@ test('ドラッグ追従・閾値未満のスプリング・前後スワイプ�
   await page.mouse.move(box.x + box.width * 0.8, box.y + 100);
   await page.mouse.down();
   await page.mouse.move(box.x + 35, box.y + 105, { steps: 14 });
-  await page.screenshot({ path: 'release-evidence/home-discovery/drag-390.png' });
+  await page.screenshot({ path: test.info().outputPath('drag-390.png') });
   await page.mouse.up();
   await ready(page);
   await expect.poll(() => label(page)).not.toBe(original);

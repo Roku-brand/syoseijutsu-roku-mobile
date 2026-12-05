@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { FeatureVisual } from './feature-visual';
 import { Linking, Platform, Pressable, StyleSheet, View, type TextStyle } from 'react-native';
 import { EditorialByline } from '@/components/editorial-guide';
@@ -11,9 +11,6 @@ import { AppText } from '@/components/ui';
 import { colors, fonts } from '@/constants/theme';
 import { type FeatureArticle } from '@/data/features';
 import { techniqueById, theoryById } from '@/data/catalog';
-import { useAccess } from '@/access/access-state';
-import { resolveTechniqueId } from '@/data/technique-identity';
-import { resolveTheoryIds } from '@/data/theory-taxonomy';
 import { APP_ROUTES, featureRoute, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 
@@ -39,7 +36,6 @@ export function FeatureBody({ body, title, onNavigateSection }: { body: string; 
 }
 export function FeatureArticleContent({ article, preview = false, others = [], characters, onNavigateSection }: { article: FeatureArticle; preview?: boolean; others?: FeatureArticle[]; characters?: EditorialCharacter[]; onNavigateSection?: (section: View) => void }) {
   const router = useRouter();
-  const { catalogRevision } = useAccess();
   const publicCharacters = useEditorialCharacters(!characters);
   const character = (characters ?? publicCharacters.characters).find(item => item.id === article.editorial_character_id && item.status === 'published');
   const relatedFeatures = article.related_feature_ids.map(id => others.find(item => item.id === id && item.id !== article.id && item.status === 'published')).filter((item): item is FeatureArticle => Boolean(item));
@@ -53,10 +49,8 @@ export function FeatureArticleContent({ article, preview = false, others = [], c
   const subtitleStyle = width < 365 ? styles.guidelineSubtitleNarrow : styles.guidelineSubtitle;
   const shortArticle = article.series_id === GENERATIONAL_CONCERNS;
   const classification = shortArticle ? lifeStageLabel(article.life_stage) : article.category_id ? featureCategoryLabel(article.category_id) : null;
-  const techniques = useMemo(() => [...new Set(article.related_technique_ids.map(resolveTechniqueId))]
-    .map(id => techniqueById.get(id)).filter(item => item && item.title !== '完全版の処世術'), [article.related_technique_ids, catalogRevision]);
-  const theories = useMemo(() => resolveTheoryIds(article.related_theory_ids)
-    .map(id => theoryById.get(id)).filter(item => item && item.title !== '完全版の理論'), [article.related_theory_ids, catalogRevision]);
+  const techniques = article.related_technique_ids.map(id => techniqueById.get(id)).filter(item => item && item.title !== '完全版の処世術');
+  const theories = article.related_theory_ids.map(id => theoryById.get(id)).filter(item => item && item.title !== '完全版の理論');
   return <View style={styles.article} testID="feature-article">
     <View style={styles.articleHeader}>
       {classification ? <AppText style={styles.category}>{classification}</AppText> : null}
@@ -88,5 +82,5 @@ const styles = StyleSheet.create({
   chapter: { minHeight: 44, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   chapterText: { flex: 1, color: colors.inkSoft, fontSize: 14, lineHeight: 24 },
   category: { color: colors.goldDeep, fontSize: 13, lineHeight: 23 }, knowledgeHeading: { marginTop: 46, fontFamily: fonts.serif, fontSize: 25, lineHeight: 38 }, reference: { marginBottom: 16, gap: 6 }, referenceNote: { color: colors.muted, fontSize: 13, lineHeight: 24 },
-  article: { width: '100%', maxWidth: 1120, alignSelf: 'center', paddingBottom: 36 }, articleHeader: { alignItems: 'center', paddingTop: 30, paddingBottom: 28, gap: 20 }, articleTitle: { maxWidth: 890, fontFamily: fonts.serif, color: colors.ink, fontSize: 42, lineHeight: 64, textAlign: 'center', ...(Platform.OS === 'web' ? { textWrap: 'balance', lineBreak: 'strict' } as TextStyle : {}) }, articleTitleCompact: { fontSize: 28, lineHeight: 44 }, lead: { maxWidth: 780, fontFamily: fonts.serif, fontSize: 16, lineHeight: 30, color: colors.inkSoft, textAlign: 'center' }, articleImage: { width: '100%', aspectRatio: 2.2, borderRadius: 16, backgroundColor: colors.line }, articleImageCompact: { aspectRatio: 1.5, borderRadius: 10 }, readingColumn: { width: '100%', maxWidth: 740, alignSelf: 'center', marginTop: 36 }, body: { gap: 22 }, paragraph: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 34, color: colors.ink, letterSpacing: 0.25 }, bold: { fontWeight: '700' }, headingBlock: { borderLeftWidth: 1, borderLeftColor: colors.gold, paddingLeft: 18, paddingVertical: 4, marginTop: 22 }, heading: { fontFamily: fonts.serif, fontSize: 24, lineHeight: 40, color: colors.ink }, subheading: { fontSize: 20, lineHeight: 34 }, list: { gap: 8 }, listRow: { flexDirection: 'row', gap: 12 }, bullet: { color: colors.gold, fontSize: 20, lineHeight: 34 }, listText: { flex: 1 }, quote: { borderLeftWidth: 2, borderLeftColor: colors.gold, paddingLeft: 18 }, related: { marginTop: 46, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 24 }, relatedHeading: { fontFamily: fonts.serif, fontSize: 23, lineHeight: 34, marginBottom: 16 }, relatedRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line }, relatedTitle: { flex: 1, fontFamily: fonts.serif, fontSize: 16, lineHeight: 27 }, arrow: { color: colors.gold, fontSize: 15 }, back: { marginTop: 30, paddingVertical: 12, minHeight: 44 }, bookmark: { minHeight: 44, flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 6 }, bookmarkText: { color: colors.gold, fontSize: 23 }, bookmarkLabel: { color: colors.gold, fontSize: 12 }, saved: { fontWeight: '700' },
+  article: { width: '100%', maxWidth: 1120, alignSelf: 'center', paddingBottom: 36 }, articleHeader: { alignItems: 'center', paddingTop: 30, paddingBottom: 28, gap: 20 }, articleTitle: { maxWidth: 890, fontFamily: fonts.serif, color: colors.ink, fontSize: 42, lineHeight: 64, textAlign: 'center', ...(Platform.OS === 'web' ? { textWrap: 'balance', lineBreak: 'strict' } as TextStyle : {}) }, articleTitleCompact: { fontSize: 28, lineHeight: 44 }, lead: { maxWidth: 780, fontFamily: fonts.serif, fontSize: 16, lineHeight: 30, color: colors.inkSoft, textAlign: 'center' }, articleImage: { width: '100%', aspectRatio: 16 / 9, borderRadius: 16, backgroundColor: colors.line }, articleImageCompact: { borderRadius: 10 }, readingColumn: { width: '100%', maxWidth: 740, alignSelf: 'center', marginTop: 36 }, body: { gap: 22 }, paragraph: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 34, color: colors.ink, letterSpacing: 0.25 }, bold: { fontWeight: '700' }, headingBlock: { borderLeftWidth: 1, borderLeftColor: colors.gold, paddingLeft: 18, paddingVertical: 4, marginTop: 22 }, heading: { fontFamily: fonts.serif, fontSize: 24, lineHeight: 40, color: colors.ink }, subheading: { fontSize: 20, lineHeight: 34 }, list: { gap: 8 }, listRow: { flexDirection: 'row', gap: 12 }, bullet: { color: colors.gold, fontSize: 20, lineHeight: 34 }, listText: { flex: 1 }, quote: { borderLeftWidth: 2, borderLeftColor: colors.gold, paddingLeft: 18 }, related: { marginTop: 46, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 24 }, relatedHeading: { fontFamily: fonts.serif, fontSize: 23, lineHeight: 34, marginBottom: 16 }, relatedRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line }, relatedTitle: { flex: 1, fontFamily: fonts.serif, fontSize: 16, lineHeight: 27 }, arrow: { color: colors.gold, fontSize: 15 }, back: { marginTop: 30, paddingVertical: 12, minHeight: 44 }, bookmark: { minHeight: 44, flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 6 }, bookmarkText: { color: colors.gold, fontSize: 23 }, bookmarkLabel: { color: colors.gold, fontSize: 12 }, saved: { fontWeight: '700' },
 });

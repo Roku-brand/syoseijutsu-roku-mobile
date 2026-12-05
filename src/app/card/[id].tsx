@@ -38,13 +38,17 @@ export function generateStaticParams() {
 }
 
 export default function CardDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <CardDetailContent key={id} id={id} />;
+}
+
+function CardDetailContent({ id, preview = false }: { id: string; preview?: boolean }) {
   'use no memo';
   const router = useRouter();
   const [tab, setTab] = useState<DetailTab>('explanation');
   const introScrollRef = useRef<ScrollView>(null);
   const scrollRef = useRef<ScrollView>(null);
   const fade = useRef(new Animated.Value(1)).current;
-  const { id } = useLocalSearchParams<{ id: string }>();
   const canonicalId = resolveTechniqueId(id);
   const { addHistory } = useAppState();
   const { accessState, catalogRevision } = useAccess();
@@ -52,11 +56,11 @@ export default function CardDetailScreen() {
   const effectiveAccess = accessState === 'paid' ? 'paid' : accessState === 'free' ? 'free' : 'guest';
 
   useEffect(() => {
-    if (card && canReadTechnique(effectiveAccess, card.id)) {
+    if (!preview && card && canReadTechnique(effectiveAccess, card.id)) {
       addHistory(card.id);
       void recordContentEvent('technique', card.id, 'view').catch(() => undefined);
     }
-  }, [addHistory, card, effectiveAccess]);
+  }, [addHistory, card, effectiveAccess, preview]);
 
   useEffect(() => {
     setTab('explanation');
@@ -121,12 +125,12 @@ export default function CardDetailScreen() {
     if (currentIndex < 0 || !next || next.id === card.id) return;
     return {
       path: `/card/${next.id}`,
-      open: () => router.replace({ pathname: '/card/[id]', params: { id: next.id } }),
-      preview: canReadTechnique(effectiveAccess, next.id) ? <TechniquePagePreview card={next} /> : null,
+      open: () => router.setParams({ id: next.id }),
+      preview: canReadTechnique(effectiveAccess, next.id) ? <CardDetailContent id={next.id} preview /> : null,
     };
   };
-  const previous = adjacentCard(-1);
-  const next = adjacentCard(1);
+  const previous = preview ? undefined : adjacentCard(-1);
+  const next = preview ? undefined : adjacentCard(1);
 
   return (
     <Screen scroll={false} style={detailStyles.screen}>
@@ -139,19 +143,19 @@ export default function CardDetailScreen() {
         overScrollMode="never"
       >
         <DetailSwipe style={styles.article} previous={previous} next={next}>
-          <TechniqueHeading card={card} />
+          <TechniqueHeading card={card} preview={preview} />
         </DetailSwipe>
       </ScrollView>
       <PageScroll
-        rememberOnTabSwitch
+        rememberOnTabSwitch={!preview}
         ref={scrollRef}
         style={styles.scrollingBody}
         contentContainerStyle={[styles.readingInset, styles.bodyContent]}
         keyboardShouldPersistTaps="handled"
-        testID="technique-detail-scroll"
+        testID={preview ? undefined : "technique-detail-scroll"}
       >
         <DetailSwipe style={styles.article} previous={previous} next={next}>
-          <TechniqueEssence card={card} essence={essence} />
+          <TechniqueEssence card={card} essence={essence} preview={preview} />
           <TechniqueTabs tab={tab} onSelect={selectTab} />
           <Animated.View style={{ opacity: fade }}>
           {tab === 'explanation' && <TechniqueExplanation paragraphs={explanation.body} />}
@@ -232,24 +236,6 @@ export default function CardDetailScreen() {
           </Animated.View>
         </DetailSwipe>
       </PageScroll>
-    </Screen>
-  );
-}
-
-function TechniquePagePreview({ card }: { card: TechniqueCard }) {
-  const explanation = splitExplanation(card.explanation, card.subtitle);
-  return (
-    <Screen scroll={false} style={[detailStyles.screen, styles.preview]}>
-      <View style={[styles.readingInset, styles.introContent]}>
-        <View style={styles.article}><TechniqueHeading card={card} preview /></View>
-      </View>
-      <View style={[styles.readingInset, styles.bodyContent]}>
-        <View style={styles.article}>
-          <TechniqueEssence card={card} essence={card.essence ?? explanation.lead} preview />
-          <TechniqueTabs tab="explanation" />
-          <TechniqueExplanation paragraphs={explanation.body} />
-        </View>
-      </View>
     </Screen>
   );
 }
@@ -369,7 +355,6 @@ function ArticleSection({
 }
 
 const styles = StyleSheet.create({
-  preview: { overflow: 'hidden' },
   readingInset: {
     width: '100%',
     maxWidth: 1420,

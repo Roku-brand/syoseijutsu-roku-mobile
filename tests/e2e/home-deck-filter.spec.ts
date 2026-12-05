@@ -105,12 +105,14 @@ for (const width of [375, 1440]) {
       const group = JSON.parse((await read(page)).groupId) as [string, string, string];
       await expect(page.getByTestId('home-deck-cover')).toBeVisible();
       await expect(page.getByTestId('home-deck-title')).toHaveAttribute('aria-label', / 5選$/);
+      if (key === 'theory') await expect(page.getByTestId('home-recommendation-card').getByText('理論', { exact: true })).toHaveCSS('background-color', 'rgb(65, 70, 73)');
       await turnDeck(page);
       await ready(page);
       const contexts = new Set<string>();
       for (let card = 0; card < 5; card++) {
         const active = page.getByTestId('home-recommendation-card');
         if (key !== 'all') await expect(active.getByText(name, { exact: true })).toBeVisible();
+        if (key === 'theory') await expect(active.getByText('理論', { exact: true })).toHaveCSS('background-color', 'rgb(65, 70, 73)');
         const context = active.getByTestId('home-deck-context');
         const contextLabel = await context.getAttribute('aria-label');
         expect(contextLabel).toMatch(/^(人物像|理論分類)：.+/);
@@ -213,7 +215,7 @@ test('順送りはカードを左へ引き出して最下段へ差し込み、�
   await expect(page.getByTestId('home-discovery-refresh')).toHaveCSS('opacity', '1');
   await expect(page.getByTestId('home-deck-filter')).toHaveCSS('opacity', '1');
   await expect(page.getByTestId('home-deck-filter')).toBeDisabled();
-  await page.screenshot({ path: 'release-evidence/home-filter/tuck-under.png' });
+  await page.screenshot({ path: test.info().outputPath('tuck-under.png') });
   await page.evaluate(() => { for (const animation of document.getAnimations()) animation.play(); });
   await ready(page);
   await expect(page.getByTestId('home-recommendation-card')).not.toHaveAttribute('aria-label', first!);
@@ -229,7 +231,7 @@ test('順送りはカードを左へ引き出して最下段へ差し込み、�
   await expect(page.getByTestId('home-deck-filter')).toContainText('仕事術');
   await expect(page.getByTestId('home-recommendation-card').getByText('仕事術', { exact: true })).toBeVisible();
   await page.getByTestId('home-recommendation-card').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: 'release-evidence/home-filter/selected-work-390.png' });
+  await page.screenshot({ path: test.info().outputPath('selected-work-390.png') });
 });
 
 test('CMS追加カードは遅れて読み込まれても順序と位置を復元し、一時的な通信失敗で消さない', async ({ page }) => {
