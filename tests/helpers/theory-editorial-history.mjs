@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../docs/content/${name}`, import.meta.url), 'utf8'));
+const knowledgePairs = new Set(read('related-knowledge-review-20261204.json').theoryPairs.map(row => [row.sourceId, row.targetId].sort().join('/')));
+export function theoryLinksBeforeKnowledgeReview(theory, baseline) {
+  return theory.relatedTheoryIds.filter(id => baseline?.relatedTheoryIds.includes(id) || !knowledgePairs.has([theory.tagId, id].sort().join('/')));
+}
 // Compose reviewed revisions so historical tests still check the original
 // baseline, and compare current content with the latest approved explanation.
 export const summaryReviews = new Map(read('theory-summary-review-20261019.json').changes.map(row => [row.id, row]));

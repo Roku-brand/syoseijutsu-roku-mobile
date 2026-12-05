@@ -13,6 +13,7 @@ const retired=new Set(read('src/data/generated/retired-theory-ids.json'));
 const workChanges=read('docs/content/work-theory-link-review-20261015.json');
 const byId = new Map(cards.map(t => [t.tagId, t]));
 const freeQuotations = new Set(read('docs/content/free-quotations-20261201.json').map(row => row.id));
+const knowledgeReview = new Map(read('docs/content/related-knowledge-review-20261204.json').techniques.map(row => [row.id, row]));
 
 test('coverage expands named gaps with distinct concepts and full sources', () => {
   assert.equal(cards.length, read('src/data/content-scope.json').complete.theories);
@@ -102,7 +103,12 @@ test('new theory relationships stay reciprocal and technique removals require an
   const comprehensive = read('src/data/generated/comprehensive-theory-links.json');
   const beforeTechniques = canonicalBefore.techniques.filter(t=>t.status==='published').map(t=>({id:t.id,relatedTheoryIds:t.theory_ids}));
   const reviews = read('docs/content/content-network-review-20261016.json').techniques;
-  const reviewedRemoval = (techniqueId,theoryId) => {const r=reviews.find(r=>r.id===techniqueId);return r && r.rationale && r.before.theoryIds.includes(theoryId) && ![...r.primary,...r.supplementary].includes(theoryId);};
+  const reviewedRemoval = (techniqueId,theoryId) => {
+    const current = knowledgeReview.get(techniqueId);
+    if (current?.reason && current.remove.includes(theoryId)) return true;
+    const r = reviews.find(row=>row.id===techniqueId);
+    return r && r.rationale && r.before.theoryIds.includes(theoryId) && ![...r.primary,...r.supplementary].includes(theoryId);
+  };
   for (const old of beforeTechniques) {
     const t = techniques.find(t => t.id === old.id);
     for (const id of (old.relatedTheoryIds ?? old.theoryTagIds ?? []).filter(id=>!retired.has(id)&&!workChanges.find(c=>c.id===old.id)?.remove?.includes(id)&&!reviewedRemoval(old.id,id))) assert.ok(t.relatedTheoryIds.includes(id), `${old.id}/${id}`);

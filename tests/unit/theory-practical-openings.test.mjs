@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { unchangedFieldsHash } from '../../scripts/apply-practical-theory-openings.mjs';
-import { catalogReviews, removedTheoryIds, summaryReviews, taxonomyBeforeMaximMoves, titleReviews as latestTitleReviews } from '../helpers/theory-editorial-history.mjs';
+import { catalogReviews, removedTheoryIds, summaryReviews, taxonomyBeforeMaximMoves, theoryLinksBeforeKnowledgeReview, titleReviews as latestTitleReviews } from '../helpers/theory-editorial-history.mjs';
 
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const review = readJson('docs/content/theory-practical-review-20261021.json');
@@ -25,7 +25,8 @@ const freeQuotations = new Set(readJson('docs/content/free-quotations-20261201.j
 test('945 explanations match review; identity, access, links, provenance and approved quotation text are preserved', () => {
   assert.equal(review.changes.length, 945);
   assert.equal(new Set(review.changes.map(row => row.id)).size, 945);
-  const byId = new Map(catalogue.map(theory => [theory.tagId, { ...theory, relatedTheoryIds: theory.relatedTheoryIds.filter(id => depthBaselineById.has(id)) }]));
+  const byId = new Map(catalogue.map(theory => [theory.tagId, { ...theory,
+    relatedTheoryIds: theoryLinksBeforeKnowledgeReview(theory, depthBaselineById.get(theory.tagId)).filter(id => depthBaselineById.has(id)) }]));
   for (const row of review.changes) {
     if(removedTheoryIds.has(row.id)){assert.equal(catalogReviews.get(row.id).redirectTo,'kb_629');continue;}
     const theory = taxonomyBeforeMaximMoves(byId.get(row.id), depthBaselineById.get(row.id));

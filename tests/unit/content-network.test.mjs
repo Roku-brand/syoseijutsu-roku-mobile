@@ -10,6 +10,7 @@ const cards=read('src/data/generated/techniques.json').categories.flatMap(c=>c.s
 const reviewedCards=read('docs/content/theory-release-20261018-snapshot.json')['src/data/generated/techniques.json'].categories.flatMap(c=>c.subcategories.flatMap(p=>p.items));
 const revisedFreeCards=new Map(read('docs/content/free-technique-sync-20261202.json').cards.map(row=>[row.id,row]));
 const conversationCards = new Map(read('docs/content/conversation-listening-20261204.json').groups.flat().map(row => [row.id, row]));
+const currentKnowledge = new Map(read('docs/content/related-knowledge-review-20261204.json').techniques.filter(row => row.bundled).map(row => [row.id, row.bundled]));
 const releaseLinks = read('docs/content/theory-release-20261018-changes.json').techniqueChanges;
 const sha=s=>createHash('sha256').update(s).digest('hex');
 
@@ -24,8 +25,8 @@ test('all 356 historical mechanisms match the reviewed text and retain their exa
   assert.equal(row.core, old.essence);
   assert.equal(sha(old.title + '|' + old.essence + '|' + old.explanation), review.sourceHashes.techniques[card.id]);
   const baseline = revised?.related ?? [...row.primary, ...row.supplementary, ...releaseLinks.filter(link => link.techniqueId === row.id).map(link => link.theoryId)];
-  assert.deepEqual(card.primaryTheoryIds, conversation?.links ?? revised?.primary ?? row.primary);
-  assert.deepEqual(card.relatedTheoryIds, conversation?.links ?? [...new Set([...baseline, ...(conversation?.extraTheoryIds ?? [])])]);
+  assert.deepEqual(card.primaryTheoryIds, currentKnowledge.get(row.id)?.primary ?? conversation?.links ?? revised?.primary ?? row.primary);
+  assert.deepEqual(card.relatedTheoryIds, currentKnowledge.get(row.id)?.theories ?? conversation?.links ?? [...new Set([...baseline, ...(conversation?.extraTheoryIds ?? [])])]);
   assert.equal(new Set(card.relatedTheoryIds).size, card.relatedTheoryIds.length);
   assert.ok(row.rationale);
   for (const id of card.relatedTheoryIds) assert.ok(theories.some(theory => theory.tagId === id));
@@ -52,4 +53,12 @@ test('related techniques require an actual shared knowledge link, never category
  const related=catalog.getRelatedCards(source,20);assert.ok(related.length);
  for(const t of related){assert.notEqual(t.id,source.id);assert.notEqual(t.status,'locked');assert.ok(t.theoryTagIds.some(id=>source.theoryTagIds.includes(id)));}
  assert.deepEqual(catalog.getRelatedCards({...source,theoryTagIds:[],primaryTheoryIds:[]},20),[]);
+});
+test('conversation tempo has mirroring as a supporting theory, with a matching reverse link', async () => {
+ const catalog = await import('../../src/data/catalog.ts');
+ const tempo = catalog.techniqueById.get('master336-015');
+ assert.ok(tempo.primaryTheoryIds.includes('kb_390'));
+ assert.ok(tempo.theoryTagIds.includes('kb_014'));
+ assert.ok(!tempo.primaryTheoryIds.includes('kb_014'));
+ assert.ok(catalog.getTechniquesForTheory('kb_014').some(card => card.id === tempo.id));
 });

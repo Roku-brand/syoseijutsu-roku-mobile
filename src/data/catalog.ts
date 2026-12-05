@@ -449,18 +449,25 @@ export function getRelatedCards(card: TechniqueCard, limit = 6) {
 }
 
 export function getRelatedTheories(theory: TheoryCard) {
-  const coReferencedCounts = new Map<string, number>();
-  techniqueCards.filter((card) => card.theoryTagIds?.includes(theory.tagId)).forEach((card) => {
-    (card.theoryTagIds ?? []).forEach((id) => {
-      if (id !== theory.tagId) coReferencedCounts.set(id, (coReferencedCounts.get(id) ?? 0) + 1);
-    });
-  });
-  const editorialOrder = new Map((theory.relatedTheoryIds ?? []).map((id, index) => [id, index]));
-  return theories.filter((candidate) => candidate.tagId !== theory.tagId && !isLockedTheoryShell(candidate)).map((candidate) => {
-    return { candidate, editorial: editorialOrder.get(candidate.tagId), score: coReferencedCounts.get(candidate.tagId) ?? 0 };
-  }).filter(({ editorial, score }) => editorial !== undefined || score > 0)
-    .sort((a, b) => (a.editorial ?? Number.MAX_SAFE_INTEGER) - (b.editorial ?? Number.MAX_SAFE_INTEGER) || b.score - a.score || a.candidate.title.localeCompare(b.candidate.title, 'ja'))
-    .slice(0, 8).map(({ candidate }) => candidate);
+  const theoryId = resolveTheoryId(theory.tagId);
+  const scores = new Map<string, number>();
+  for (const card of techniqueCardsByTheoryId.get(theoryId) ?? []) {
+    if (card.status === 'locked') continue;
+    const sourceIsPrimary = card.primaryTheoryIds?.includes(theoryId);
+    for (const id of card.theoryTagIds ?? []) {
+      const targetIsPrimary = card.primaryTheoryIds?.includes(id);
+      if (id === theoryId || !(sourceIsPrimary || targetIsPrimary)) continue;
+      scores.set(id, (scores.get(id) ?? 0) + (sourceIsPrimary && targetIsPrimary ? 2 : 1));
+    }
+  }
+  // An editorial link comes first. A single co-occurrence with a supplementary
+  // reading does not establish a relationship between the theories.
+  const inferred = [...scores].filter(([, score]) => score >= 2).sort(([idA, a], [idB, b]) => b - a || idA.localeCompare(idB));
+  const candidateIds = new Set([...(theory.relatedTheoryIds ?? []).map(resolveTheoryId), ...inferred.map(([id]) => id)]);
+  return [...candidateIds].flatMap(id => {
+    const candidate = theoryById.get(id);
+    return id !== theoryId && candidate && !isLockedTheoryShell(candidate) ? [candidate] : [];
+  }).slice(0, 8);
 }
 
 // Theory detail pages use this exact reverse index rather than re-running a
@@ -470,7 +477,8 @@ export function getTechniquesForTheory(theoryOrId: TheoryCard | string) {
   const theoryId = resolveTheoryId(typeof theoryOrId === 'string' ? theoryOrId : theoryOrId.tagId);
   return [...(techniqueCardsByTheoryId.get(theoryId) ?? [])]
     .sort((a, b) => {
-      const primaryDifference = (a.theoryTagIds ?? []).indexOf(theoryId) - (b.theoryTagIds ?? []).indexOf(theoryId);
-      return primaryDifference || (a.displayOrder ?? 0) - (b.displayOrder ?? 0) || a.id.localeCompare(b.id);
+      const primaryDifference = Number(b.primaryTheoryIds?.includes(theoryId) ?? false) - Number(a.primaryTheoryIds?.includes(theoryId) ?? false);
+      const linkOrder = (a.theoryTagIds ?? []).indexOf(theoryId) - (b.theoryTagIds ?? []).indexOf(theoryId);
+      return primaryDifference || linkOrder || (a.displayOrder ?? 0) - (b.displayOrder ?? 0) || a.id.localeCompare(b.id);
     });
 }

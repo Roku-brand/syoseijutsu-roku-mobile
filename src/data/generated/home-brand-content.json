@@ -148,6 +148,7 @@
         "kb_003",
         "kb_001",
         "kb_402",
+        "kb_014",
         "kb_007",
         "kb_008",
         "kb_623",
@@ -225,6 +226,7 @@
         "kb_190",
         "kb_311",
         "kb_543",
+        "kb_402",
         "kb_545",
         "kb_051",
         "kb_111",
@@ -569,6 +571,43 @@
       },
       "accessTier": "free",
       "knowledgeType": "unspecified"
+    },
+    {
+      "tagId": "kb_014",
+      "title": "ミラーリング効果",
+      "summary": "相手の表情や動きに自然に合わせることで、親近感が生まれること。\n相手がゆっくり話すなら、自分も少し速度を落とすなどの合わせ方がある。不自然な模倣より、声や間合いに気を配る姿勢を大切にする。",
+      "categoryId": "psychology",
+      "categoryTitle": "心理学",
+      "subcategoryId": "psychology-i",
+      "subcategoryTitle": "人間関係・コミュニケーション",
+      "sortOrder": 65,
+      "canonicalId": "kb_014",
+      "legacyIds": [],
+      "mergedFromIds": [],
+      "aliases": [],
+      "relatedTheoryIds": [
+        "kb_390",
+        "kb_015"
+      ],
+      "displayId": 252,
+      "displayOrder": 252,
+      "provenance": {
+        "note": "無意識的な行動模倣の実験。意図的な模倣全般や全ての行動同調の効果を保証しません。",
+        "works": [
+          "The chameleon effect: The perception–behavior link and social interaction. (1999). Journal of Personality and Social Psychology, 76(6), 893-910"
+        ],
+        "period": "1999年（参照文献）",
+        "status": "書誌確認済み",
+        "sources": [
+          {
+            "url": "https://doi.org/10.1037/0022-3514.76.6.893",
+            "title": "文献情報・原文（DOI）"
+          }
+        ],
+        "attribution": "Tanya L. Chartrand / John A. Bargh（参照文献の著者）"
+      },
+      "accessTier": "free",
+      "knowledgeType": "phenomenon"
     },
     {
       "tagId": "kb_007",
@@ -1047,7 +1086,9 @@
         "theory-a70e3a53-86c5-45e0-afb4-97e081936b53",
         "kb_1007",
         "kb_1047",
-        "kb_427"
+        "kb_427",
+        "kb_480",
+        "kb_447"
       ],
       "displayId": 210,
       "displayOrder": 210,
@@ -1282,7 +1323,9 @@
         "kb_909",
         "kb_1003",
         "kb_1005",
-        "kb_1030"
+        "kb_1030",
+        "kb_566",
+        "kb_727"
       ],
       "displayId": 166,
       "displayOrder": 166,
@@ -1621,7 +1664,8 @@
       "relatedTheoryIds": [
         "theory-8bc430c4-f80e-4e74-bb04-aca4a0d9c8bf",
         "kb_427",
-        "kb_052"
+        "kb_052",
+        "kb_054"
       ],
       "displayId": 265,
       "displayOrder": 265,
@@ -1693,7 +1737,8 @@
       "relatedTheoryIds": [
         "kb_1025",
         "kb_1044",
-        "kb_552"
+        "kb_552",
+        "kb_290"
       ],
       "displayId": 78,
       "displayOrder": 78,
@@ -1768,7 +1813,8 @@
         "kb_945",
         "theory-acb4311e-b6ca-416c-8d06-06cff53444b2",
         "theory-d15357a9-73da-4286-859e-91a7ebcb5f85",
-        "kb_960"
+        "kb_960",
+        "kb_425"
       ],
       "displayId": 89,
       "displayOrder": 89,
@@ -1949,7 +1995,9 @@
       "legacyIds": [],
       "mergedFromIds": [],
       "aliases": [],
-      "relatedTheoryIds": [],
+      "relatedTheoryIds": [
+        "kb_613"
+      ],
       "displayId": 29,
       "displayOrder": 29,
       "provenance": {
@@ -2070,7 +2118,9 @@
       "legacyIds": [],
       "mergedFromIds": [],
       "aliases": [],
-      "relatedTheoryIds": [],
+      "relatedTheoryIds": [
+        "kb_630"
+      ],
       "displayId": 42,
       "displayOrder": 42,
       "provenance": {
@@ -2236,7 +2286,9 @@
       "legacyIds": [],
       "mergedFromIds": [],
       "aliases": [],
-      "relatedTheoryIds": [],
+      "relatedTheoryIds": [
+        "kb_586"
+      ],
       "displayId": 30,
       "displayOrder": 30,
       "provenance": {
@@ -2270,7 +2322,9 @@
       "legacyIds": [],
       "mergedFromIds": [],
       "aliases": [],
-      "relatedTheoryIds": [],
+      "relatedTheoryIds": [
+        "kb_614"
+      ],
       "displayId": 32,
       "displayOrder": 32,
       "provenance": {

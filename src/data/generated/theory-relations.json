@@ -7686,5 +7686,733 @@
     "reviewStatus": "confirmed",
     "rationale": "社会的な名付けと、分類される人から分類へ戻る相互作用を比較する。",
     "priority": 100
+  },
+  {
+    "sourceId": "kb_266",
+    "targetId": "kb_566",
+    "type": "explains",
+    "reviewStatus": "confirmed",
+    "rationale": "他人と比べる過程のうち、不足や不公平感が生まれる場合を相対的剥奪で読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_092",
+    "targetId": "kb_480",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "他者の気分を整える際の負担と、自分が引き受ける範囲を分けて考える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_266",
+    "targetId": "kb_727",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "実績があるのに評価を受け取りにくい問題を、他人の見える成果と自分の見えない不安を比べる場面から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_287",
+    "targetId": "kb_290",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "偶然を機会につなげる姿勢と、そのための探索にどれだけ時間を割くかを組み合わせる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_403",
+    "targetId": "kb_410",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "気持ちを尊重して聴く姿勢から、共感・情報・具体的な助けのどれが求められているかを確かめる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_789",
+    "targetId": "kb_406",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "共通理解を作るため、相手が訂正できるかたちでこちらの解釈を返す。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_413",
+    "targetId": "kb_464",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "話し手が交代する合図と、発話の内容が次の発話をどう呼ぶかを分けて見る。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_045",
+    "targetId": "kb_1006",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "与えられた役割によって行動が変わる説明と、事情を抜きにして性格へ帰属しやすい偏りを対照する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_586",
+    "targetId": "kb_554",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "起きなかった可能性を想像する働きを、将来どちらの選択を後悔しそうかの検討に活かす。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_081",
+    "targetId": "kb_564",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "人とのつながりから得られる資源のうち、困った場面で受ける感情的・情報的・実際的な支えを具体化する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_092",
+    "targetId": "kb_447",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "自他の責任を分ける境界と、誰が情報を受け取り、どこまで他の相手に伝えられるかという境界を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_241",
+    "targetId": "kb_262",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "回復の経過は人で異なることを踏まえ、挫折を一時的で限られた出来事と捉え直す選択肢を読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_014",
+    "targetId": "kb_390",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "動きや話し方が似る現象を、振る舞いの模倣と、やり取りのなかで歩調がそろう過程から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_014",
+    "targetId": "kb_015",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "身体や表情を含む模倣と、言葉遣い・話し方の調整を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_013",
+    "targetId": "kb_390",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "会話の調子が合うことと、互いに注意を払い、心地よく関われる関係を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_182",
+    "targetId": "kb_438",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "取りかかりにくい活動を楽しみと組み合わせる方法と、行動を引き起こす刺激を置く方法を比較する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_186",
+    "targetId": "kb_533",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "小さく進んだ手応えと、続けるために設定する最小単位をつなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_533",
+    "targetId": "kb_534",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "一回の行動を小さくする工夫と、回数を重ねる工夫を分ける。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_260",
+    "targetId": "kb_541",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "自分をどう位置づけるかが動機に影響する視点を、繰り返す行動と自己像を結ぶ習慣づくりに用いる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_188",
+    "targetId": "kb_189",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "目標が獲得と回避のどちらを向くかと、成長と安全をそれぞれ重視する焦点を分けて考える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_186",
+    "targetId": "kb_261",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "目標へ進めるという感覚と、途中の小さな達成をどのように捉えるかをつなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_020",
+    "targetId": "kb_258",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "自分の見方と一致する反応を求める傾向に、複数の役割で自分を捉える視点を加える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_022",
+    "targetId": "kb_026",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "好意が増える過程を、相手の評価の変化と関係から受け取る報酬という別の側面から見る。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_041",
+    "targetId": "kb_042",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "批判や防衛など話し合いを損なう言動と、一人が迫りもう一人が撤退するパターンを分けて見る。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_040",
+    "targetId": "kb_042",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "要求と撤退が繰り返された際に、休止と再開の合意など関係を整え直す手段を考える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_051",
+    "targetId": "kb_054",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "自分と相手の権利を尊重して伝える考え方を、要望を順序立てて伝える手順に移す。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_057",
+    "targetId": "kb_439",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "許す過程と、約束を守った実績から信頼が戻る過程を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_040",
+    "targetId": "kb_439",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "対話を立て直す小さな働きかけと、時間をかけて信頼性を確かめる過程を分ける。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_059",
+    "targetId": "kb_061",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "自他を集団として捉えることと、外部の集団内の個人差を見落とすことを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_094",
+    "targetId": "kb_095",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "両立しにくい要求に挟まれることと、経験や記憶を疑うよう繰り返し仕向けられることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_095",
+    "targetId": "kb_096",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "相手の認識を揺さぶる行為と、指摘した人へ否認・攻撃・責任の逆転で応じる行為を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_098",
+    "targetId": "kb_100",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "承諾後に条件が悪化する手法と、最初の小さな依頼を足がかりに別の依頼へ進む手法を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_105",
+    "targetId": "kb_114",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "誰にでも当てはまる説明を自分に特有と感じることと、行動の手がかりから人物像を正確に判断する条件を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_112",
+    "targetId": "kb_121",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "控えめに見せながら成果を誇る話し方を、相手に見せる情報の選び方から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_204",
+    "targetId": "kb_220",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "心配によって苦しい感情にふれるのを先送りする見方と、経験そのものを避ける行動をつなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_215",
+    "targetId": "kb_234",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "悪い結果の負担を大きく見積もることと、その感情が長く続くと予測することを分ける。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_217",
+    "targetId": "kb_576",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "一つの出来事から結論を一般化する場合に、条件と事実を具体的に言い直す方法を読める。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_222",
+    "targetId": "kb_225",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "現在の経験へ注意を戻す方法と、その経験を排除せず受けとめる態度を扱う。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_238",
+    "targetId": "kb_240",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "対処の手順を段階的に練習する手法と、困難の後の適応や回復の過程を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_240",
+    "targetId": "kb_242",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "困難の後に機能を保ち回復する過程と、新しい意味や価値観を見いだす場合を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_254",
+    "targetId": "kb_255",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "失ったかどうかの区切りが曖昧なことと、悲しむことを周囲に認めてもらえないことを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_270",
+    "targetId": "kb_582",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "統制感を失った際に別の秩序を探すことと、世界についての前提が揺らぐことを分けて読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_581",
+    "targetId": "kb_582",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "経験を理解する意味の枠組みが崩れることと、安全や公平についての前提が動揺することを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_271",
+    "targetId": "kb_272",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "生きる意味が見えなくなる状態と、意味を探す立場から対処を考える考え方をつなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_021",
+    "targetId": "kb_419",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "親しい相手が望む自己像を支える過程と、関係から新しい経験や視点を得る過程を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_421",
+    "targetId": "kb_477",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "一貫して見えることを判断の目安にすることと、自らの発言や態度を一貫させようとすることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_268",
+    "targetId": "kb_425",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "慣れによって評価の基準が変わることと、生活の変化による幸福感が薄れることを並べて読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_044",
+    "targetId": "kb_444",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "別の場面で生まれた怒りが弱い相手へ向くことと、相手の行動を悪意と決めつけることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_094",
+    "targetId": "kb_446",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "二者間の緊張に第三者を巻き込む関係と、矛盾する要求から逃げにくい関係を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_063",
+    "targetId": "kb_457",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "集団の影響による行動の変化を、実際に周囲と同じ行動を取る場面から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_045",
+    "targetId": "kb_460",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "出来事を自分のせいと考えすぎることと、他人の行動を状況より性格で判断することを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_265",
+    "targetId": "kb_472",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "人と物への関係を一貫させようとする考え方と、自分の判断・行動の矛盾を減らそうとする考え方を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_478",
+    "targetId": "kb_600",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "自分がどう見えたかへの注意が、相手の好意を低く見積もる場面とどう重なるかを考える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_234",
+    "targetId": "kb_601",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "楽しみを待つ時間に味わうことと、当日の感情を正確に予測できるかは異なる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_240",
+    "targetId": "kb_602",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "肯定的感情が注意や行動の幅を広げる視点と、困難の後の回復を支える資源の視点を並べる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_066",
+    "targetId": "kb_069",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "少数意見が議論を変える条件と、少数と感じた意見が発言されなくなる条件を比較する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_120",
+    "targetId": "kb_121",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "能力を知らせると自慢に見え得る問題と、謙遜で自慢を包む応答の両方を考える。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_132",
+    "targetId": "kb_501",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "現職の成果で評価することと、昇任後に必要な適性を評価することの違いに目を向ける。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_290",
+    "targetId": "kb_292",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "環境・学習経験が進路を形づくる考えと、予定外の機会に働きかける考えを比較する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_453",
+    "targetId": "kb_454",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "集団規模による発言機会の変化と、他者の存在が課題の遂行に与える変化を見比べる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_081",
+    "targetId": "kb_465",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "行動が既存の関係のなかで進むことと、その関係から得られる資源を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_1006",
+    "targetId": "kb_467",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "役割に応じ行動が変わる視点と、特定の役割としてしか見てもらえない状況をつなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_513",
+    "targetId": "kb_518",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "担当者を他の人に替えやすい条件と、組み合わせや経験により替えにくい条件を比較する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_352",
+    "targetId": "kb_353",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "長期の目的に向けて準備を続ける故事と、敗北後に力を立て直す故事を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_409",
+    "targetId": "kb_746",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "表現を目立たせる工夫と、意味のまとまりを作って覚えやすくする工夫を分ける。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_463",
+    "targetId": "kb_464",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "いつ言うかで受け取られ方が変わることと、発話の順番を調整する合図を関係づける。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_512",
+    "targetId": "kb_517",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "第三者の証言を使う方法と、複数のつながりのなかで評判が伝わる構造を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_530",
+    "targetId": "kb_533",
+    "type": "applies",
+    "reviewStatus": "confirmed",
+    "rationale": "始めるまでの負荷を、最初に行う単位を小さくすることで下げる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_592",
+    "targetId": "kb_594",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "試す回数で機会が増える見方と、人に知らせたり接点を作ったりして偶然の入口を増やす工夫をつなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_165",
+    "targetId": "kb_476",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "双方が譲らないと損失が大きい構図と、互いに大きな損を避けるため行動を控える考え方を比べる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_281",
+    "targetId": "kb_282",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "予備や代替経路を確保することと、安全側と小さな高リスク側に資源を分けることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_240",
+    "targetId": "kb_283",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "もとに戻る・適応することと、変動を受けた結果として強くなることを区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_284",
+    "targetId": "kb_488",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "観察・判断・行動を繰り返すことと、一度に変えすぎない進め方を組み合わせる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_159",
+    "targetId": "kb_486",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "公正に扱われたと思える伝え方と、相手の体面を守る配慮を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_315",
+    "targetId": "kb_520",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "集団の大きさより、自分で選んで動ける裁量を重視する格言を、自律性という論点から併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_326",
+    "targetId": "kb_327",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "実行に移すことを励ます言葉と、繰り返して力をつけることを説く言葉を併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_333",
+    "targetId": "kb_334",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "禍福が入れ替わるという言葉と、出来事の評価が後で変わるという故事を併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_335",
+    "targetId": "kb_620",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "心配して待つうちにできなくなることと、まず足元の一歩から始めることを並べて読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_468",
+    "targetId": "kb_469",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "必要とされた役割を終えた後に扱いが変わる場面を、それぞれの故事から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_496",
+    "targetId": "kb_605",
+    "type": "contrasts",
+    "reviewStatus": "confirmed",
+    "rationale": "機会を失わないよう実行を急ぐ場面と、無理な勝負に入らない場面を区別する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_503",
+    "targetId": "kb_505",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "先に失敗しにくい条件を整えるという共通点を、事前準備と優位を得る時期の二面から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_603",
+    "targetId": "kb_609",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "起きたことと、それを自分がどう判断するかを切り分けるストア派の言葉を併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_607",
+    "targetId": "kb_608",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "困難を次の行動の材料にするという実践的な読みを並べる。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_612",
+    "targetId": "kb_613",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "生きられる時間の長短と、手元の時間をどう用いるかの区別をセネカの言葉から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_614",
+    "targetId": "kb_616",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "まだ起きていない苦しさを想像のなかで先取りする話を併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_615",
+    "targetId": "kb_701",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "選べない条件にどう向き合い、そのあと何を選ぶかという思想上の問いで併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_490",
+    "targetId": "kb_621",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "力を正面からぶつけずに対処するという着眼点を、別の背景を持つ二つの言葉から読む。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_505",
+    "targetId": "kb_628",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "難しい勝負に賭けるより、失敗しにくい条件を整えて進むという読みを共有する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_626",
+    "targetId": "kb_630",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "弱い部分を固めるという見方を、自分と相手の条件を把握する必要性につなぐ。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_607",
+    "targetId": "kb_702",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "困難がある事実を踏まえ、そこから何を読み取り、どう扱うかを考える視点を併読する。",
+    "priority": 40
+  },
+  {
+    "sourceId": "kb_153",
+    "targetId": "kb_154",
+    "type": "complements",
+    "reviewStatus": "confirmed",
+    "rationale": "条件が変われば何をするか先に合意し、条件の成立を市場価格や記録などで確かめる基準も決める。",
+    "priority": 40
   }
 ]
