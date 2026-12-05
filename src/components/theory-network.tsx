@@ -10,6 +10,7 @@ import { getRelatedTheories, theoryById } from '@/data/catalog';
 import { getRelatedTheoryDefinition } from '@/data/theory-display';
 import { relationLabel } from '@/data/theory-knowledge';
 import { theoryNetworkPoints } from '@/data/theory-network-layout';
+import { resolveTheoryIds } from '@/data/theory-taxonomy';
 import type { TheoryCard, TheoryRelation } from '@/data/types';
 import { bundledTheoryRelations, fetchTheoryRelations } from '@/lib/theory-network';
 import { AppText, SecondaryButton } from './ui';
@@ -47,20 +48,21 @@ export function TheoryNetwork({ theory }: { theory: TheoryCard }) {
     const id = relation.sourceId === theory.tagId ? relation.targetId : relation.sourceId;
     if (theoryById.has(id) && !entriesById.has(id)) entriesById.set(id, { id, relation });
   }
+  const editorial = new Set(resolveTheoryIds(theory.relatedTheoryIds));
   for (const candidate of getRelatedTheories(theory)) {
     const id = candidate.tagId;
-    if (entriesById.has(id) || !canReadTheory(effectiveAccess, id)) continue;
+    if (entriesById.has(id) || (!editorial.has(id) && !canReadTheory(effectiveAccess, id))) continue;
     entriesById.set(id, { id, relation: { sourceId: theory.tagId, targetId: id, type: 'related', reviewStatus: 'legacy', rationale: '', priority: 1000 } });
   }
   const entries = [...entriesById.values()];
   if (!entries.length) return null;
-  const visible = entries.slice(0, 6);
+  const visible = entries.filter(({ id }) => canReadTheory(effectiveAccess, id)).slice(0, 6);
   const graphWidth = Math.min(width, 560);
   const graphHeight = visible.length <= 3 ? 360 : 440;
   const centerY = graphHeight / 2;
   const positions = theoryNetworkPoints(graphWidth, visible.length).map(point => ({ ...point, y: centerY + (point.y - 250) * ((graphHeight - 110) / 360) }));
   const points = visible.map((entry,index) => ({ ...entry,...positions[index] }));
-  const picked = entries.find(entry => entry.id === selected);
+  const picked = visible.find(entry => entry.id === selected);
   const pickedTheory = picked ? theoryById.get(picked.id) : undefined;
   const pickedDefinition = pickedTheory && canReadTheory(effectiveAccess, pickedTheory.tagId) ? getRelatedTheoryDefinition(pickedTheory) : '';
   const close = () => setOpen(false);
@@ -80,9 +82,9 @@ export function TheoryNetwork({ theory }: { theory: TheoryCard }) {
         href: { pathname: '/theory/[id]', params: { id: entry.id } },
       };
     })} />
-    <SecondaryButton onPress={() => { setSelected(visible[0]?.id ?? null); setOpen(true); }}>知識のつながりを見る</SecondaryButton>
+    {visible.length ? <SecondaryButton onPress={() => { setSelected(visible[0].id); setOpen(true); }}>知識のつながりを見る</SecondaryButton> : null}
     {offline ? <AppText style={styles.note}>オフラインでは端末にある関連知識を表示します。</AppText> : null}
-    <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
+    <Modal visible={open && visible.length > 0} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}><View role="dialog" aria-modal accessibilityLabel="知識のつながり" style={styles.dialog}>
         <View style={styles.dialogHeading}><AppText accessibilityRole="header" style={styles.heading}>知識のつながり</AppText><SecondaryButton onPress={close}>閉じる</SecondaryButton></View>
         <ScrollView ref={graphScrollRef} contentContainerStyle={styles.graphBody} onLayout={event => setWidth(event.nativeEvent.layout.width)}>

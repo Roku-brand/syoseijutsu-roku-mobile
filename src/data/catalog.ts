@@ -463,10 +463,12 @@ export function getRelatedTheories(theory: TheoryCard) {
   // An editorial link comes first. A single co-occurrence with a supplementary
   // reading does not establish a relationship between the theories.
   const inferred = [...scores].filter(([, score]) => score >= 2).sort(([idA, a], [idB, b]) => b - a || idA.localeCompare(idB));
-  const candidateIds = new Set([...(theory.relatedTheoryIds ?? []).map(resolveTheoryId), ...inferred.map(([id]) => id)]);
+  const editorial = new Set((theory.relatedTheoryIds ?? []).map(resolveTheoryId));
+  const candidateIds = new Set([...editorial, ...inferred.map(([id]) => id)]);
   return [...candidateIds].flatMap(id => {
     const candidate = theoryById.get(id);
-    return id !== theoryId && candidate && !isLockedTheoryShell(candidate) ? [candidate] : [];
+    if (!candidate || id === theoryId || !candidate.title || candidate.title === '完全版の理論') return [];
+    return editorial.has(id) || !isLockedTheoryShell(candidate) ? [candidate] : [];
   }).slice(0, 8);
 }
 

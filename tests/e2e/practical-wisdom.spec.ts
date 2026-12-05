@@ -7,6 +7,11 @@ const audits=read('docs/content/historical-maxims-audit-20261015.json');
 const relations=read('src/data/generated/theory-relations.json');
 const subs=read('src/data/generated/theory-subcategories.json');
 const quote=rows.find((t:any)=>t.quotation && t.tagId!=='kb_595');
+function paginate<T>(items:T[],params:URLSearchParams){
+ const offset=Number(params.get('offset')??0);
+ const limit=Number(params.get('limit')??items.length);
+ return items.slice(offset,offset+limit);
+}
 async function account(page:Page,owner=false){
  const user={id:'00000000-0000-4000-8000-000000000003',aud:'authenticated',role:'authenticated',email:'network@example.invalid',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
  const token='eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:4102444800})).toString('base64url')+'.test';
@@ -18,12 +23,13 @@ async function account(page:Page,owner=false){
   if(u.pathname.endsWith('/profiles'))return r.fulfill({json:{role:owner?'owner':'user',display_name:'検証利用者'}});
   if(u.pathname.endsWith('/theory_relations')){
    const filter=u.searchParams.get('or');
-   return r.fulfill({json:relations.filter((x:any)=>!filter||filter.includes(x.sourceId)||filter.includes(x.targetId)).map((x:any)=>({source_id:x.sourceId,target_id:x.targetId,relation_type:x.type,review_status:x.reviewStatus,rationale:x.rationale,priority:x.priority}))});
+   const matching=relations.filter((x:any)=>!filter||filter.includes(x.sourceId)||filter.includes(x.targetId));
+   return r.fulfill({json:paginate(matching,u.searchParams).map((x:any)=>({source_id:x.sourceId,target_id:x.targetId,relation_type:x.type,review_status:x.reviewStatus,rationale:x.rationale,priority:x.priority}))});
   }
   if(owner && u.pathname.endsWith('/theory_quote_reviews'))return r.fulfill({json:audits.map((a:any)=>({audit:a}))});
   if(owner && u.pathname.endsWith('/theory_subcategories'))return r.fulfill({json:subs.map((s:any)=>({id:s.id,title:s.title,category_id:s.categoryId,display_order:s.displayOrder}))});
   if(owner && u.pathname.endsWith('/content_categories'))return r.fulfill({json:[...new Map(rows.map((t:any)=>[t.categoryId,{kind:'theory',id:t.categoryId,title:t.categoryTitle,display_order:1}])).values()]});
-  if(owner && u.pathname.endsWith('/theories'))return r.fulfill({json:rows.map((t:any)=>({id:t.tagId,title:t.title,summary:t.summary,knowledge_type:t.knowledgeType,quotation:t.quotation,category_id:t.categoryId,category_title:t.categoryTitle,subcategory_id:t.subcategoryId,taxonomy_order:t.sortOrder,display_id:t.displayId,display_order:t.displayId,canonical_id:t.tagId,legacy_ids:t.legacyIds,access_tier:t.accessTier,provenance:t.provenance,aliases:t.aliases,related_theory_ids:t.relatedTheoryIds,status:'published',updated_at:'2026-10-15T12:56:07Z'}))});
+  if(owner && u.pathname.endsWith('/theories'))return r.fulfill({json:paginate(rows,u.searchParams).map((t:any)=>({id:t.tagId,title:t.title,summary:t.summary,knowledge_type:t.knowledgeType,quotation:t.quotation,category_id:t.categoryId,category_title:t.categoryTitle,subcategory_id:t.subcategoryId,taxonomy_order:t.sortOrder,display_id:t.displayId,display_order:t.displayId,canonical_id:t.tagId,legacy_ids:t.legacyIds,access_tier:t.accessTier,provenance:t.provenance,aliases:t.aliases,related_theory_ids:t.relatedTheoryIds,status:'published',updated_at:'2026-10-15T12:56:07Z'}))});
   return owner ? r.fulfill({json:[]}) : r.fulfill({status:503,json:{message:'bundled fallback'}});
  });
  await page.route('**/functions/v1/**',r=>{
