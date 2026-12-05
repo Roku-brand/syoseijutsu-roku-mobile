@@ -6,7 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const review = JSON.parse(read('docs/content/related-knowledge-review-20261204.json'));
-const migration = read('supabase/migrations/20261204125926_refine_related_knowledge_network.sql');
+const migration = read('supabase/migrations/20261205004233_refine_related_knowledge_network.sql');
 const payload = JSON.parse(migration.split('$catalog$')[1]);
 
 test('reviewed links have traceable reasons, unique targets and reciprocal feature pairs', () => {
