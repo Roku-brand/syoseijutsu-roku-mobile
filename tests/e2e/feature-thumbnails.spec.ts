@@ -18,8 +18,12 @@ test('公開中6記事に別々のサムネイルを表示し、狭い画面で�
     expect(heading.y).toBeGreaterThanOrEqual(hero.y);
     expect(read.y + read.height).toBeLessThanOrEqual(hero.y + hero.height + 1);
     expect(heading.x + heading.width).toBeLessThanOrEqual(heroImage.x + 1);
-    if (width < 700) expect(hero.height).toBeLessThanOrEqual(190);
     const grid = (await page.getByTestId('features-grid').boundingBox())!;
+    if (width < 700) {
+      expect(hero.height).toBeLessThanOrEqual(190);
+      expect(hero.x).toBeCloseTo(grid.x, 0);
+      expect(hero.width).toBeCloseTo(grid.width, 0);
+    }
     for (const card of await page.getByTestId('feature-card').all()) {
       const thumbnail = card.getByTestId('feature-thumbnail');
       const image = thumbnail.locator('img');

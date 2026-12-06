@@ -40,7 +40,7 @@ export default function FeaturesScreen() {
   useEffect(() => { if (selected && !featured.some(item => item.id === selected)) setSelected(null); }, [selected, featured]);
   return <BookScreen contentContainerStyle={styles.page} testID="features-page">
     {loading ? <EmptyState title="特集を読み込んでいます" description="少しお待ちください。" /> : error ? <View style={styles.status}><EmptyState title="特集を読み込めませんでした" description={error} /><Pressable accessibilityRole="button" onPress={() => void refreshFeatures()} style={styles.retry}><AppText style={styles.gold}>もう一度読み込む</AppText></Pressable></View> : !articles.length ? <EmptyState title="特集" description="現在公開中の特集はありません。" /> : <>
-      {hero ? <View style={[styles.hero, compact && styles.heroCompact]} testID="features-hero">
+      {hero ? <View style={[styles.hero, compact ? styles.heroCompact : styles.heroWide]} testID="features-hero">
         <View style={styles.heroRow}>
           <View style={[styles.heroCopy, compact && styles.heroCopyCompact]}>
             <AppText style={styles.heroLabel}>特集</AppText>
@@ -93,9 +93,10 @@ export default function FeaturesScreen() {
 const styles = StyleSheet.create({
   introduction: { gap: 4, marginBottom: 12 }, introductionText: { fontFamily: fonts.serif, fontSize: 14, lineHeight: 26, color: colors.inkSoft }, policyLink: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }, policyText: { fontSize: 12, lineHeight: 22, color: colors.muted },
   page: { paddingHorizontal: 0, paddingTop: 0, width: '100%', maxWidth: 1520, alignSelf: 'center', paddingBottom: 40 },
-  hero: { width: '94%', maxWidth: 1056, marginTop: 20, alignSelf: 'center', backgroundColor: '#26271F', borderRadius: 8, overflow: 'hidden' },
+  hero: { backgroundColor: '#26271F', borderRadius: 8, overflow: 'hidden' },
+  heroWide: { width: '94%', maxWidth: 1056, marginTop: 20, alignSelf: 'center' },
   heroRow: { flexDirection: 'row', alignItems: 'stretch' },
-  heroCompact: { width: undefined, alignSelf: 'stretch', marginHorizontal: 18, marginTop: 14 },
+  heroCompact: { alignSelf: 'stretch', marginHorizontal: 18, marginTop: 14 },
   heroCopy: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 18, paddingBottom: 10, gap: 5 },
   heroCopyCompact: { paddingHorizontal: 13, paddingTop: 11, paddingBottom: 3, gap: 2 },
   heroLabel: { fontFamily: fonts.serif, color: '#D8B568', fontSize: 13, lineHeight: 20 },
