@@ -5,7 +5,7 @@ import { Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } fr
 import { BookScreen } from '@/components/book-ui';
 import { KnowledgeFavoriteButton } from '@/components/knowledge-favorite-button';
 import { RankingArt } from '@/components/ranking-art';
-import { fonts } from '@/constants/theme';
+import { contentBadgeColor, fonts } from '@/constants/theme';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { DEFAULT_RANKINGS, fetchPopularRankings, type RankedContent, type RankingDivision } from '@/data/popular-rankings';
 import { techniqueRoute, theoryRoute } from '@/navigation/app-routes';
@@ -54,7 +54,7 @@ export default function PopularScreen() {
           {Platform.OS === 'web' ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(90deg, ${canvas} 0%, ${canvas} 48%, ${canvas}e8 62%, ${canvas}00 90%)` } as ViewStyle]} />
             : <ExpoImage accessible={false} pointerEvents="none" contentFit="fill" style={StyleSheet.absoluteFill} source={{ uri: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="200"><defs><linearGradient id="fade"><stop offset="0" stop-color="${canvas}"/><stop offset=".48" stop-color="${canvas}"/><stop offset=".62" stop-color="${canvas}" stop-opacity=".91"/><stop offset=".9" stop-color="${canvas}" stop-opacity="0"/></linearGradient></defs><rect width="1000" height="200" fill="url(#fade)"/></svg>`)}` }} />}
           <View style={[styles.rankWrap, compact && styles.rankWrapCompact]}>{podium ? <Medal color={tone} rank={index + 1} compact={compact} /> : <Text style={[styles.rank, { color: tone }]}>{String(index + 1).padStart(2, '0')}</Text>}</View>
-          <View style={styles.copy}><View style={[styles.categoryPill, { backgroundColor: division === 'theory' ? '#45718E' : '#8C692E' }]}><Text style={styles.category}>{item.category_title}</Text></View><Text style={[styles.title, podium && styles.podiumTitle, compact && styles.titleCompact, compact && podium && styles.podiumTitleCompact]}>{item.title}</Text></View>
+          <View style={styles.copy}><View testID="ranking-category-badge" style={[styles.categoryPill, { backgroundColor: contentBadgeColor(item.division, item.category_id) }]}><Text style={styles.category}>{item.category_title}</Text></View><Text style={[styles.title, podium && styles.podiumTitle, compact && styles.titleCompact, compact && podium && styles.podiumTitleCompact]}>{item.title}</Text></View>
           <View style={[styles.arrowCircle, compact && styles.arrowCircleCompact]}><Text style={styles.arrow}>›</Text></View>
         </Pressable>
         <View style={styles.favorite}><KnowledgeFavoriteButton kind={division} id={item.content_id} title={item.title} /></View>

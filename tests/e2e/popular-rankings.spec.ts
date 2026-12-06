@@ -14,6 +14,11 @@ async function signInAsOwner(page: Page) {
 test('人気ランキングは両部門トップ10で、CMSの順位とカテゴリ画像を表示する', async ({ page }) => {
   const ranks = defaults.map((item) => ({ ...item, rank: 11 - item.rank }));
   const categoryPhotos = new Map<string, string>();
+  const techniqueColors: Record<string, string> = {
+    interpersonal: 'rgb(185, 76, 85)',
+    work: 'rgb(67, 116, 157)',
+    life: 'rgb(78, 123, 96)',
+  };
   await page.route('**/rest/v1/rpc/get_popular_rankings', (route) => route.fulfill({ json: ranks }));
   await page.goto('/popular');
   await expect(page.getByTestId('popular-hero')).toBeVisible();
@@ -26,6 +31,10 @@ test('人気ランキングは両部門トップ10で、CMSの順位とカテゴ
     const first = ranks.find((item) => item.division === division && item.rank === 1)!;
     await expect(cards.first()).toContainText(first.title);
     await expect(cards.first()).toContainText(first.category_title);
+    for (const item of ranks.filter(item => item.division === division)) {
+      const badge = cards.nth(item.rank - 1).getByTestId('ranking-category-badge');
+      await expect(badge).toHaveCSS('background-color', division === 'theory' ? 'rgb(65, 70, 73)' : techniqueColors[item.category_id]);
+    }
     const top = await cards.first().boundingBox();
     const fourth = await cards.nth(3).boundingBox();
     expect(top!.height).toBeGreaterThan(fourth!.height);

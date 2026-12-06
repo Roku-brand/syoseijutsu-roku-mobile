@@ -5,7 +5,6 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BookScreen } from '@/components/book-ui';
 import { AppText, EmptyState } from '@/components/ui';
 import { featureImage } from '@/components/feature-article';
-import { guidelineTitle, mobileFeatureHeading } from '@/data/feature-heading';
 import { featureCover } from '@/data/feature-covers';
 import { colors, fonts } from '@/constants/theme';
 import { useFeatures, refreshFeatures } from '@/data/features';
@@ -35,33 +34,21 @@ export default function FeaturesScreen() {
   const editorials = articles.filter(article => article.series_id === 'editorial');
   const featured = editorials.filter(article => article.is_featured);
   const hero = featured.find(article => article.id === selected) ?? featured[0];
-  const wideHeadline = compact && hero?.title.startsWith(guidelineTitle);
-  const headline = hero && wideHeadline ? mobileFeatureHeading(hero.title) : hero?.title;
-  const subtitleStart = wideHeadline ? headline?.indexOf('\n') ?? -1 : -1;
-  const heroTitle = hero ? (
-    <AppText
-      style={[styles.heroTitle, compact && styles.heroTitleCompact, wideHeadline && styles.heroTitleFullWidth]}
-      numberOfLines={compact && !wideHeadline ? 3 : undefined}
-      accessibilityRole="header"
-      accessibilityLabel={hero.title}
-      aria-level={1}
-    >{subtitleStart < 0 ? headline : <>{headline?.slice(0, subtitleStart + 1)}<AppText style={[styles.heroSubtitleCompact, width < 365 && styles.heroSubtitleNarrow]}>{headline?.slice(subtitleStart + 1)}</AppText></>}</AppText>
-  ) : null;
   const listed = editorials.filter(article => article.show_in_list);
   const filtered = tab === 'all' ? listed.filter(article => article.id !== hero?.id) : listed.filter(article => article.category_id === tab);
   const concerns = articles.filter(article => article.series_id === GENERATIONAL_CONCERNS && article.show_in_series);
   useEffect(() => { if (selected && !featured.some(item => item.id === selected)) setSelected(null); }, [selected, featured]);
   return <BookScreen contentContainerStyle={styles.page} testID="features-page">
     {loading ? <EmptyState title="特集を読み込んでいます" description="少しお待ちください。" /> : error ? <View style={styles.status}><EmptyState title="特集を読み込めませんでした" description={error} /><Pressable accessibilityRole="button" onPress={() => void refreshFeatures()} style={styles.retry}><AppText style={styles.gold}>もう一度読み込む</AppText></Pressable></View> : !articles.length ? <EmptyState title="特集" description="現在公開中の特集はありません。" /> : <>
-      {hero ? <View style={[styles.hero, compact && styles.heroCompact]} testID="features-hero">
-        <View style={[styles.heroRow, compact && styles.heroRowCompact]}>
+      {hero ? <View style={[styles.hero, compact ? styles.heroCompact : styles.heroWide]} testID="features-hero">
+        <View style={styles.heroRow}>
           <View style={[styles.heroCopy, compact && styles.heroCopyCompact]}>
             <AppText style={styles.heroLabel}>特集</AppText>
-            {heroTitle}
+            <AppText style={[styles.heroTitle, compact && styles.heroTitleCompact]} accessibilityRole="header" aria-level={1}>{hero.title}</AppText>
             {!compact && hero.lead ? <AppText style={styles.heroLead} numberOfLines={2}>{hero.lead}</AppText> : null}
             <Pressable accessibilityRole="link" accessibilityLabel={`${hero.title}を読む`} onPress={() => router.push(featureRoute(hero.slug))} style={[styles.read, compact && styles.readCompact]}><AppText style={[styles.readText, compact && styles.readTextCompact]}>読む →</AppText></Pressable>
           </View>
-          <Pressable accessibilityRole="link" accessibilityLabel={`${hero.title}を開く`} onPress={() => router.push(featureRoute(hero.slug))} style={[styles.heroVisual, compact && styles.heroVisualCompact]}><FeatureVisual article={hero} compact={compact} style={styles.heroImage} /></Pressable>
+          <Pressable accessibilityRole="link" accessibilityLabel={`${hero.title}を開く`} onPress={() => router.push(featureRoute(hero.slug))} style={[styles.heroVisual, compact && styles.heroVisualCompact]}><FeatureVisual article={hero} frame="hero" style={StyleSheet.absoluteFill} /></Pressable>
         </View>
         {featured.length > 1 ? <View style={styles.previews}>{featured.map(article => <Pressable key={article.id} accessibilityRole="button" accessibilityLabel={`ヒーローに${article.title}を表示`} accessibilityState={{ selected: article.id === hero.id }} onPress={() => setSelected(article.id)} style={[styles.preview, article.id === hero.id && styles.previewActive]}><Image source={featureCover(article)?.source ?? featureImage(article.image_path)} accessibilityLabel={article.title} contentFit="cover" style={styles.previewImage} /></Pressable>)}</View> : null}
       </View> : <AppText accessibilityRole="header" aria-level={1} style={styles.pageTitle}>特集</AppText>}
@@ -96,7 +83,7 @@ export default function FeaturesScreen() {
         </View> : <View>
           <AppText style={[styles.sectionTitle, compact && styles.sectionTitleCompact]} accessibilityRole="header" aria-level={2}>{FEATURE_SERIES[0].label}</AppText>
           <View style={styles.introduction}><AppText style={styles.introductionText}>{EDITORIAL_INTRODUCTION}</AppText><Pressable accessibilityRole="link" accessibilityLabel="処世術禄の編集方針" onPress={() => router.push('/features/editorial-policy')} style={styles.policyLink}><AppText style={styles.policyText}>{EDITORIAL_PRODUCER} · 編集方針 →</AppText></Pressable></View>
-          <View style={[styles.grid, compact && styles.gridCompact]} testID="features-grid">{filtered.map(article => <FeatureCard key={article.id} article={article} compact={compact} style={{ width: `${100 / columns - (columns > 1 ? 1.8 : 0)}%` }} />)}</View>
+          <View style={styles.grid} testID="features-grid">{filtered.map(article => <FeatureCard key={article.id} article={article} layout="feed" style={{ width: columns === 1 ? '100%' : columns === 2 ? '48%' : '31.8%' }} />)}</View>
           {!filtered.length ? <View style={styles.emptyCategory} accessibilityLiveRegion="polite"><AppText style={styles.emptyText}>このテーマの記事は、まだありません。</AppText></View> : null}
         </View>}
       </View>
@@ -106,31 +93,27 @@ export default function FeaturesScreen() {
 const styles = StyleSheet.create({
   introduction: { gap: 4, marginBottom: 12 }, introductionText: { fontFamily: fonts.serif, fontSize: 14, lineHeight: 26, color: colors.inkSoft }, policyLink: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }, policyText: { fontSize: 12, lineHeight: 22, color: colors.muted },
   page: { paddingHorizontal: 0, paddingTop: 0, width: '100%', maxWidth: 1520, alignSelf: 'center', paddingBottom: 40 },
-  hero: { backgroundColor: '#26271F' },
+  hero: { backgroundColor: '#26271F', borderRadius: 8, overflow: 'hidden' },
+  heroWide: { width: '94%', maxWidth: 1056, marginTop: 20, alignSelf: 'center' },
   heroRow: { flexDirection: 'row', alignItems: 'stretch' },
-  heroRowCompact: { flexDirection: 'column-reverse' },
-  heroCompact: { minHeight: 0 },
-  heroCopy: { flex: 1.15, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 40, paddingVertical: 24, gap: 12 },
-  heroCopyCompact: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 18, paddingVertical: 16, gap: 6 },
-  heroLabel: { fontFamily: fonts.serif, color: '#D8B568', fontSize: 16, lineHeight: 24 },
-  heroTitle: { fontFamily: fonts.serif, color: '#FFF9EF', fontSize: 32, lineHeight: 46, letterSpacing: 1 },
-  heroSubtitleCompact: { fontFamily: fonts.serif, color: '#FFF9EF', fontSize: 17, lineHeight: 26 },
-  heroSubtitleNarrow: { fontSize: 14, lineHeight: 22 },
-  heroTitleCompact: { fontSize: 18, lineHeight: 26, letterSpacing: 0 },
-  heroTitleFullWidth: { width: '100%' },
+  heroCompact: { alignSelf: 'stretch', marginHorizontal: 18, marginTop: 14 },
+  heroCopy: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 26, paddingTop: 18, paddingBottom: 10, gap: 5 },
+  heroCopyCompact: { paddingHorizontal: 13, paddingTop: 11, paddingBottom: 3, gap: 2 },
+  heroLabel: { fontFamily: fonts.serif, color: '#D8B568', fontSize: 13, lineHeight: 20 },
+  heroTitle: { fontFamily: fonts.serif, color: '#FFF9EF', fontSize: 25, lineHeight: 36, fontWeight: '700' },
+  heroTitleCompact: { fontSize: 17, lineHeight: 24 },
   heroLead: { fontFamily: fonts.serif, color: '#D5D3C8', fontSize: 14, lineHeight: 25 },
-  read: { borderColor: '#B69A60', borderWidth: 1, borderRadius: 24, paddingHorizontal: 24, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
+  read: { minHeight: 44, justifyContent: 'center', paddingRight: 12 },
   readText: { color: '#D8B568', fontFamily: fonts.serif, fontSize: 15 },
-  readCompact: { paddingHorizontal: 16, paddingVertical: 3 },
+  readCompact: { paddingRight: 10 },
   readTextCompact: { fontSize: 13, lineHeight: 20 },
-  heroVisual: { alignSelf: 'center', width: '48%', aspectRatio: 16 / 9, overflow: 'hidden', backgroundColor: '#38382C' },
-  heroVisualCompact: { width: '100%' },
-  heroImage: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, width: '100%', height: '100%' },
+  heroVisual: { width: '41%', maxWidth: 420, minHeight: 168, overflow: 'hidden', backgroundColor: '#38382C' },
+  heroVisualCompact: { width: '38%', minHeight: 112 },
   previews: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, paddingBottom: 14, gap: 8 },
   preview: { width: 58, height: 40, padding: 2, borderWidth: 1, borderColor: 'transparent', borderRadius: 3, backgroundColor: '#26271F' },
   previewActive: { borderColor: '#D8B568' },
   previewImage: { width: '100%', height: '100%' },
-  collection: { paddingHorizontal: 32, paddingTop: 20 },
+  collection: { width: '100%', maxWidth: 1120, alignSelf: 'center', paddingHorizontal: 32, paddingTop: 16 },
   collectionCompact: { paddingHorizontal: 18, paddingTop: 18 },
   sectionTitle: { fontFamily: fonts.serif, color: colors.ink, fontSize: 26, lineHeight: 40, fontWeight: '700', marginBottom: 6 },
   sectionTitleCompact: { fontSize: 23, lineHeight: 35, marginBottom: 6 },
@@ -142,8 +125,7 @@ const styles = StyleSheet.create({
   tabTextSelected: { color: colors.goldDeep, fontWeight: '700' },
   emptyCategory: { paddingVertical: 34 },
   emptyText: { fontFamily: fonts.serif, color: colors.muted, fontSize: 15, lineHeight: 27 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignItems: 'stretch' },
-  gridCompact: { alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 20 },
   stageGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 22, marginTop: 16 },
   stage: { minWidth: 0 },
   stageTitle: { fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, fontWeight: '700', color: colors.goldDeep, borderBottomWidth: 1, borderBottomColor: colors.gold, paddingVertical: 8 },

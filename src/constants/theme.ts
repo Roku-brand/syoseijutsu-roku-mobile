@@ -31,6 +31,10 @@ export const catalogTheme = {
   categoryBars: { interpersonal: '#B94C55', work: '#43749D', life: '#4E7B60' } as Record<string, string>,
 } as const;
 
+export function contentBadgeColor(kind: 'technique' | 'theory', categoryId: string) {
+  return kind === 'theory' ? colors.theoryCharcoal : catalogTheme.categoryBars[categoryId] ?? colors.moss;
+}
+
 /** The two index screens share paper and geometry, with separate ink and borders. */
 export const catalogIndexTheme = {
   filterSurface: '#F2EEE6',

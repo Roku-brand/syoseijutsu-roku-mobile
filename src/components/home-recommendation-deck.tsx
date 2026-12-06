@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { Animated, AppState as NativeAppState, Easing, Image, PanResponder, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
-import { catalogTheme, colors, fonts } from '@/constants/theme';
+import { colors, contentBadgeColor, fonts } from '@/constants/theme';
 import { categoryMeta, getTechniqueDisplayId, getTheoryDisplayId, getTheoryCategoryTitle } from '@/data/catalog';
 import { getTheoryCategoryLabel, getTheoryReelSummary } from '@/data/theory-display';
 import { FAMOUS_QUOTE_SUBCATEGORY_ID } from '@/data/theory-categories';
@@ -42,7 +42,7 @@ const faceShadow = Platform.OS === 'web' ? { boxShadow: '0 9px 18px -8px rgba(51
   : { shadowColor: '#332816', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 2 };
 function cardAccent(item: HomeDeckCard) {
   const content = item.type === 'cover' ? item.preview : item;
-  return content.type === 'theory' ? colors.theoryCharcoal : catalogTheme.categoryBars[content.card.categoryKey] ?? colors.moss;
+  return contentBadgeColor(content.type, content.type === 'technique' ? content.card.categoryKey : content.card.categoryId);
 }
 function imageFor(item: HomeDeckCard) {
   const content = item.type === 'cover' ? item.preview : item;

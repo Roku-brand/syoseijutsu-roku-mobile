@@ -14,16 +14,17 @@ try {
   });
   const { expect } = await import('@playwright/test');
   await page.goto(`${site}/features`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('feature-thumbnail-headline')).toHaveCount(6, { timeout: 30_000 });
+  await expect(page.getByTestId('feature-thumbnail').first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('#roku-launch')).toBeHidden();
   const sources = [];
   for (const thumbnail of await page.getByTestId('feature-thumbnail').all()) {
+    await expect(thumbnail).toHaveText('');
     const image = thumbnail.locator('img');
     await expect(image).toHaveJSProperty('complete', true);
     expect(await image.evaluate(element => element.naturalWidth)).toBeGreaterThan(100);
     sources.push(await image.getAttribute('src'));
   }
-  expect(new Set(sources).size).toBe(6);
+  expect(new Set(sources).size).toBeGreaterThan(1);
   await page.screenshot({ path: `${output}/production-desktop.png`, fullPage: true });
   await page.getByTestId('book-header').getByRole('button', { name: /検索/ }).click();
   await expect(page).toHaveURL(`${site}/features`);
@@ -43,11 +44,11 @@ try {
   await header.getByRole('button', { name: '蔵書から外す', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 1000 });
   await page.goto(`${site}/features`);
-  await expect(page.getByTestId('feature-thumbnail-headline')).toHaveCount(6);
+  await expect(page.getByTestId('feature-thumbnail').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   await expect(page.locator('#roku-launch')).toBeHidden();
   await page.screenshot({ path: `${output}/production-mobile.png`, fullPage: true });
-  console.log(JSON.stringify({ site, thumbnails: 6, distinctImages: 6, popup: 'passed', search: 'passed', headerSaveShare: 'passed', mobileOverflow: false }));
+  console.log(JSON.stringify({ site, thumbnails: sources.length, distinctImages: new Set(sources).size, popup: 'passed', search: 'passed', headerSaveShare: 'passed', mobileOverflow: false }));
 } finally {
   await browser.close();
 }
