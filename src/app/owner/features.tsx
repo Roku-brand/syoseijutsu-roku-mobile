@@ -143,7 +143,7 @@ function FeatureEditor() {
           const draft = drafts.find(item => item.article_id === article.id);
           const listing = draft?.payload ?? article;
           return <Pressable key={article.id} accessibilityRole="button" accessibilityLabel={`${article.title || '無題の記事'}を編集`} accessibilityState={{ selected: article.id === id }} disabled={busy} onPress={() => navigate(article.id)} style={[styles.listItem, article.id === id && styles.listSelected]}>
-            {listing.series_id !== GENERATIONAL_CONCERNS ? <View style={styles.listThumbnail}><FeatureThumbnail article={{ ...article, ...listing }} caption={false} /></View> : null}<View style={styles.listCopy}><AppText style={styles.listTitle}>{draft?.payload.title || article.title || '無題の記事'}</AppText>
+            {listing.series_id !== GENERATIONAL_CONCERNS ? <View style={styles.listThumbnail}><FeatureThumbnail article={{ ...article, ...listing }} /></View> : null}<View style={styles.listCopy}><AppText style={styles.listTitle}>{draft?.payload.title || article.title || '無題の記事'}</AppText>
             <AppText style={styles.muted}>{listing.series_id === GENERATIONAL_CONCERNS ? [FEATURE_SERIES[1].label, lifeStageLabel(listing.life_stage)].filter(Boolean).join(' · ') : featureCategoryLabel(listing.category_id)}</AppText>
             <AppText style={styles.muted}>{article.status === 'published' ? '公開中' : article.status === 'archived' ? '非公開' : '下書き'}{draft ? ' · 下書きあり' : ''}{article.is_featured ? ' · ヒーロー' : ''}</AppText>
             </View></Pressable>;

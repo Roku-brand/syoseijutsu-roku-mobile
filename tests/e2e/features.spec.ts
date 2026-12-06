@@ -144,17 +144,17 @@ test('320pxからデスクトップまで記事とヒーローが収まり、写
     await page.goto('/features');
     await expect(page.getByTestId('feature-card')).toHaveCount(3);
     const heroBounds = await page.getByTestId('features-hero').boundingBox();
-    expect(heroBounds!.height).toBeLessThanOrEqual(width >= 1100 ? 550 : 560);
-    for (const card of await page.getByTestId('feature-card').all()) {
-      const bounds = await card.boundingBox();
-      expect(bounds!.width).toBeLessThanOrEqual(320);
-    }
+    expect(heroBounds!.height).toBeLessThanOrEqual(width < 700 ? 190 : 300);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
     await expect(page.getByTestId('features-hero').locator('img')).toHaveJSProperty('complete', true);
     const photo = await page.getByTestId('features-hero').locator('img').boundingBox();
     expect(photo!.height).toBeGreaterThan(100);
-    expect(photo!.width / photo!.height).toBeCloseTo(16 / 9, 1);
     const cardBounds = await Promise.all((await page.getByTestId('feature-card').all()).map(card => card.boundingBox()));
+    if (width < 700) {
+      const feed = (await page.getByTestId('features-grid').boundingBox())!;
+      expect(cardBounds[0]!.width).toBeCloseTo(feed.width, 0);
+      expect(cardBounds[1]!.y).toBeGreaterThan(cardBounds[0]!.y + cardBounds[0]!.height);
+    }
     if (width >= 700) expect(cardBounds[0]!.y).toBe(cardBounds[1]!.y);
     if (width >= 1280) expect(cardBounds[1]!.y).toBe(cardBounds[2]!.y);
     const tabList = page.getByTestId('feature-category-tabs');
@@ -173,9 +173,7 @@ test('320pxからデスクトップまで記事とヒーローが収まり、写
     const heading = (await page.getByTestId('features-hero').getByRole('heading', { level: 1 }).boundingBox())!;
     expect(heading.y).toBeGreaterThanOrEqual(heroBounds!.y);
     expect(button.y + button.height).toBeLessThanOrEqual(heroBounds!.y + heroBounds!.height + 1);
-    if (width < 700) {
-      expect(button!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height);
-    }
+    expect(heading.x + heading.width).toBeLessThanOrEqual(photo!.x + 1);
     await page.screenshot({ path: test.info().outputPath(`features-${width}.png`), fullPage: true });
     await page.goto('/features/five-guidelines');
     await expect(page.getByTestId('feature-body')).toBeVisible();
