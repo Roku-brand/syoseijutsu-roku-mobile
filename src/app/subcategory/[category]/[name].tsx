@@ -37,8 +37,7 @@ export default function PersonaScreen() {
   const category = categories.find((item) => item.key === categoryKey);
   const persona = category?.subcategories.find((item) => item.name === name);
 
-  if (categoryKey === argumentPersonas.category && name === argumentPersonas.legacy
-    && category?.subcategories.some((item) => item.name === argumentPersonas.argue)) {
+  if (categoryKey === argumentPersonas.category && name === argumentPersonas.legacy) {
     return <Redirect href={personaRoute(categoryKey, argumentPersonas.argue)} />;
   }
 

@@ -83,3 +83,15 @@ test('consolidated argument techniques preserve existing detail URLs', async ({ 
   expect(response?.ok()).toBe(true);
   await expect(page).toHaveURL(/\/card\/master336-447$/);
 });
+
+test('the old persona URL resolves to the current name before access is checked', async ({ page }) => {
+  const name = '言い争いで負けない人';
+  const prefix = '/subcategory/interpersonal/';
+  const response = await page.goto(prefix + encodeURIComponent('言い争いに負けない人'));
+  expect(response?.ok()).toBe(true);
+  await expect.poll(() => {
+    const url = new URL(page.url());
+    return decodeURIComponent(url.pathname) === prefix + name
+      || (url.pathname === '/upgrade' && url.searchParams.get('itemTitle') === name);
+  }).toBe(true);
+});
