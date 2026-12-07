@@ -54,7 +54,7 @@ export function GuideCovers({ width, variant }: { width: number; variant: 'knowl
       }]}>
         <View style={[styles.paper, complete && styles.bookPaper]}>
           <Image accessibilityElementsHidden aria-hidden source={guideWaves} contentFit="fill" style={[styles.coverOrnament, { opacity: index === 1 ? .38 : .27 }]} />
-          <View testID="guide-cover-spine" aria-hidden style={[styles.spine, complete && styles.bookSpine, { backgroundColor: spineColor }, cover.spineColor && styles.themedSpine, variant === 'knowledge' && index === 2 && styles.outerRightSpine]} />
+          <View testID="guide-cover-spine" aria-hidden style={[styles.spine, complete && styles.bookSpine, { backgroundColor: spineColor }, cover.spineColor && styles.themedSpine]} />
           {complete ? <View aria-hidden style={styles.coverFrame} /> : null}
           {complete ? [16, 49, 81].map(top => <View key={top} aria-hidden style={[styles.binding, { top: `${top}%` }]} />) : null}
           <View style={[styles.coverContent, styles.coverContentCentered, !complete && index === 0 && styles.leftCoverContent, !complete && index === 2 && styles.rightCoverContent]}>
@@ -146,7 +146,6 @@ const styles = StyleSheet.create({
   bookPaper: { borderRadius: 5, borderColor: '#CEB487', borderWidth: 1 },
   spine: { position: 'absolute', width: '7%', left: 0, top: 0, bottom: 0, opacity: .93 },
   themedSpine: { opacity: 1 },
-  outerRightSpine: { left: 'auto', right: 0 },
   bookSpine: { width: '11%', borderRightColor: '#755435', borderRightWidth: 1 },
   coverFrame: { position: 'absolute', top: '5%', bottom: '5%', left: '14%', right: '6%', borderWidth: 1, borderColor: '#C5A670' },
   binding: { position: 'absolute', left: 0, width: '12%', height: 2, backgroundColor: '#DFC078', borderRadius: 1 },
