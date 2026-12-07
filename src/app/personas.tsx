@@ -1,16 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { BookScreen } from '@/components/book-ui';
 import { getPersonaEntries, PersonaCard, PersonaFilterBar, type PersonaFilterKey } from '@/components/persona-catalog';
 import { colors, spacing } from '@/constants/theme';
 import { categoryOrder } from '@/data/catalog';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
+import { useAccess } from '@/access/access-state';
 
 export default function PersonasScreen() {
+  'use no memo';
   const params = useLocalSearchParams<{ category?: string }>();
   const router = useRouter();
   const { width } = useHydratedWindowDimensions();
+  const { catalogRevision } = useAccess();
   const browserCategory = Platform.OS === 'web' && typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('category') ?? undefined
     : undefined;
@@ -19,7 +22,7 @@ export default function PersonasScreen() {
     ? requestedCategory as PersonaFilterKey
     : 'all';
   const [filter, setFilter] = useState<PersonaFilterKey>(initialFilter);
-  const personas = getPersonaEntries(filter);
+  const personas = useMemo(() => getPersonaEntries(filter), [filter, catalogRevision]);
   const columns: 2 | 3 | 4 = width >= 1120 ? 4 : width >= 720 ? 3 : 2;
 
   useEffect(() => setFilter(initialFilter), [initialFilter]);
