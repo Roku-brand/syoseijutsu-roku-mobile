@@ -65,7 +65,7 @@ for (const [width, height] of widths) {
         await expect(art.getByTestId('guide-cover-仕事術').getByTestId('guide-cover-spine')).toHaveCSS('background-color', 'rgb(67, 116, 157)');
         const lifeSpine = art.getByTestId('guide-cover-人生術').getByTestId('guide-cover-spine');
         await expect(lifeSpine).toHaveCSS('background-color', 'rgb(78, 123, 96)');
-        await expect(lifeSpine).toHaveCSS('right', '0px');
+        await expect(lifeSpine).toHaveCSS('left', '0px');
       } else if (index === 1) {
         await expect(art).toContainText('短い接点を繰り返す');
         await expect(art).toContainText('ピーク・エンドの法則');
