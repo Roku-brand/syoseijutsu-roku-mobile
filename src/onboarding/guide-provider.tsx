@@ -6,9 +6,10 @@ import { useAccess } from '@/access/access-state';
 import { COMPLETE_GUIDE_KEY, WELCOME_GUIDE_KEY, readGuideMarker, readPurchaseGuideKeys, writeGuideMarker } from './guide-storage';
 
 export type GuideKind = 'welcome' | 'complete';
+type GuideEntry = GuideKind | 'purchase-preview';
 type GuideContextValue = {
   kind: GuideKind | null;
-  openGuide: (kind: GuideKind) => void;
+  openGuide: (entry: GuideEntry) => void;
   finishGuide: () => void;
   requestPurchaseGuide: (checkoutSessionId?: string) => void;
 };
@@ -19,10 +20,10 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { checkout } = useGlobalSearchParams<{ checkout?: string }>();
-  const { user, loading } = useAuth();
+  const { user, loading, role } = useAuth();
   const { actualAccessState, accessInfo } = useAccess();
   const [ready, setReady] = useState(false);
-  const [kind, setKind] = useState<GuideKind | null>(null);
+  const [entry, setEntry] = useState<GuideEntry | null>(null);
   const [purchaseRequestedFor, setPurchaseRequestedFor] = useState<string | null>(null);
   const welcomeDone = useRef(false);
   const seenPurchases = useRef(new Set<string>());
@@ -45,21 +46,22 @@ export function GuideProvider({ children }: { children: ReactNode }) {
     writeGuideMarker(WELCOME_GUIDE_KEY, 'done');
   }, []);
 
-  const openGuide = useCallback((next: GuideKind) => {
+  const openGuide = useCallback((next: GuideEntry) => {
     if (next === 'complete' && !canShowComplete) return;
-    setKind(next);
+    if (next === 'purchase-preview' && role !== 'owner') return;
+    setEntry(next);
     router.push(guidePath);
-  }, [canShowComplete, router]);
+  }, [canShowComplete, role, router]);
 
   useEffect(() => {
     if (pathname === guidePath) {
       entered.current = true;
     } else if (entered.current) {
       entered.current = false;
-      if (kind === 'welcome') finishWelcome();
-      setKind(null);
+      if (entry === 'welcome') finishWelcome();
+      setEntry(null);
     }
-  }, [finishWelcome, kind, pathname]);
+  }, [entry, finishWelcome, pathname]);
 
   useEffect(() => {
     if (!ready || loading || checkout || pathname !== '/' || !purchaseRequestedFor) return;
@@ -76,23 +78,26 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, [accessInfo, canShowComplete, checkout, finishWelcome, loading, openGuide, pathname, purchaseRequestedFor, ready, user?.id]);
 
   useEffect(() => {
-    if (!ready || loading || kind || welcomeDone.current || checkout || purchaseRequestedFor) return;
+    if (!ready || loading || entry || welcomeDone.current || checkout || purchaseRequestedFor) return;
     if (actualAccessState === 'checking' || actualAccessState === 'error') return;
-    const entry = pathname === '/' || pathname === '/app';
+    const homeEntry = pathname === '/' || pathname === '/app';
     const nativeContent = Platform.OS !== 'web' && !/^\/(auth|upgrade|legal|owner|settings|welcome|onboarding|installation-guide)(\/|$)/.test(pathname);
-    if (entry || nativeContent) openGuide('welcome');
-  }, [actualAccessState, checkout, kind, loading, openGuide, pathname, purchaseRequestedFor, ready]);
+    if (homeEntry || nativeContent) openGuide('welcome');
+  }, [actualAccessState, checkout, entry, loading, openGuide, pathname, purchaseRequestedFor, ready]);
 
   const requestPurchaseGuide = useCallback((checkoutSessionId?: string) => {
     if (checkoutSessionId && user?.id) setPurchaseRequestedFor(user.id);
   }, [user?.id]);
 
   const finishGuide = useCallback(() => {
-    if (kind === 'welcome') finishWelcome();
-    router.dismissTo('/');
-  }, [finishWelcome, kind, router]);
+    if (entry === 'welcome') finishWelcome();
+    router.dismissTo(entry === 'purchase-preview' ? '/settings' : '/');
+  }, [entry, finishWelcome, router]);
 
-  const value = useMemo(() => ({ kind: kind === 'complete' && !canShowComplete ? null : kind, openGuide, finishGuide, requestPurchaseGuide }), [canShowComplete, finishGuide, kind, openGuide, requestPurchaseGuide]);
+  let kind: GuideKind | null = null;
+  if (entry === 'welcome') kind = 'welcome';
+  if ((entry === 'complete' && canShowComplete) || (entry === 'purchase-preview' && role === 'owner')) kind = 'complete';
+  const value = useMemo(() => ({ kind, openGuide, finishGuide, requestPurchaseGuide }), [finishGuide, kind, openGuide, requestPurchaseGuide]);
   return <GuideContext.Provider value={value}>{children}</GuideContext.Provider>;
 }
 

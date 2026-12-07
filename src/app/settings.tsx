@@ -40,14 +40,14 @@ export default function SettingsScreen() {
         <SettingsSection title="オーナー機能" />
         <SettingsGroup>
           <SettingLink title="コンテンツ管理" href={APP_ROUTES.ownerContent} />
-          <SettingLink title="オーナープレビュー" detail="無料版・完全版・未ログインの表示を確認" href={APP_ROUTES.ownerPreview} last />
+          <SettingLink title="オーナープレビュー" detail="無料版・完全版・未ログインの表示を確認" href={APP_ROUTES.ownerPreview} />
+          <SettingLink title="購入時初回ページ" detail="購入直後に表示される案内を確認" onPress={() => openGuide('purchase-preview')} last />
         </SettingsGroup>
       </> : null}
 
       <SettingsSection title="ヘルプ・サポート" />
       <SettingsGroup>
         <SettingLink title="はじめての方へ" detail="処世術禄の使い方を、3ページでご案内" onPress={() => openGuide('welcome')} />
-        {isPaid ? <SettingLink title="完全版の使い方" detail="解放された人物像・処世術・理論・学習のご案内" onPress={() => openGuide('complete')} /> : null}
         <SettingLink title="処世術禄について" detail="アプリの考え方と収録内容" href={APP_ROUTES.about} />
         <SettingLink title="購入・完全版 FAQ" detail="購入、利用期間、復元について" href={APP_ROUTES.faq} />
         <SettingLink title="お問い合わせ" detail="shosezyutsu6@gmail.com" onPress={() => void Linking.openURL('mailto:shosezyutsu6@gmail.com')} last />

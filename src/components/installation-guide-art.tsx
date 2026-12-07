@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui';
 import { SaveDiamond } from '@/components/save-diamond';
 import { categories, techniqueById, theoryById } from '@/data/catalog';
-import { fonts } from '@/constants/theme';
+import { colors, contentBadgeColor, fonts } from '@/constants/theme';
 
 const landscape = require('../../assets/welcome/guide-ink-plum.webp');
 const gold = '#A17736';
@@ -31,28 +31,30 @@ export const guideWaves = svg(`<defs><pattern id="waves" width="76" height="36" 
 const cardColors = ['#6B8197', '#B66648', '#7C815B'];
 const cardFaces = ['#FCF2E4', '#FCF0DF', '#F6F0DD'];
 
-type Cover = { caption?: string; title: string; displayTitle?: string; note?: string; icon?: Icon | 'save' };
-function knowledgeCovers(): Cover[] {
-  return [{ title: '対人術' }, { title: '仕事術' }, { title: '人生術' }];
-}
+type Cover = { caption?: string; title: string; displayTitle?: string; note?: string; icon?: Icon | 'save'; spineColor?: string };
+const knowledgeCovers: Cover[] = [
+  { title: '仕事術', spineColor: contentBadgeColor('technique', 'work') },
+  { title: '対人術', spineColor: contentBadgeColor('technique', 'interpersonal') },
+  { title: '人生術', spineColor: contentBadgeColor('technique', 'life') },
+];
 
 export function GuideCovers({ width, variant }: { width: number; variant: 'knowledge' | 'personal' | 'complete' }) {
   const complete = variant === 'complete';
-  const covers: Cover[] = variant === 'knowledge' ? knowledgeCovers() : variant === 'personal' ? [
+  const covers: Cover[] = variant === 'knowledge' ? knowledgeCovers : variant === 'personal' ? [
     { title: 'お気に入り', icon: 'save' }, { title: 'マイ処世術', icon: 'pen' }, { title: '座右の銘', icon: 'quote' },
-  ] : [{ title: '理論' }, { title: '処世術' }, { title: '人物像' }];
+  ] : [{ title: '理論', spineColor: colors.theoryCharcoal }, { title: '処世術' }, { title: '人物像' }];
   return <View testID="guide-artwork" style={{ width, height: width * .69 }}>
     <Image accessibilityElementsHidden aria-hidden source={landscape} contentFit="fill" style={[styles.landscape, { bottom: -width * .07, height: width * .66 }]} />
     {covers.map((cover, index) => {
       const center = index === 1;
-      const spineColor = cardColors[index];
-      return <View key={index} style={[styles.cover, {
+      const spineColor = cover.spineColor ?? cardColors[index];
+      return <View key={cover.title} testID={`guide-cover-${cover.title}`} style={[styles.cover, {
         left: `${[10, 34, 62][index]}%`, top: `${center ? 4 : 18}%`, width: `${center ? 34 : 30}%`, height: `${center ? 77 : 68}%`,
         backgroundColor: cardFaces[index], zIndex: center ? 2 : 1, transform: [{ rotate: ['-13deg', complete ? '0deg' : '4deg', '13deg'][index] }],
       }]}>
         <View style={[styles.paper, complete && styles.bookPaper]}>
           <Image accessibilityElementsHidden aria-hidden source={guideWaves} contentFit="fill" style={[styles.coverOrnament, { opacity: index === 1 ? .38 : .27 }]} />
-          <View style={[styles.spine, complete && styles.bookSpine, { backgroundColor: spineColor }]} />
+          <View testID="guide-cover-spine" aria-hidden style={[styles.spine, complete && styles.bookSpine, { backgroundColor: spineColor }, cover.spineColor && styles.themedSpine, variant === 'knowledge' && index === 2 && styles.outerRightSpine]} />
           {complete ? <View aria-hidden style={styles.coverFrame} /> : null}
           {complete ? [16, 49, 81].map(top => <View key={top} aria-hidden style={[styles.binding, { top: `${top}%` }]} />) : null}
           <View style={[styles.coverContent, styles.coverContentCentered, !complete && index === 0 && styles.leftCoverContent, !complete && index === 2 && styles.rightCoverContent]}>
@@ -143,6 +145,8 @@ const styles = StyleSheet.create({
   paper: { flex: 1, overflow: 'hidden', borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: '#F9F2E6', justifyContent: 'center' },
   bookPaper: { borderRadius: 5, borderColor: '#CEB487', borderWidth: 1 },
   spine: { position: 'absolute', width: '7%', left: 0, top: 0, bottom: 0, opacity: .93 },
+  themedSpine: { opacity: 1 },
+  outerRightSpine: { left: 'auto', right: 0 },
   bookSpine: { width: '11%', borderRightColor: '#755435', borderRightWidth: 1 },
   coverFrame: { position: 'absolute', top: '5%', bottom: '5%', left: '14%', right: '6%', borderWidth: 1, borderColor: '#C5A670' },
   binding: { position: 'absolute', left: 0, width: '12%', height: 2, backgroundColor: '#DFC078', borderRadius: 1 },
