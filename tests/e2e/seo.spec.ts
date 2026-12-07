@@ -77,3 +77,9 @@ test('short numeric technique URLs redirect to their canonical detail page witho
   await expect(page.getByText('ページが見つかりません', { exact: true }).first()).toBeVisible();
   expect(errors).not.toContainEqual(expect.stringContaining('Minified React error #418'));
 });
+
+test('consolidated argument techniques preserve existing detail URLs', async ({ page }) => {
+  const response = await page.goto('/card/master336-402');
+  expect(response?.ok()).toBe(true);
+  await expect(page).toHaveURL(/\/card\/master336-447$/);
+});

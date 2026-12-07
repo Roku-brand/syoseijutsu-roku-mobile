@@ -1,5 +1,6 @@
 import type { ImageSource } from 'expo-image';
 import { contentImageUrl } from '@/lib/content-media';
+import { argumentPersonas } from './argument-personas';
 
 export type PersonaPresentation = {
   number: number;
@@ -34,6 +35,7 @@ const presentations: Record<string, PersonaPresentation> = {
   '後悔しない人': { number: 24, subtitle: '納得できる選択を重ねる判断方法', image: require('../../assets/personas/persona-24.webp') },
   '立ち直れる人': { number: 25, subtitle: 'つまずきから回復し前へ進む方法', image: require('../../assets/personas/persona-25.webp') },
   '可能性を広げられる人': { number: 26, subtitle: '選択肢を増やし未来をひらく工夫', image: require('../../assets/personas/persona-26.webp') },
+  [argumentPersonas.avoid]: { number: 27, subtitle: argumentPersonas.avoidSubtitle, image: require('../../assets/personas/persona-avoid-enemies.webp') },
 };
 
 const bundledImages = Object.fromEntries(Object.values(presentations).map((item) => [`bundled:persona-${String(item.number).padStart(2, '0')}.webp`, item.image]));
@@ -44,7 +46,7 @@ export function hydratePersonaPresentations(rows: Array<{ name: string; category
   managedPresentations = new Map(ordered.map((row, index) => {
     const fallback = presentations[row.name];
     const image = row.image_path?.startsWith('bundled:') ? bundledImages[row.image_path]
-      : row.image_path ? { uri: contentImageUrl(row.image_path) ?? '' } : undefined;
+      : row.image_path ? { uri: contentImageUrl(row.image_path) ?? '' } : row.name === argumentPersonas.avoid ? fallback?.image : undefined;
     return [row.name, { number: index + 1, subtitle: row.subtitle ?? fallback?.subtitle ?? '', image }];
   }));
 }

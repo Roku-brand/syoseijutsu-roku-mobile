@@ -26,9 +26,10 @@ import { useAppState } from '@/state/app-state';
 import { RelatedContentSection } from '@/components/related-content-list';
 import { RelatedFeatures } from '@/components/related-features';
 import { contentImageUrl } from '@/lib/content-media';
+import { argumentTheoryIds } from '@/data/argument-personas';
 
 export function generateStaticParams() {
-  return [...theoryById.keys(), ...retiredIds].map((id) => ({ id }));
+  return [...new Set([...theoryById.keys(), ...retiredIds, ...argumentTheoryIds])].map((id) => ({ id }));
 }
 
 export default function TheoryDetailScreen() {

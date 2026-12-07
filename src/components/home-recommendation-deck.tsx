@@ -7,6 +7,7 @@ import { categoryMeta, getTechniqueDisplayId, getTheoryDisplayId, getTheoryCateg
 import { getTheoryCategoryLabel, getTheoryReelSummary } from '@/data/theory-display';
 import { FAMOUS_QUOTE_SUBCATEGORY_ID } from '@/data/theory-categories';
 import { getPersonaPresentation } from '@/data/persona-presentation';
+import { argumentPersonas } from '@/data/argument-personas';
 import { contentImageUrl } from '@/lib/content-media';
 import { layoutTechniqueTitle } from '@/lib/technique-title-layout';
 import { personaRoute, techniqueRoute, theoryRoute, upgradeRoute } from '@/navigation/app-routes';
@@ -59,7 +60,7 @@ function coverSummary({ group }: HomeDeckCover) {
     if (group.subcategoryId === FAMOUS_QUOTE_SUBCATEGORY_ID) return '心に残る、5つの名言。';
     return `${group.name}をひもとく、5つの理論。`;
   }
-  if (group.name === '言い争いに負けない人') return '口論で”敗北者”にならないための技術';
+  if (group.name === argumentPersonas.argue || group.name === argumentPersonas.legacy) return argumentPersonas.argueSubtitle;
   return getPersonaPresentation(group.name)?.subtitle || 'この人物像につながる、5つの処世術。';
 }
 

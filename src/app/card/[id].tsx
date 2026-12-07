@@ -18,6 +18,7 @@ import {
 import { getTheoryUpgradeTitle } from '@/data/theory-display';
 import { practiceGuidance } from '@/data/search';
 import { mergedTechniqueIds, resolveTechniqueId } from '@/data/technique-identity';
+import { argumentTechniqueIds } from '@/data/argument-personas';
 import { useAppState } from '@/state/app-state';
 import { useAccess } from '@/access/access-state';
 import { canReadTechnique, canReadTheory } from '@/access/access-config';
@@ -34,7 +35,7 @@ const detailTabs = [{ key: 'explanation', label: '解説' }, { key: 'practice', 
 type DetailTab = (typeof detailTabs)[number]['key'];
 
 export function generateStaticParams() {
-  return [...techniqueById.keys(), ...mergedTechniqueIds].map((id) => ({ id }));
+  return [...new Set([...techniqueById.keys(), ...mergedTechniqueIds, ...argumentTechniqueIds])].map((id) => ({ id }));
 }
 
 export default function CardDetailScreen() {
