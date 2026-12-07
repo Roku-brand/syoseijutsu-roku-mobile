@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, Redirect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -15,9 +15,17 @@ import type { CategoryKey } from '@/data/types';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { TechniqueTitle } from '@/components/technique-title';
 import { PageScroll } from '@/components/page-scroll';
+import { argumentPersonas } from '@/data/argument-personas';
+import { personaRoute } from '@/navigation/app-routes';
 
 export function generateStaticParams() {
-  return categories.flatMap((category) => category.subcategories.map((persona) => ({ category: category.key, name: persona.name })));
+  const params = categories.flatMap((category) => category.subcategories.map((persona) => ({ category: category.key, name: persona.name })));
+  for (const name of [argumentPersonas.avoid, argumentPersonas.argue, argumentPersonas.legacy]) {
+    if (!params.some((route) => route.category === argumentPersonas.category && route.name === name)) {
+      params.push({ category: argumentPersonas.category, name });
+    }
+  }
+  return params;
 }
 
 export default function PersonaScreen() {
@@ -28,6 +36,11 @@ export default function PersonaScreen() {
   const { width } = useResponsiveLayout();
   const category = categories.find((item) => item.key === categoryKey);
   const persona = category?.subcategories.find((item) => item.name === name);
+
+  if (categoryKey === argumentPersonas.category && name === argumentPersonas.legacy
+    && category?.subcategories.some((item) => item.name === argumentPersonas.argue)) {
+    return <Redirect href={personaRoute(categoryKey, argumentPersonas.argue)} />;
+  }
 
   if (!category || !persona) {
     return <Screen><EmptyState title="人物像が見つかりません" description="前の画面へ戻って、人物像を選び直してください。" /></Screen>;
