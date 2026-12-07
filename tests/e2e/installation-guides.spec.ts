@@ -8,14 +8,14 @@ async function returningInstallation(page: Page) {
   await page.addInitScript((key) => localStorage.setItem(key, 'done'), welcomeKey);
 }
 
-async function account(page: Page, active = false, restored = true, stamp = '2026-10-10T01:00:00Z') {
+async function account(page: Page, active = false, restored = true, role: 'user' | 'owner' = 'user') {
   const user = { id: '00000000-0000-4000-8000-000000000010', aud: 'authenticated', role: 'authenticated', email: 'guide-qa@example.invalid', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
   const token = `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({ sub: user.id, role: 'authenticated', exp: 4102444800 })).toString('base64url')}.test`;
   const project = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'https://example.supabase.co').hostname.split('.')[0];
   await page.addInitScript(({ key, user, token }) => localStorage.setItem(key, JSON.stringify({ access_token: token, refresh_token: 'test-refresh', token_type: 'bearer', expires_at: 4102444800, expires_in: 3600, user })), { key: `sb-${project}-auth-token`, user, token });
   await page.route('**/auth/v1/**', (route) => route.fulfill({ json: user }));
-  await page.route('**/rest/v1/**', (route) => route.request().url().includes('/profiles') ? route.fulfill({ json: { role: 'user', display_name: 'ご案内テスト' } }) : route.fulfill({ status: 400, json: { message: 'Use bundled catalogue' } }));
-  let purchaseStamp = stamp;
+  await page.route('**/rest/v1/**', (route) => route.request().url().includes('/profiles') ? route.fulfill({ json: { role, display_name: 'ご案内テスト' } }) : route.fulfill({ status: 400, json: { message: 'Use bundled catalogue' } }));
+  let purchaseStamp = '2026-10-10T01:00:00Z';
   const access = () => ({ access: active ? 'active' : 'free', accessType: 'thirty_day', purchasedAt: purchaseStamp, accessStartedAt: purchaseStamp, accessExpiresAt: '2030-11-09T01:00:00Z' });
   await page.route('**/functions/v1/**', (route) => {
     const url = route.request().url();
@@ -59,6 +59,13 @@ for (const [width, height] of widths) {
       await expect(art).toBeVisible();
       if (index === 0) {
         for (const title of ['対人術', '仕事術', '人生術']) await expect(art.getByLabel(title, { exact: true })).toBeVisible();
+        const interpersonal = art.getByTestId('guide-cover-対人術');
+        await expect(interpersonal).toHaveCSS('z-index', '2');
+        await expect(interpersonal.getByTestId('guide-cover-spine')).toHaveCSS('background-color', 'rgb(185, 76, 85)');
+        await expect(art.getByTestId('guide-cover-仕事術').getByTestId('guide-cover-spine')).toHaveCSS('background-color', 'rgb(67, 116, 157)');
+        const lifeSpine = art.getByTestId('guide-cover-人生術').getByTestId('guide-cover-spine');
+        await expect(lifeSpine).toHaveCSS('background-color', 'rgb(78, 123, 96)');
+        await expect(lifeSpine).toHaveCSS('right', '0px');
       } else if (index === 1) {
         await expect(art).toContainText('短い接点を繰り返す');
         await expect(art).toContainText('ピーク・エンドの法則');
@@ -139,10 +146,25 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]] as const) {
     await page.reload();
     await expect(guide).toHaveCount(0);
     await page.goto('/settings');
-    await page.getByRole('button', { name: /完全版の使い方/ }).click();
-    await expect(guide).toContainText('処世術禄完全版へようこそ');
+    await expect(page.getByRole('button', { name: /完全版の利用情報/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /完全版の使い方|購入時初回ページ/ })).toHaveCount(0);
   });
 }
+
+test('オーナーだけが購入案内を設定から確認でき、初回案内の記録を更新しない', async ({ page }) => {
+  await account(page, false, true, 'owner');
+  await page.goto('/settings');
+  const preview = page.getByRole('button', { name: /購入時初回ページ/ });
+  await preview.click();
+  const guide = page.getByTestId('installation-guide');
+  await expect(guide).toContainText('処世術禄完全版へようこそ');
+  await expect(guide.getByTestId('guide-cover-理論').getByTestId('guide-cover-spine')).toHaveCSS('background-color', 'rgb(65, 70, 73)');
+  await next(page);
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(preview).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), purchaseKey)).toBeNull();
+  expect(await page.evaluate(key => localStorage.getItem(key), welcomeKey)).toBeNull();
+});
 
 test('通常ログインと購入復元だけでは完全版の案内を表示しない', async ({ page }) => {
   await returningInstallation(page);
