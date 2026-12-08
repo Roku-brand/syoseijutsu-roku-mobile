@@ -69,6 +69,15 @@ async function fetchPublishedRows(table: 'techniques' | 'theories' | 'personas',
   return { data: rows, error: null };
 }
 
+async function fetchTechniqueMetadata() {
+  const columns = 'id,persona_id,category,title,essence,importance,primary_theory_ids,theory_ids,status,display_order,updated_at,image_path,access_tier,tags';
+  const result = await fetchPublishedRows('techniques', columns + ',related_technique_ids');
+  if (result.error && 'code' in result.error && result.error.code === '42703' && result.error.message.includes('related_technique_ids')) {
+    return fetchPublishedRows('techniques', columns);
+  }
+  return result;
+}
+
 /**
  * Loads the public catalogue from Supabase when the owner-content migration
  * is available. The bundled JSON remains a safe offline/bootstrap fallback.
@@ -94,7 +103,7 @@ async function loadPublishedContent(force: boolean): Promise<boolean> {
   try {
     await hydratePublishedCache();
     const [{ data, error }, theoryResult, personaResult, categoryResult, subcategoryResult] = await Promise.all([
-      fetchPublishedRows('techniques', 'id,persona_id,category,title,essence,importance,primary_theory_ids,theory_ids,status,display_order,updated_at,image_path,access_tier,tags'),
+      fetchTechniqueMetadata(),
       fetchPublishedRows('theories', 'id,title,category_id,category_title,aliases,related_theory_ids,status,display_order,display_id,image_path,access_tier,subcategory_id,subcategory_title,taxonomy_order,canonical_id,legacy_ids,knowledge_type,quotation_author,updated_at'),
       fetchPublishedRows('personas', 'name,category,subtitle,image_path,display_order,access_tier'),
       metadataQuery(supabase.from('content_categories').select('kind,id,title,display_order').order('display_order')),
@@ -118,7 +127,7 @@ async function loadPublishedContent(force: boolean): Promise<boolean> {
     loaded = complete;
     if (complete) {
       // Complete-edition bodies never enter the shared, account-independent cache.
-      const mask = (row: Record<string, any>) => row.access_tier === 'complete' ? { ...row, essence: '', explanation: '', memo: '', practices: [], cautions: [], tags: null, summary: '', provenance: null, quotation: null } : row;
+      const mask = (row: Record<string, any>) => row.access_tier === 'complete' ? { ...row, essence: '', explanation: '', memo: '', practices: [], cautions: [], tags: null, summary: '', provenance: null, quotation: null, related_technique_ids: null } : row;
       cachedRows = { techniques: data.map(mask), theories: (theoryResult.data ?? []).map(mask) };
       void AsyncStorage.setItem(CACHE_KEY, JSON.stringify({ version: 2, ...cachedRows })).catch(() => undefined);
     }
@@ -151,6 +160,9 @@ function applyPublicRows(data: Record<string, any>[], theoryResult: RowResult, p
       importance: row.importance as 1 | 2 | 3,
       primaryTheoryIds: Array.isArray(row.primary_theory_ids) ? row.primary_theory_ids as string[] : [],
       relatedTheoryIds: Array.isArray(row.theory_ids) ? row.theory_ids as string[] : [],
+      relatedTechniqueIds: Array.isArray(row.related_technique_ids)
+        ? row.related_technique_ids as string[]
+        : resolved?.relatedTechniqueIds ?? [],
       categoryKey: row.category as PaidTechniquePayload['categoryKey'],
       categoryName: row.category as string,
       subcategory: typeof row.persona_id === 'string' ? row.persona_id : '',

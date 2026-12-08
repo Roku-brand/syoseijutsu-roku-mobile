@@ -16,6 +16,7 @@ export type TechniqueContent = {
   cautions: string[];
   primary_theory_ids: string[];
   theory_ids: string[];
+  related_technique_ids: string[];
   status: 'published' | 'draft' | 'archived';
   display_order: number | null;
   draft_display_order: number | null;
@@ -35,6 +36,7 @@ export type TechniqueDraft = {
 
 export type TechniqueSnapshot = Pick<TechniqueContent, 'persona_id' | 'category' | 'title' | 'essence' | 'explanation' | 'memo' | 'importance' | 'practices' | 'cautions' | 'primary_theory_ids' | 'theory_ids' | 'image_path' | 'tags' | 'editorial_stage'> & {
   display_order?: number;
+  related_technique_ids?: string[];
   /** Links shown after the primary theories. Kept in drafts/revisions so the
    * two reader-facing groups remain independently editable. */
   supplementary_theory_ids: string[];
@@ -70,6 +72,7 @@ export function snapshotFromTechnique(technique: TechniqueContent): TechniqueSna
     primary_theory_ids: normalizeList(technique.primary_theory_ids),
     supplementary_theory_ids: normalizeList(technique.theory_ids).filter((id) => !technique.primary_theory_ids.includes(id)),
     theory_ids: normalizeList(technique.theory_ids),
+    related_technique_ids: normalizeList(technique.related_technique_ids),
     image_path: technique.image_path,
     tags: technique.tags,
     editorial_stage: technique.editorial_stage,
@@ -101,6 +104,7 @@ export function normalizeSnapshot(value: Partial<TechniqueSnapshot>): TechniqueS
     // This combined list is retained for the existing public DB column and
     // the reader-side reverse index.
     theory_ids: normalizeList([...primaryTheoryIds, ...resolvedSupplementaryIds]),
+    ...(Array.isArray(value.related_technique_ids) ? { related_technique_ids: normalizeList(value.related_technique_ids) } : {}),
     image_path: typeof value.image_path === 'string' ? value.image_path : null,
     tags: Array.isArray(value.tags) ? normalizeList(value.tags) : null,
     editorial_stage: techniqueEditorialStages.find(([id]) => id === value.editorial_stage)?.[0] ?? legacyTechniqueEditorialStage(raw),
@@ -126,6 +130,7 @@ export function toTechniqueContent(row: Record<string, unknown>): TechniqueConte
   const snapshot = normalizeSnapshot(row as Partial<TechniqueSnapshot>);
   return {
     ...snapshot,
+    related_technique_ids: snapshot.related_technique_ids ?? [],
     id: String(row.id ?? ''),
     status: row.status === 'draft' ? 'draft' : row.status === 'archived' ? 'archived' : 'published',
     display_order: typeof row.display_order === 'number' ? row.display_order : null,
@@ -186,6 +191,7 @@ export async function seedOwnerTechniquesIfEmpty(): Promise<number> {
     cautions: item.practicalActions?.cautions ?? [],
     primary_theory_ids: item.primaryTheoryIds ?? [],
     theory_ids: item.relatedTheoryIds ?? item.theoryTagIds ?? [],
+    related_technique_ids: item.relatedTechniqueIds ?? [],
     status: 'published' as const,
     display_order: item.displayOrder ?? index + 1,
     updated_by: userId,
@@ -319,6 +325,7 @@ export function toTechniquePayload(technique: TechniqueContent) {
     importance: technique.importance,
     relatedTheoryIds: technique.theory_ids,
     primaryTheoryIds: technique.primary_theory_ids,
+    relatedTechniqueIds: technique.related_technique_ids,
     categoryKey: technique.category,
     categoryName: technique.category,
     subcategory: technique.persona_id,

@@ -20,7 +20,11 @@ export async function fetchOwnerTheories() {
     relations.push(...(data??[]).map(r=>({sourceId:r.source_id,targetId:r.target_id,type:r.relation_type,reviewStatus:r.review_status,rationale:r.rationale,priority:r.priority})));
     if((data??[]).length<1000)break;
   }
-  return rows.filter(row=>!row.canonical_id || row.canonical_id===row.id).map(row=>{const t=toTheory(row);return {...t,relations:t.status==='draft'&&t.relations!==undefined?t.relations:relations.filter(r=>r.sourceId===t.tagId||r.targetId===t.tagId)};});
+  return rows.filter(row => !row.canonical_id || row.canonical_id === row.id).map(row => {
+    const theory = toTheory(row);
+    return { ...theory, relations: theory.status !== 'published' && theory.relations !== undefined
+      ? theory.relations : relations.filter(relation => relation.sourceId === theory.tagId || relation.targetId === theory.tagId) };
+  });
 }
 export function toTheory(row: Record<string, unknown>): Omit<TheoryCard, 'status'> & { status: 'published' | 'draft' | 'archived'; displayOrder: number | null; displayId: number | null; draftDisplayId: number | null; updatedAt: string; draftTechniqueIds: string[] } {
   const displayId = typeof row.display_id === 'number' ? row.display_id : null;
@@ -36,7 +40,13 @@ export async function publishTheory(theory: Omit<TheoryCard, 'status'> & { displ
   if (error) throw error;
   return toTheory((Array.isArray(data) ? data[0] : data) as Record<string, unknown>);
 }
-export async function archiveTheory(id: string) { if (!supabase) throw new Error('Supabaseが未設定です。'); const { error } = await supabase.rpc('archive_theory', { target_theory_id: id }); if (error) throw error; }
+export async function archiveTheory(id: string) {
+  if (!supabase) throw new Error('Supabaseが未設定です。');
+  const { data, error } = await supabase.rpc('archive_theory', { target_theory_id: id });
+  if (error) throw error;
+  const theory = toTheory((Array.isArray(data) ? data[0] : data) as Record<string, unknown>);
+  return { ...theory, relations: theory.relations ?? [] };
+}
 export async function seedOwnerTheoriesIfEmpty() {
   if (!supabase) throw new Error('Supabaseが未設定です。');
   const { data: existing, error } = await supabase.from('theories').select('id').limit(1);
