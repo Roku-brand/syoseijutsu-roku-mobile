@@ -8,14 +8,14 @@ import { BookScreen } from '@/components/book-ui';
 import { LockedPreview } from '@/components/locked-preview';
 import { AppText, EmptyState, Screen } from '@/components/ui';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
-import { categories } from '@/data/catalog';
+import { categories, getPersonaItems } from '@/data/catalog';
 import { getPersonaPresentation } from '@/data/persona-presentation';
-import { getTechniqueCount } from '@/data/technique-counts';
 import type { CategoryKey } from '@/data/types';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { TechniqueTitle } from '@/components/technique-title';
 import { PageScroll } from '@/components/page-scroll';
 import { argumentPersonas } from '@/data/argument-personas';
+import { groupConversationPersona } from '@/data/group-conversation-persona';
 import { personaRoute } from '@/navigation/app-routes';
 
 export function generateStaticParams() {
@@ -25,6 +25,8 @@ export function generateStaticParams() {
       params.push({ category: argumentPersonas.category, name });
     }
   }
+  const { category, name } = groupConversationPersona;
+  if (!params.some((route) => route.category === category && route.name === name)) params.push({ category, name });
   return params;
 }
 
@@ -45,7 +47,7 @@ export default function PersonaScreen() {
     return <Screen><EmptyState title="人物像が見つかりません" description="前の画面へ戻って、人物像を選び直してください。" /></Screen>;
   }
 
-  const techniqueCount = getTechniqueCount(category.key, persona.name, persona.items.length);
+  const items = getPersonaItems(category.key, persona);
   if (!isPaid && !isFreePersona(persona.name)) {
     return <Screen><LockedPreview title={persona.name} source="discover_technique" /></Screen>;
   }
@@ -68,7 +70,7 @@ export default function PersonaScreen() {
           <View style={styles.introCopy}>
             <AppText testID="persona-page-title" accessibilityRole="header" aria-level={1} style={[styles.title, compact && styles.titleCompact]}>{persona.name}</AppText>
             <AppText style={styles.subtitle}>{presentation?.subtitle ?? persona.articleTitle ?? persona.name}</AppText>
-            <AppText style={styles.count}>{techniqueCount}の処世術</AppText>
+            <AppText style={styles.count}>{items.length}の処世術</AppText>
           </View>
           {presentation ? (
             <Image
@@ -95,7 +97,7 @@ export default function PersonaScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View key={`${clientReady ? 'live' : 'prerender'}-${catalogRevision}`} testID="persona-technique-list" style={column}>
-          {clientReady ? persona.items.map((item, index) => (
+          {clientReady ? items.map((item, index) => (
             <Link key={item.id} href={{ pathname: '/card/[id]', params: { id: item.id } }} asChild>
               <Pressable testID={`persona-technique-row-${index + 1}`} accessibilityRole="link" accessibilityLabel={`${item.title}を開く`} style={styles.row}>
                 <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.numberBadge}>

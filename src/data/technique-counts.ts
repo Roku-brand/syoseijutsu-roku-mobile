@@ -1,8 +1,9 @@
-import { categories } from './catalog';
+import { categories, getPersonaItems } from './catalog';
 import type { CategoryKey } from './types';
 
 export function getTechniqueCount(category: CategoryKey, persona: string, fallback: number) {
-  return categories.find((item) => item.key === category)?.subcategories.find((group) => group.name === persona)?.items.length ?? fallback;
+  const group = categories.find((item) => item.key === category)?.subcategories.find((item) => item.name === persona);
+  return group ? getPersonaItems(category, group).length : fallback;
 }
 
 export function getTechniqueCountTotal() {

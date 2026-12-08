@@ -19,6 +19,7 @@ import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import {
   categories,
   categoryMeta,
+  getPersonaItems,
   techniqueById,
   theoryById,
 } from '@/data/catalog';
@@ -371,7 +372,7 @@ function getHeaderSubtitle(pathname: string) {
   if (segments[0] !== 'subcategory' || !segments[1] || !segments[2]) return null;
   const category = categories.find((item) => item.key === segments[1]);
   const persona = category?.subcategories.find((item) => item.name === segments[2]);
-  return persona ? `${persona.items.length}の処世術` : null;
+  return category && persona ? `${getPersonaItems(category.key, persona).length}の処世術` : null;
 }
 
 function shouldShowHeaderBack(pathname: string) {

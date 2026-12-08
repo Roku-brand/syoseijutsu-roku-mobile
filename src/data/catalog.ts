@@ -11,6 +11,7 @@ import { isLockedTheoryShell } from './theory-display';
 import { normalizeTheoryCategoryTitle, THEORY_CATEGORIES } from './theory-categories';
 import { applyTheoryRedirects, compareTheoryTaxonomy, normalizeLegacyMaximTaxonomy, resolveTheoryId } from './theory-taxonomy';
 import { resolveTechniqueId } from './technique-identity';
+import { groupConversationPersona } from './group-conversation-persona';
 
 const bundledCategories = techniquesSource.categories as CatalogCategory[];
 const publicStandaloneTechniques: PaidTechniquePayload[] = bundledCategories.flatMap(category =>
@@ -35,6 +36,17 @@ export const techniqueCards: TechniqueCard[] = [];
 export const techniqueById = new Map<string, TechniqueCard>();
 export const theoryById = new Map<string, TheoryCard>();
 const techniqueCardsByTheoryId = new Map<string, TechniqueCard[]>();
+
+export function getPersonaItems(categoryKey: CategoryKey, persona: CatalogCategory['subcategories'][number]): TechniqueSource[] {
+  const { category, name, sharedTechniqueId, sharedTechniquePosition } = groupConversationPersona;
+  if (categoryKey !== category || persona.name !== name) return persona.items;
+  const shared = techniqueById.get(resolveTechniqueId(sharedTechniqueId));
+  if (!shared || persona.items.some(item => item.id === shared.id)) return persona.items;
+  // Keep one canonical card in search, history and the related-knowledge index.
+  const items = [...persona.items];
+  items.splice(sharedTechniquePosition - 1, 0, shared);
+  return items;
+}
 
 // Append-only public identities: moving or removing a card never renumbers another.
 const techniqueNumberById = new Map<string, number>(Object.entries(techniqueDisplayIds));
@@ -385,6 +397,7 @@ const personaThemeTitles: Record<CategoryKey, Record<string, string>> = {
     '軽く扱われない人': '距離を整える',
     '人間関係が安定する人': '距離を整える',
     '集団に馴染める人': '集団で力を発揮する',
+    [groupConversationPersona.name]: '集団で力を発揮する',
     '人を動かせる人': '集団で力を発揮する',
     'リーダーシップがある人': '集団で力を発揮する',
     'カリスマ性のある人': '集団で力を発揮する',
