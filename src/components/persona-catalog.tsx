@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useAccess } from '@/access/access-state';
 import { isFreePersona } from '@/access/access-config';
 import { colors, fonts, radius, shadow, spacing } from '@/constants/theme';
-import { categories, categoryMeta, categoryOrder } from '@/data/catalog';
+import { categories, categoryMeta, categoryOrder, getPersonaItems } from '@/data/catalog';
 import { formatPersonaNumber, getPersonaPresentation } from '@/data/persona-presentation';
 import type { CatalogCategory, CategoryKey } from '@/data/types';
 import { personaRoute, upgradeRoute } from '@/navigation/app-routes';
@@ -76,6 +76,7 @@ export function PersonaCard({ entry, variant, gridColumns = 2 }: {
   const { isPaid } = useAccess();
   const { category, persona } = entry;
   const presentation = getPersonaPresentation(persona.name);
+  const itemCount = getPersonaItems(category.key, persona).length;
   const locked = !isPaid && !isFreePersona(persona.name);
   const number = presentation?.number ?? 0;
   // Leave enough room for the 12px grid gap even at a 320px viewport.
@@ -92,7 +93,7 @@ export function PersonaCard({ entry, variant, gridColumns = 2 }: {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={locked ? `${persona.name}は完全版で利用できます` : `${persona.name}、${persona.items.length}処世術を開く`}
+      accessibilityLabel={locked ? `${persona.name}は完全版で利用できます` : `${persona.name}、${itemCount}処世術を開く`}
       onPress={open}
       style={({ pressed }) => [
         styles.personaCard,
@@ -106,7 +107,7 @@ export function PersonaCard({ entry, variant, gridColumns = 2 }: {
           <AppText style={styles.number}>{number ? formatPersonaNumber(number) : '—'}</AppText>
           <AppText numberOfLines={2} style={styles.personaTitle}>{persona.name}</AppText>
         </View>
-        <AppText numberOfLines={3} style={styles.subtitle}>{presentation?.subtitle ?? `${persona.items.length}の処世術から学ぶ方法`}</AppText>
+        <AppText numberOfLines={3} style={styles.subtitle}>{presentation?.subtitle ?? `${itemCount}の処世術から学ぶ方法`}</AppText>
         <AppText accessibilityElementsHidden style={styles.arrow}>›</AppText>
       </View>
       {locked ? <View pointerEvents="none" style={styles.lockedTint} /> : null}

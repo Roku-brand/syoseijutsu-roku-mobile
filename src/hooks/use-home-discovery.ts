@@ -6,6 +6,8 @@ import { HOME_DECK_SELECTION_SIZE, HOME_DECK_SIZE } from '@/data/deck-motion';
 import { isDiscoveryFilter, matchesDiscoveryFilter, type DiscoveryFilter } from '@/data/discovery-filter';
 import { getHomeDayKey } from '@/data/home-brand-content';
 import { drawHomeDeck } from '@/data/home-deck-selection';
+import { groupConversationPersona } from '@/data/group-conversation-persona';
+import { resolveTechniqueId } from '@/data/technique-identity';
 import { HOME_RECOMMENDED_THEORY_IDS, readingContentId, type ReadingContent } from '@/data/reading-recommendations';
 import { isLockedTheoryShell } from '@/data/theory-display';
 import { FAMOUS_QUOTE_SUBCATEGORY_ID, isMaxim, MAXIM_CATEGORY_ID, MAXIM_CATEGORY_LABEL } from '@/data/theory-categories';
@@ -40,6 +42,12 @@ function accessibleCatalog(scope: string) {
     group.order.push(key);
     groups.set(id, group);
     items.set(key, item);
+  }
+  const { category, name, sharedTechniqueId, sharedTechniquePosition } = groupConversationPersona;
+  const conversationGroup = groups.get(JSON.stringify(['persona', category, name]));
+  const sharedKey = `technique:${resolveTechniqueId(sharedTechniqueId)}`;
+  if (conversationGroup && items.has(sharedKey) && !conversationGroup.order.includes(sharedKey)) {
+    conversationGroup.order.splice(sharedTechniquePosition - 1, 0, sharedKey);
   }
 
   const readableTheories = theories.filter(card => !isLockedTheoryShell(card) && (scope === 'paid' || FREE_THEORY_ID_SET.has(card.tagId)));

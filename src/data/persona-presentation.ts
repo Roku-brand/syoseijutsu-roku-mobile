@@ -1,6 +1,7 @@
 import type { ImageSource } from 'expo-image';
 import { contentImageUrl } from '@/lib/content-media';
 import { argumentPersonas } from './argument-personas';
+import { groupConversationPersona } from './group-conversation-persona';
 
 export type PersonaPresentation = {
   number: number;
@@ -36,6 +37,7 @@ const presentations: Record<string, PersonaPresentation> = {
   '立ち直れる人': { number: 25, subtitle: 'つまずきから回復し前へ進む方法', image: require('../../assets/personas/persona-25.webp') },
   '可能性を広げられる人': { number: 26, subtitle: '選択肢を増やし未来をひらく工夫', image: require('../../assets/personas/persona-26.webp') },
   [argumentPersonas.avoid]: { number: 27, subtitle: argumentPersonas.avoidSubtitle, image: require('../../assets/personas/persona-avoid-enemies.webp') },
+  [groupConversationPersona.name]: { number: 28, subtitle: groupConversationPersona.subtitle, image: require('../../assets/personas/persona-group-conversation.webp') },
 };
 
 const bundledImages = Object.fromEntries(Object.values(presentations).map((item) => [`bundled:persona-${String(item.number).padStart(2, '0')}.webp`, item.image]));
