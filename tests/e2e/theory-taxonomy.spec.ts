@@ -112,6 +112,103 @@ test('保存した旧IDを復元し、同義語の重複保存を解消する',a
  await page.goto('/theories');
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('@shoseijutsu-roku/state/v1')??'{}').savedTheoryIds)).toEqual(['kb_016','kb_001','kb_002']);
 });
+test('CMSで処世術と理論を非公開にし、共通タブで検索と再公開ができる', async ({ page }) => {
+ await mockOwner(page);
+ const techniques = [
+  { id: 'cms-test-source', title: '動作確認用の処世術', status: 'published', persona_id: '確認用の人物像', category: 'interpersonal', display_order: 1, related_technique_ids: [], theory_ids: [], primary_theory_ids: [], access_tier: 'free' },
+  { id: 'cms-test-related', title: '検索対象の処世術', status: 'published', persona_id: '確認用の人物像', category: 'interpersonal', display_order: 2, related_technique_ids: [], theory_ids: [], primary_theory_ids: [], access_tier: 'free' },
+ ];
+ const theory = { id: 'cms-test-theory', title: '動作確認用の理論', status: 'published', category_id: 'behavioral-science',
+  category_title: '行動科学', subcategory_id: 'behavioral-science-d', summary: '動作を確認するための定義。', aliases: [],
+  related_theory_ids: [], draft_relations: [], access_tier: 'free' };
+ const primaryTheory = { ...theory, id: 'cms-test-primary', title: '関連付ける理論', aliases: ['確認用の別名'] };
+ await page.route('**/rest/v1/**', async route => {
+  const endpoint = new URL(route.request().url()).pathname.split('/').at(-1);
+  if (endpoint === 'techniques' || endpoint === 'public_techniques') {
+   return route.fulfill({ json: techniques.filter(item => endpoint === 'techniques' || item.status === 'published') });
+  }
+  if (endpoint === 'theories' || endpoint === 'public_theories') {
+   return route.fulfill({ json: endpoint === 'theories' || theory.status === 'published' ? [theory, primaryTheory] : [primaryTheory] });
+  }
+  if (endpoint === 'save_and_publish_technique') {
+   const { target_snapshot } = route.request().postDataJSON();
+   expect(target_snapshot.related_technique_ids).toEqual(['cms-test-related']);
+   expect(target_snapshot.primary_theory_ids).toEqual([primaryTheory.id]);
+   Object.assign(techniques[0], target_snapshot, { status: 'published' });
+   return route.fulfill({ json: techniques[0] });
+  }
+  if (endpoint === 'archive_technique') {
+   expect(route.request().postDataJSON().target_technique_id).toBe(techniques[0].id);
+   techniques[0].status = 'archived';
+   return route.fulfill({ json: techniques[0] });
+  }
+  if (endpoint === 'archive_theory') {
+   expect(route.request().postDataJSON().target_theory_id).toBe(theory.id);
+   theory.status = 'archived';
+   return route.fulfill({ json: theory });
+  }
+  if (endpoint === 'publish_theory') {
+   expect(route.request().postDataJSON().target_theory_id).toBe(theory.id);
+   theory.status = 'published';
+   return route.fulfill({ json: theory });
+  }
+  return route.fallback();
+ });
+ const footer = page.getByTestId('owner-editor-actions');
+ const button = (name: string) => page.getByRole('button', { name, exact: true });
+ const listSearch = page.getByRole('textbox', { name: 'タイトル・本文で検索' });
+ await page.goto('/owner/content');
+ await expect(button('非公開')).toBeVisible();
+ await button('処世術').click();
+ await listSearch.fill('動作確認用');
+ await button(techniques[0].title).click();
+ await expect(footer.getByRole('button')).toHaveText(['下書き保存', '非公開', '公開する']);
+ await button('公開設定').click();
+ await expect(page.getByRole('textbox', { name: '併せて読む理論を検索' })).toBeVisible();
+ await expect(button('＋ 関連付ける理論')).toHaveCount(0);
+ await expect(button('＋ 検索対象の処世術')).toHaveCount(0);
+ await page.getByRole('textbox', { name: '主要理論を検索' }).fill('確認用の別名');
+ await button('＋ 関連付ける理論').click();
+ await page.getByRole('textbox', { name: '関連する処世術を検索' }).fill('検索対象');
+ await button('＋ 検索対象の処世術').click();
+ await footer.getByRole('button', { name: '公開する', exact: true }).click();
+ await expect(page.getByRole('button', { name: '検索対象の処世術を解除' })).toBeVisible();
+ await footer.getByRole('button', { name: '非公開', exact: true }).click();
+ await button('非公開にする').click();
+ await expect(footer).toContainText('非公開にしました。');
+ await button('‹ 一覧へ戻る').click();
+ await expect(button(techniques[0].title)).toHaveCount(0);
+ await page.goto('/owner/content?kind=theory');
+ await listSearch.fill('動作確認用');
+ await button(theory.title).click();
+ await expect(footer.getByRole('button')).toHaveText(['下書き保存', '非公開', '公開する']);
+ await footer.getByRole('button', { name: '非公開', exact: true }).click();
+ await button('非公開にする').click();
+ await expect(footer).toContainText('非公開にしました。');
+ await button('‹ 一覧へ戻る').click();
+ await page.getByRole('tab', { name: '非公開', exact: true }).click();
+ await expect(button(techniques[0].title)).toBeVisible();
+ await expect(button(theory.title)).toBeVisible();
+ await button('理論').click();
+ await expect(button(techniques[0].title)).toHaveCount(0);
+ await expect(button(theory.title)).toBeVisible();
+ await button('処世術').click();
+ await listSearch.fill('動作確認');
+ await button(techniques[0].title).click();
+ await expect(footer.getByRole('button', { name: '非公開', exact: true })).toBeDisabled();
+ await footer.getByRole('button', { name: '公開する', exact: true }).click();
+ await expect(footer).toContainText('変更を保存');
+ await button('‹ 一覧へ戻る').click();
+ await expect(button(techniques[0].title)).toHaveCount(0);
+ await listSearch.clear();
+ await button('理論').click();
+ await button(theory.title).click();
+ await footer.getByRole('button', { name: '公開する', exact: true }).click();
+ await expect(footer).toContainText('変更を保存');
+ await button('‹ 一覧へ戻る').click();
+ await expect(button(theory.title)).toHaveCount(0);
+});
+
 test('CMSが内部分類で絞り込み、選択・順番・分類管理を編集できる',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await mockOwner(page);
  await page.goto('/owner/content?kind=theory');

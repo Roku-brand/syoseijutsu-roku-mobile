@@ -449,16 +449,22 @@ export function getTheoryDisplayId(theoryOrId: string | Pick<TheoryCard, 'tagId'
 }
 
 export function getRelatedCards(card: TechniqueCard, limit = 6) {
+  const editorialIds = new Set((card.relatedTechniqueIds ?? []).map(resolveTechniqueId));
+  const editorial = [...editorialIds].flatMap(id => {
+    const candidate = techniqueById.get(id);
+    return candidate && candidate.id !== card.id && candidate.status !== 'locked' ? [candidate] : [];
+  });
   const theoryIds = new Set(card.theoryTagIds ?? []);
   const primaryIds = new Set(card.primaryTheoryIds ?? []);
-  return techniqueCards.filter(candidate => candidate.id !== card.id && candidate.status !== 'locked').map(candidate => {
+  const inferred = techniqueCards.filter(candidate => candidate.id !== card.id && candidate.status !== 'locked' && !editorialIds.has(candidate.id)).map(candidate => {
     const shared = (candidate.theoryTagIds ?? []).filter(id => theoryIds.has(id));
     const sharedPrimary = shared.filter(id => primaryIds.has(id) && candidate.primaryTheoryIds?.includes(id)).length;
     // A common category alone is not an editorial relationship. Prefer the
     // same central mechanism, then a genuinely shared supplementary reading.
     return { candidate, shared: shared.length, score: sharedPrimary * 5 + shared.length };
   }).filter(item => item.shared > 0).sort((a,b) => b.score-a.score || a.candidate.id.localeCompare(b.candidate.id))
-    .slice(0,limit).map(item => item.candidate);
+    .slice(0,Math.max(0, limit - editorial.length)).map(item => item.candidate);
+  return [...editorial, ...inferred];
 }
 
 export function getRelatedTheories(theory: TheoryCard) {

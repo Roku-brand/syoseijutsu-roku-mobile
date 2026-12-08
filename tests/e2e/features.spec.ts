@@ -600,7 +600,7 @@ test('オーナー設定から特集と案内人を同じ階層で開く', async
   await expect(page.getByText('運用ダッシュボード', { exact: true })).toHaveCount(0);
   await expect(page.getByText('編集案内人の管理', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'コンテンツ管理', exact: false }).click();
-  const headings = ['処世術', '理論', '人気ランキング', '特集'];
+  const headings = ['処世術', '理論', '人気ランキング', '特集', '非公開'];
   for (const name of headings) {
     const button = page.getByRole('button', { name, exact: true });
     await expect(button).toBeVisible();
