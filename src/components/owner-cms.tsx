@@ -55,14 +55,15 @@ export default function OwnerCmsScreen() {
       {([
         ['処世術', catalogRoute('technique')],
         ['理論', catalogRoute('theory')],
-        ['非公開', { pathname: APP_ROUTES.ownerContent, params: { kind: 'archived' } }],
         ['人気ランキング', '/owner/rankings'],
         ['特集', APP_ROUTES.ownerFeatures],
+        ['非公開', { pathname: APP_ROUTES.ownerContent, params: { kind: 'archived' } }],
       ] satisfies [string, Href][]).map(([title, href]) =>
-        <Pressable key={title} accessibilityRole="button" onPress={() => router.push(href)} style={styles.modeCard}>
+        <Pressable key={title} accessibilityRole="button" onPress={() => router.push(href)} style={[styles.modeColumn, styles.modeCard]}>
           <AppText style={styles.modeCardTitle}>{title}</AppText>
         </Pressable>,
       )}
+      <View aria-hidden style={styles.modeColumn} />
     </View>
     <OwnerPublicationStatus />
   </Screen>;
