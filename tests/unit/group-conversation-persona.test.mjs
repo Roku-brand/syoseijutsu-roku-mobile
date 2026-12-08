@@ -21,8 +21,8 @@ test('the group persona lists fourteen entries and keeps the shared card canonic
     displayOrder: index + 1 < sharedTechniquePosition ? index + 1 : index + 2,
     status: 'published',
     accessTier: 'complete',
-    primaryTheoryIds: ['kb_464'],
-    relatedTheoryIds: ['kb_464'],
+    primaryTheoryIds: index < 2 ? ['kb_464', 'kb_178'] : ['kb_464'],
+    relatedTheoryIds: index < 2 ? ['kb_464', 'kb_178'] : ['kb_464'],
   }));
   overlayPaidCatalog([
     { id: sharedTechniqueId, title: 'ノリの面白さを評価する前に乗る', categoryKey: category,
