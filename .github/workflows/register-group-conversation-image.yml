@@ -1,0 +1,37 @@
+name: Register the group conversation persona image
+on:
+  push:
+    branches: [codex/group-conversation-image]
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Upload and verify the single WebP object
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api='https://psfexomjhivqieehcrzx.supabase.co/storage/v1/object'
+          object='content-images/persona/persona-group-conversation.webp'
+          asset='assets/personas/persona-group-conversation.webp'
+          fetched="$(mktemp)"
+          if curl --silent --show-error --fail --max-time 30 "$api/public/$object" -o "$fetched"; then
+            cmp "$asset" "$fetched"
+            exit
+          fi
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          curl --silent --show-error --fail --max-time 30 --output /dev/null \
+            --request POST "$api/$object" \
+            --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            --header 'Content-Type: image/webp' --header 'x-upsert: false' \
+            --data-binary "@$asset"
+          curl --silent --show-error --fail --max-time 30 "$api/public/$object" -o "$fetched"
+          cmp "$asset" "$fetched"
