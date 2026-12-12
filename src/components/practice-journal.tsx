@@ -69,7 +69,7 @@ function EntryRow({ entry }: { entry: Entry }) {
   const card = techniqueById.get(entry.card);
   return <View style={paper.line}>
     <Pressable accessibilityRole="link" onPress={() => router.push(techniqueRoute(entry.card))}>
-      <AppText style={paper.meta}>{entry.day.replaceAll('-', '.')}　{card?.title ?? '処世術'}　›</AppText>
+      <AppText style={paper.meta}>{entry.day === today() ? '' : entry.day.replaceAll('-', '.') + '　'}{card?.title ?? '処世術'}　›</AppText>
       <AppText style={paper.body}>{entry.action}</AppText>
     </Pressable>
     {editing ? <>

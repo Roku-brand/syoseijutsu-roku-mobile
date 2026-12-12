@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
+import { categories } from '@/data/catalog';
 import { useAccess } from '@/access/access-state';
 import { getSearchResults } from '@/data/search-catalog';
 import { normalizeSearchText, prepareSearchQuery } from '@/data/search-ranking';
@@ -40,8 +41,12 @@ export function RelatedSearch({ query, search }: { query: string; search: (term:
       .map(term => ({ term, ...getSearchResults(term, isPaid) }))
       .filter(m => m.techniqueMatches.length || m.theoryMatches.length || m.personaMatches.length);
   }, [query, isPaid, catalogRevision]);
-  const people = [...new Map(matches.flatMap(m => m.techniqueMatches.slice(0,2)).filter(c => c.subcategory)
-    .map(c => [c.subcategory, c])).values()].slice(0,2);
+  const focus = /断れ|断り|断る|嫌われ/.test(query) ? '人に振り回されない人' :
+    /会話|雑談/.test(query) ? '会話がうまい人' : /後回し|先延ばし/.test(query) ? 'タスク処理がうまい人' : '';
+  const category = focus && categories.find(c => c.subcategories.some(p => p.name === focus));
+  const people = category ? [{ subcategory: focus, categoryKey: category.key }] :
+    [...new Map(matches.flatMap(m => m.techniqueMatches.slice(0,2)).filter(c => c.subcategory && c.subcategory !== '独立した処世術')
+      .map(c => [c.subcategory, c])).values()].slice(0,2);
   if (!matches.length) return <ConcernPicker search={search} />;
   return <View style={[paper.section, { width: '100%' }]}>
     <AppText style={paper.meta}>言葉を分けて探す</AppText>

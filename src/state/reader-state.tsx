@@ -5,13 +5,14 @@ export type Entry = { day: string; card: string; action: string; result?: string
 type Journal = { entries: Entry[]; pins: string[] };
 const empty: Journal = { entries: [], pins: [] };
 
-function useLocalJournal(storageKey: string) {
+function useLocalJournal(storageKey: string, revision: number) {
   const key = storageKey + '/reader-v1';
   const [loaded, setLoaded] = useState<{ key: string; data: Journal }>();
   const [failed, setFailed] = useState('');
   const [pending, setPending] = useState(false);
   useEffect(() => {
     let live = true;
+    setLoaded(undefined);
     setFailed('');
     AsyncStorage.getItem(key).then(raw => {
       const data: Journal = raw ? JSON.parse(raw) : empty;
@@ -19,7 +20,7 @@ function useLocalJournal(storageKey: string) {
       if (live) setLoaded({ key, data });
     }).catch(() => { if (live) setFailed('記録を読み込めませんでした。画面を開き直してください。'); });
     return () => { live = false; };
-  }, [key]);
+  }, [key, revision]);
   const ready = loaded?.key === key;
   const data = ready ? loaded.data : empty;
   async function save(change: Partial<Journal>) {
@@ -40,8 +41,8 @@ function useLocalJournal(storageKey: string) {
 }
 
 const ReaderContext = createContext<ReturnType<typeof useLocalJournal> | null>(null);
-export function ReaderProvider({ storageKey, children }: { storageKey: string; children: ReactNode }) {
-  const value = useLocalJournal(storageKey);
+export function ReaderProvider({ storageKey, revision, children }: { storageKey: string; revision: number; children: ReactNode }) {
+  const value = useLocalJournal(storageKey, revision);
   return <ReaderContext.Provider value={value}>{children}</ReaderContext.Provider>;
 }
 export function useReader() {

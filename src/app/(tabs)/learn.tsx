@@ -64,7 +64,7 @@ export default function LearnHomeScreen() {
       <View style={styles.heroCopy}>
         <AppText accessibilityRole="header" aria-level={1} style={[styles.heroTitle, narrow && styles.heroTitleNarrow, desktop && styles.heroTitleDesktop]}>知識を、判断力に。</AppText>
         <View aria-hidden style={styles.heroRule} />
-        <AppText testID="learning-hero-lead" style={[styles.heroLead, narrow && {fontSize: 12}, desktop && styles.heroLeadDesktop]}>実践問題で、処世術を身につける。</AppText>
+        <AppText testID="learning-hero-lead" style={[styles.heroLead, narrow && {fontSize: width < 350 ? 12 : 13}, desktop && styles.heroLeadDesktop]}>実践問題で、処世術を身につける。</AppText>
       </View>
       <Image source={guide} resizeMode="contain" accessibilityLabel="学びを案内する禄丸" testID="rokumaru-guide"
         style={[styles.guide, narrow && styles.guideNarrow, desktop && styles.guideDesktop]} />
@@ -232,9 +232,9 @@ const styles = StyleSheet.create({
   caseTrack: { flex: 1, minWidth: 0 },
   caseCount: { color: colors.ink, fontFamily: fonts.serif, fontSize: 12, lineHeight: 19, fontVariant: ['tabular-nums'] },
   stageActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs, borderTopWidth: 1, borderColor: colors.line },
-  stageToggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: spacing.sm },
+  stageToggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingRight: spacing.xs },
   challenge: { marginLeft: 'auto', minHeight: 44, justifyContent: 'center' },
-  challengeFace: { minWidth: 103, minHeight: 40, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderRadius: 9, backgroundColor: '#273C35' },
+  challengeFace: { minWidth: 124, minHeight: 40, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderRadius: 9, backgroundColor: '#273C35' },
   challengeText: { color: colors.white, fontFamily: fonts.serif, fontSize: 13, lineHeight: 20, fontWeight: '600' },
   caseList: { marginVertical: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, backgroundColor: colors.paper },
   caseRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, paddingVertical: spacing.xs },
