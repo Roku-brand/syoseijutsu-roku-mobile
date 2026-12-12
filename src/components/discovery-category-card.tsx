@@ -25,7 +25,7 @@ export function DiscoveryCategoryCard({ category, title, compact, theory = false
 const styles = StyleSheet.create({
   card: { minWidth: 0, height: 150, position: 'relative', overflow: 'hidden', borderWidth: 1, borderColor: colors.goldSoft, borderRadius: 14, backgroundColor: colors.charcoal, justifyContent: 'flex-end' },
   compact: { height: 100 }, theoryCompact: { height: 124 },
-  shade: { backgroundColor: 'rgba(10,18,17,0.42)' },
+  shade: { backgroundColor: 'rgba(10,18,17,0.24)', experimental_backgroundImage: 'linear-gradient(180deg, rgba(6,17,14,0) 15%, rgba(6,17,14,0.76) 100%)' },
   caption: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingBottom: 14, paddingTop: 18 },
   captionCompact: { gap: 4, paddingHorizontal: 10, paddingBottom: 10, paddingTop: 10 },
   title: { flex: 1, minWidth: 0, color: '#FFFDF5', fontFamily: fonts.serif, fontSize: 25, lineHeight: 34, fontWeight: '700', textShadowColor: 'rgba(0,0,0,.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },

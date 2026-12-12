@@ -1,3 +1,4 @@
+import { ReaderProvider } from './reader-state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState as DeviceAppState, Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -929,7 +930,7 @@ export function AppStateProvider({ children }: PropsWithChildren) {
   );
 
   return (
-    <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
+    <AppStateContext.Provider value={value}><ReaderProvider storageKey={storageKey}>{children}</ReaderProvider></AppStateContext.Provider>
   );
 }
 

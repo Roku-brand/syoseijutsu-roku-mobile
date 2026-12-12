@@ -1,3 +1,5 @@
+import { useReadingOrder } from '@/navigation/reading-list';
+import { RelatedSearch, ConcernPicker } from '@/components/concern-search';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -10,7 +12,7 @@ import { TechniqueRow } from '@/components/technique-row';
 import { TheoryArchiveCard } from '@/components/theory-archive-card';
 import { AppText } from '@/components/ui';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
-import { getFeatureSearchResults, getSearchMode, getSearchResults, POPULAR_SEARCHES, SEARCH_MODES, type BrowseMode } from '@/data/search-catalog';
+import { getFeatureSearchResults, getSearchMode, getSearchResults, SEARCH_MODES, type BrowseMode } from '@/data/search-catalog';
 import { refreshFeatures, useFeatures } from '@/data/features';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { personaRoute } from '@/navigation/app-routes';
@@ -47,10 +49,17 @@ export default function SearchScreen() {
     && (counts[item.id] > 0 || item.id === 'techniques' && personaMatches.length > 0));
   const autoMode = matchingModes.find(item => item.id === preferredMode)?.id ?? matchingModes[0]?.id;
   const mode = requestedMode ?? autoMode ?? preferredMode ?? 'techniques';
+  useReadingOrder('検索結果', mode === 'techniques' ? techniqueMatches.map(c => c.id) : theoryMatches.map(c => c.tagId));
   const count = counts[mode];
   const resultKind = SEARCH_MODES.find(item => item.id === mode)?.label;
   const otherMatches = matchingModes.filter(item => item.id !== mode);
   const waitingForAutoResults = !requestedMode && !matchingModes.length && featuresLoading;
+
+  const search = (term: string) => {
+    setQuery(term);
+    setSubmittedQuery(term);
+    router.setParams({ q: term, mode: undefined, preferredMode: undefined });
+  };
 
   const submitSearch = () => {
     const trimmed = query.trim();
@@ -115,12 +124,12 @@ export default function SearchScreen() {
               return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={label} onPress={() => changeMode(item.id)} style={styles.retry}><AppText style={styles.clearText}>{label}　›</AppText></Pressable>;
             }) : <>
               <AppText style={styles.promptText}>短い言葉や、別の表現でも探してみてください。</AppText>
-              <View style={styles.suggestions}>{POPULAR_SEARCHES.slice(0, 4).map(item => <Pressable key={item.term} accessibilityRole="button" accessibilityLabel={`${item.term}を検索`} onPress={() => { setQuery(item.term); setSubmittedQuery(item.term); router.setParams({ q: item.term, preferredMode: item.mode }); }} style={styles.personaResult}><AppText>{item.term}</AppText></Pressable>)}</View>
+              <RelatedSearch query={submittedQuery} search={search} />
             </>}
           </View>}
         </View>
       ) : (
-        <View style={styles.prompt}><AppText style={styles.promptTitle}>気になる言葉を検索してください</AppText><AppText style={styles.promptText}>「検索」ボタン、またはキーボードの検索・Enterで結果を表示します。</AppText></View>
+        <View style={styles.prompt}><AppText style={styles.promptTitle}>気になる言葉を検索してください</AppText><AppText style={styles.promptText}>「検索」ボタン、またはキーボードの検索・Enterで結果を表示します。</AppText><ConcernPicker search={search} /></View>
       )}
     </BookScreen>
   );

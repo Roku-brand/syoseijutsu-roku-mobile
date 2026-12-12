@@ -45,8 +45,8 @@ export default function LearningCaseScreen() {
   // Read the live catalogue after AccessProvider hydrates paid cases. A mount-
   // time copy would permanently miss a case opened while its request is pending.
   const caseList = learningCases;
-  const { hydrated, learningRecords, answerLearningCase, resetLearningCase, reviewCaseIds, toggleReviewCase } = useAppState();
-  const [retryPending, setRetryPending] = useState(false);
+  const { hydrated, learningRecords, answerLearningCase, reviewCaseIds, toggleReviewCase } = useAppState();
+  const [retryPending, setRetryPending] = useState(retry === '1');
   const [focusedChoice, setFocusedChoice] = useState<string | null>(null);
   const [hoveredChoice, setHoveredChoice] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -60,14 +60,9 @@ export default function LearningCaseScreen() {
   const item = activeCaseId ? caseList.find((candidate) => candidate.id === activeCaseId) : undefined;
   const record = item && !retryPending ? learningRecords[item.id] : undefined;
   const roundKey = item ? `${item.id}:${retry ?? ''}:${attempt}` : '';
-  const started = hydrated && feedback.soundReady && Boolean(item) && !retryPending;
+  const started = hydrated && feedback.soundReady && Boolean(item);
   const round = useLearningRound(roundKey, started && !record, feedback.playCue, feedback.stopSounds);
-  useEffect(() => {
-    if (hydrated && item && retryPending) {
-      resetLearningCase(item.id);
-      setRetryPending(false);
-    }
-  }, [hydrated, item, retryPending, resetLearningCase]);
+  // Keep the last answer until the next attempt is actually submitted.
   const timedOut = !record && round.timedOut;
 
   if (!activeCaseId) return null;
@@ -115,7 +110,6 @@ export default function LearningCaseScreen() {
   };
 
   const retryCase = () => {
-    resetLearningCase(item.id);
     setRetryPending(true);
     setAttempt((value) => value + 1);
     setFocusedChoice(null);

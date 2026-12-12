@@ -1,3 +1,4 @@
+import { ConcernPicker } from '@/components/concern-search';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -70,6 +71,7 @@ export default function DiscoverScreen() {
       </Pressable>
     </View>
 
+    <ConcernPicker search={term => openSearch(term, 'techniques')} />
     <View testID="discover-categories">
       <View testID="discover-techniques-section" style={styles.techniqueSection}>
         <BrandSectionHeading title="処世術を探す" compact={compact} href={APP_ROUTES.personas} actionHref={APP_ROUTES.techniques} actionAccessibilityLabel="すべての処世術を見る" />
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
   searchInputCompact: { fontSize: 16, lineHeight: 24 },
   searchSubmit: { minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   searchSubmitText: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 14, fontWeight: '700' },
-  techniqueSection: { marginTop: 28 },
+  techniqueSection: { marginTop: 16 },
   sectionDescription: { marginTop: 5, color: colors.muted, fontSize: 13, lineHeight: 20 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   techniqueGrid: { marginTop: 18 },

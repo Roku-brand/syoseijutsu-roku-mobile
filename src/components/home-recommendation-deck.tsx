@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { Animated, AppState as NativeAppState, Easing, Image, PanResponder, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
@@ -133,6 +134,17 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   const driver = Platform.OS !== 'web';
   const busy = phase !== 'idle' || queuedFrame.current !== null;
   const current = deck.items[deck.cursor];
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const key = '@shoseijutsu-roku/deck-tip/v1';
+    AsyncStorage.getItem(key).then(seen => {
+      if (seen || !live) return;
+      setHint(true);
+      return AsyncStorage.setItem(key, 'seen');
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
   const shuffleFrames = useMemo(() => Array.from({ length: HOME_DECK_SIZE }, (_, depth) => deckShuffleFrames(depth, cardWidth, viewportWidth)), [cardWidth, viewportWidth]);
   useEffect(() => {
     if (Platform.OS !== 'web' || deck.loading || !current) return;
@@ -213,6 +225,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
     if (info.deck.loading || info.deck.error) return;
     if (locked.current || activeDrag.current?.tracking || queuedFrame.current !== null) { if (queuedMoves.current.length < HOME_DECK_SIZE * 2) queuedMoves.current.push(step); return; }
     locked.current = true;
+    if (hint) setHint(false);
     turnStartCursor.current = info.deck.cursor;
     setReverse(step < 0);
     phaseRef.current = 'moving';
@@ -439,6 +452,9 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
             </View></Animated.View>;
         })}
     </View>
+    {hint && current ? <Text style={{ textAlign: 'center', fontFamily: fonts.serif, color: colors.goldDeep, marginTop: 14, fontSize: 13, lineHeight: 21 }}>
+      {desktop ? '左右にドラッグして、次の一枚へ' : '左右にスワイプして、次の一枚へ'}
+    </Text> : null}
   </View>;
 }
 
