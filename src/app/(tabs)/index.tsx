@@ -1,4 +1,3 @@
-import { DailyReading } from '@/components/practice-journal';
 import { HomeShortcutDecoration } from '@/components/home-shortcut-decoration';
 import { HOME_PAGE_PAPER, HomeThemeBackdrop } from '@/components/home-theme-backdrop';
 import { useRouter, type Href } from 'expo-router';
@@ -85,7 +84,6 @@ export default function HomeScreen() {
       </Pressable> : null}
 
       <HomeEditorialStrip desktop={desktop} />
-      <DailyReading />
 
 
       </View>

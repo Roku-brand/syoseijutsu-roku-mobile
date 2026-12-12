@@ -1,4 +1,3 @@
-import { ReaderProvider } from './reader-state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState as DeviceAppState, Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -171,7 +170,6 @@ export function AppStateProvider({ children }: PropsWithChildren) {
   const { user, session, loading: authLoading, signOut } = useAuth();
   const userId = user?.id;
   const storageKey = personalStorageKey(userId);
-  const [readerRevision, setReaderRevision] = useState(0);
   const activeKey = useRef(storageKey);
   const stateOwner = useRef(storageKey);
   activeKey.current = storageKey;
@@ -795,7 +793,6 @@ export function AppStateProvider({ children }: PropsWithChildren) {
         const keys = await AsyncStorage.getAllKeys();
         await AsyncStorage.multiRemove(keys.filter(candidate => candidate === key || candidate.startsWith(key + '/')));
         await clearDiscoveryState();
-        if (activeKey.current === key) setReaderRevision(v => v + 1);
         if (runtime.current?.key === key) runtime.current = null;
         if (activeKey.current === key) {
           showState(initialState);
@@ -932,7 +929,7 @@ export function AppStateProvider({ children }: PropsWithChildren) {
   );
 
   return (
-    <AppStateContext.Provider value={value}><ReaderProvider storageKey={storageKey} revision={readerRevision}>{children}</ReaderProvider></AppStateContext.Provider>
+    <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
   );
 }
 

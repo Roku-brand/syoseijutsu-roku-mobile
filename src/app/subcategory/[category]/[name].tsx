@@ -1,4 +1,3 @@
-import { useReadingOrder } from '@/navigation/reading-list';
 import { Link, Redirect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
@@ -40,8 +39,6 @@ export default function PersonaScreen() {
   const category = categories.find((item) => item.key === categoryKey);
   const persona = category?.subcategories.find((item) => item.name === name);
 
-  const items = category && persona ? getPersonaItems(category.key, persona) : [];
-  useReadingOrder(persona?.name ?? '人物像', items.map(item => item.id));
   if (categoryKey === argumentPersonas.category && name === argumentPersonas.legacy) {
     return <Redirect href={personaRoute(categoryKey, argumentPersonas.argue)} />;
   }
@@ -50,6 +47,7 @@ export default function PersonaScreen() {
     return <Screen><EmptyState title="人物像が見つかりません" description="前の画面へ戻って、人物像を選び直してください。" /></Screen>;
   }
 
+  const items = getPersonaItems(category.key, persona);
   if (!isPaid && !isFreePersona(persona.name)) {
     return <Screen><LockedPreview title={persona.name} source="discover_technique" /></Screen>;
   }

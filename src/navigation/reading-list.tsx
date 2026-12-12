@@ -7,12 +7,14 @@ import { useAccess } from '@/access/access-state';
 import { techniqueById, theoryById } from '@/data/catalog';
 import { isRetiredTheoryId } from '@/data/theory-knowledge';
 import { AppText } from '@/components/ui';
-import { paper } from '@/components/reader-ui';
+import { colors } from '@/constants/theme';
 
-export type ReadingList = { label: string; ids: string[] };
+const labelStyle = { color: colors.goldDeep, fontSize: 13, lineHeight: 21, fontWeight: '600' } as const;
+
+export type ReadingList = { label: '検索結果' | 'お気に入り'; ids: string[] };
 // Associate the list with its own stack entry. No private search or saved IDs
 // are placed in a shared detail URL. Freeze the order when reading starts.
-export function useReadingOrder(label: string, ids: string[]) {
+export function useReadingOrder(label: ReadingList['label'], ids: string[]) {
   const { page } = useMainSectionNavigation();
   const focused = useIsFocused();
   const { isPaid, catalogRevision } = useAccess();
@@ -37,11 +39,11 @@ export function ListPosition({ list, id, open }: { list?: ReadingList; id: strin
     accessibilityLabel={step < 0 ? '一覧の前の項目' : '一覧の次の項目'}
     onPress={() => open(list.ids[(index + step + list.ids.length) % list.ids.length])}
     style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}>
-    <AppText style={[paper.meta, { fontSize: 21 }]}>{step < 0 ? '‹' : '›'}</AppText>
+    <AppText style={[labelStyle, { fontSize: 21 }]}>{step < 0 ? '‹' : '›'}</AppText>
   </Pressable>;
-  return <View testID="reading-position" style={[paper.row, { justifyContent: 'space-between', flexWrap: 'nowrap' }]}>
+  return <View testID="reading-position" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
     {button(-1)}
-    <AppText numberOfLines={1} style={[paper.meta, { flexShrink: 1 }]}>{list.label}　{index+1} / {list.ids.length}</AppText>
+    <AppText numberOfLines={1} style={[labelStyle, { flexShrink: 1 }]}>{list.label}　{index+1} / {list.ids.length}</AppText>
     {button(1)}
   </View>;
 }
