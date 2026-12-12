@@ -65,6 +65,11 @@ test('実践と比較から関連する問題へ進み、回答後に復習で�
   await expect(page.getByTestId('technique-comparison')).toContainText('いま読んでいる');
   await page.screenshot({ path: test.info().outputPath('compare.png'), scale:'css' });
   await page.getByRole('tab', {name:'実践'}).click();
+  const actions = page.getByRole('radio');
+  await expect(actions.first()).toBeChecked();
+  await actions.last().click();
+  await expect(actions.last()).toBeChecked();
+  await page.screenshot({ path: test.info().outputPath('practice-choice.png'), scale:'css' });
   await page.getByRole('button', { name:'今日の一践にする' }).click();
   await expect(page.getByRole('button', {name:'結果を記録する'})).toBeVisible();
   await page.getByRole('button',{name:/最初の会話、何をする/}).click();

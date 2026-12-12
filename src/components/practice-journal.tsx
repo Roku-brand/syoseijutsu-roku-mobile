@@ -60,7 +60,7 @@ function useSuggestions() {
   }, [date, savedIds, historyIds, savedTheoryIds, isPaid, catalogRevision]);
 }
 
-function EntryRow({ entry }: { entry: Entry }) {
+function EntryRow({ entry, number }: { entry: Entry; number?: number }) {
   const { entries, ready, save } = useReader();
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -68,10 +68,10 @@ function EntryRow({ entry }: { entry: Entry }) {
   const router = useRouter();
   const card = techniqueById.get(entry.card);
   return <View style={paper.line}>
-    <Pressable accessibilityRole="link" onPress={() => router.push(techniqueRoute(entry.card))}>
+    {number ? <AppText style={paper.meta}>実践 {number} を選択中</AppText> : <Pressable accessibilityRole="link" onPress={() => router.push(techniqueRoute(entry.card))}>
       <AppText style={paper.meta}>{entry.day === today() ? '' : entry.day.replaceAll('-', '.') + '　'}{card?.title ?? '処世術'}　›</AppText>
       <AppText style={paper.body}>{entry.action}</AppText>
-    </Pressable>
+    </Pressable>}
     {editing ? <>
       <TextInput multiline maxLength={400} value={draft} onChangeText={setDraft} accessibilityLabel="実践の振り返り"
         placeholder="試してみて、どうでしたか？" placeholderTextColor={colors.muted} style={[paper.input,{ minHeight: 86 }]} />
@@ -96,21 +96,26 @@ function EntryRow({ entry }: { entry: Entry }) {
   </View>;
 }
 
-export function ChooseAction({ card }: { card: TechniqueCard }) {
+export function ChooseAction({ card, preview, children }: {
+  card: TechniqueCard; preview: boolean;
+  children: (selected: number, choose?: (index: number) => void) => React.ReactNode;
+}) {
   const { entries, ready, save, failed } = useReader();
   const date = useDay();
   const current = entries.find(e => e.day === date);
   const [selected, setSelected] = useState(0);
   const [replace, setReplace] = useState(false);
   const choices = actions(card);
-  if (current?.card === card.id) return <View style={paper.section}><ReaderTitle title="今日の一践" /><EntryRow entry={current} />
-    {failed ? <AppText style={paper.note}>{failed}</AppText> : null}</View>;
-  if (!choices.length) return null;
-  return <View style={paper.section}>
-    <ReaderTitle title="今日の一践" note="今日試す行動を一つ選ぶ" />
-    <View style={paper.row}>{choices.map((_, i) =>
-      <ReaderButton key={i} selected={selected === i} label={'実践 ' + (i+1)} onPress={() => { setSelected(i); setReplace(false); }} />)}</View>
-    <AppText style={paper.body}>{choices[selected]}</AppText>
+  if (preview || !choices.length) return children(-1);
+  if (current?.card === card.id) {
+    const index = choices.indexOf(current.action);
+    return <>{children(index)}<View style={paper.section}><ReaderTitle title="今日の一践" /><EntryRow entry={current} number={index + 1} />
+    {failed ? <AppText style={paper.note}>{failed}</AppText> : null}</View></>;
+  }
+  return <>
+    {children(selected, i => { setSelected(i); setReplace(false); })}
+    <View style={paper.section}>
+    <ReaderTitle title="今日の一践" note={'実践 ' + (selected + 1) + ' を選択中'} />
     {replace ? <AppText style={paper.note}>今日の「{current?.action}」と振り返りを置き換えます。</AppText> : null}
     <View style={paper.row}>
       <ReaderButton primary disabled={!ready} label={replace ? '置き換える' : '今日の一践にする'} onPress={() => {
@@ -120,7 +125,7 @@ export function ChooseAction({ card }: { card: TechniqueCard }) {
       {replace ? <ReaderButton label="やめる" onPress={() => setReplace(false)} /> : null}
     </View>
     <AppText style={paper.note}>{failed || '実践記録はこの端末にのみ保存されます。'}</AppText>
-  </View>;
+  </View></>;
 }
 
 export function PracticeHistory() {
@@ -146,8 +151,8 @@ export function DailyReading() {
   const first = candidates[dayIndex % candidates.length];
   const card = offset ? pool[(pool.indexOf(first) + offset) % pool.length] : first;
   const action = card && actions(card)[0];
-  return <>
-    {current || action ? <View style={[paper.section, paper.panel, { borderTopColor: colors.gold, borderTopWidth: 2 }]}>
+  return <View testID="home-daily-reading">
+    {current || action ? <View testID="daily-practice-panel" style={[paper.section, paper.panel, { borderTopColor: colors.gold, borderTopWidth: 2 }]}>
       <ReaderTitle title="今日の一践" note={date.slice(5).replace('-', ' / ')} />
       {current ? <EntryRow key={date + current.card} entry={current} /> : <>
         <Pressable accessibilityRole="link" onPress={() => router.push(techniqueRoute(card.id))}>
@@ -170,5 +175,5 @@ export function DailyReading() {
         <AppText style={paper.body}>{c.title}　›</AppText>
       </Pressable>)}
     </View> : null}
-  </>;
+  </View>;
 }

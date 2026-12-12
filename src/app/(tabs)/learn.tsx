@@ -166,7 +166,7 @@ export default function LearnHomeScreen() {
                 const locked = !canPlay(item.id);
                 const status = !learningRecords[item.id] ? '未回答' : !answers.has(item.id) ? '回答済み'
                   : answers.get(item.id) === learningRecords[item.id].choiceId ? '正解' : '要復習';
-                return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を開く（完全版）' : 'を開く・' + status)}
+                return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を開く（完全版）' : '・' + status + 'を開く')}
                   onPress={() => openCase(item)} style={({ pressed }) => [styles.caseRow, pressed && styles.pressed]}>
                   <AppText style={styles.caseNumber}>{String(caseIndex + 1).padStart(2, '0')}</AppText>
                   <AppText numberOfLines={2} style={styles.caseTitle}>{item.title}</AppText>

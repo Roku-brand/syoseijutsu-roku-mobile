@@ -1,3 +1,4 @@
+import { HOME_PAGE_PAPER } from './home-theme-backdrop';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
@@ -452,7 +453,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
             </View></Animated.View>;
         })}
     </View>
-    {hint && current ? <Text style={{ textAlign: 'center', fontFamily: fonts.serif, color: colors.goldDeep, marginTop: 14, fontSize: 13, lineHeight: 21 }}>
+    {hint && current ? <Text style={{ textAlign: 'center', fontFamily: fonts.serif, color: colors.goldDeep, backgroundColor: HOME_PAGE_PAPER, position: 'absolute', left: 0, right: 0, bottom: -22, fontSize: 13, lineHeight: 21, pointerEvents: 'none' }}>
       {desktop ? '左右にドラッグして、次の一枚へ' : '左右にスワイプして、次の一枚へ'}
     </Text> : null}
   </View>;
