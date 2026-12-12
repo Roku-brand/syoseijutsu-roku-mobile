@@ -33,7 +33,7 @@ export function FavoritesOverview() {
 const styles = StyleSheet.create({
   categories: { flexDirection: 'row', gap: 10 }, card: { flex: 1, minWidth: 0, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: 10, backgroundColor: colors.surface },
   image: { width: '100%', aspectRatio: 1.15 }, imageWide: { aspectRatio: 2.1 }, cardCopy: { paddingHorizontal: 10, paddingVertical: 12, gap: 3 },
-  category: { color: colors.ink, fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, fontWeight: '600' }, count: { color: colors.goldDeep, fontSize: 19, lineHeight: 28, fontWeight: '600' }, unit: { fontSize: 11, fontWeight: '400' },
-  links: { flexDirection: 'row', marginTop: 14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line }, link: { flex: 1, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 },
-  linkLabel: { color: colors.inkSoft, fontSize: 14 }, linkCount: { color: colors.muted, fontSize: 13 }, arrow: { marginLeft: 'auto', color: colors.goldDeep, fontSize: 21 }, pressed: { opacity: 0.7 },
+  category: { color: colors.ink, fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, fontWeight: '600' }, count: { color: colors.goldDeep, fontSize: 19, lineHeight: 28, fontWeight: '600' }, unit: { fontSize: 13, fontWeight: '400' },
+  links: { flexDirection: 'row', gap: 10, marginTop: 10 }, link: { flex: 1, minHeight: 60, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 },
+  linkLabel: { color: colors.ink, fontFamily: fonts.serif, fontWeight: '600', fontSize: 17 }, linkCount: { color: colors.goldDeep, fontSize: 14 }, arrow: { marginLeft: 'auto', color: colors.goldDeep, fontSize: 21 }, pressed: { opacity: 0.7 },
 });

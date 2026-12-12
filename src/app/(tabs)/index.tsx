@@ -1,3 +1,4 @@
+import { DailyReading } from '@/components/practice-journal';
 import { HomeShortcutDecoration } from '@/components/home-shortcut-decoration';
 import { HOME_PAGE_PAPER, HomeThemeBackdrop } from '@/components/home-theme-backdrop';
 import { useRouter, type Href } from 'expo-router';
@@ -84,6 +85,7 @@ export default function HomeScreen() {
       </Pressable> : null}
 
       <HomeEditorialStrip desktop={desktop} />
+      <DailyReading />
 
 
       </View>
@@ -103,12 +105,12 @@ const styles = StyleSheet.create({
   bodyCompact: { paddingHorizontal: 12 },
   pressed: { opacity: 0.7 },
   shortcuts: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  shortcut: { flex: 1, minWidth: 0, minHeight: 84, paddingTop: 9, paddingBottom: 9, alignItems: 'center', justifyContent: 'center', gap: 5, overflow: 'hidden', backgroundColor: '#FFFBF3', borderWidth: 1, borderColor: '#E8DDCB', borderRadius: 15, ...bookCardShadow, shadowOpacity: 0.05, shadowRadius: 6, elevation: 1 },
+  shortcut: { flex: 1, minWidth: 0, minHeight: 96, paddingTop: 12, paddingBottom: 12, alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden', backgroundColor: '#FFFBF3', borderWidth: 1, borderColor: '#E8DDCB', borderRadius: 12, ...bookCardShadow, shadowOpacity: 0.035, shadowRadius: 6, elevation: 1 },
   shortcutLabelDesktop: { fontSize: 13, lineHeight: 20 },
   shortcutFallback: { color: colors.gold, fontSize: 25, lineHeight: 27 },
-  shortcutCaption: { width: '100%', alignItems: 'center', justifyContent: 'center' },
-  shortcutCaptionMobile: { minHeight: 30 },
-  shortcutLabel: { color: colors.ink, fontFamily: fonts.serif, fontSize: 13, lineHeight: 17, fontWeight: '600', textAlign: 'center', width: '100%' },
+  shortcutCaption: { minHeight: 38, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  shortcutCaptionMobile: { minHeight: 38 },
+  shortcutLabel: { color: colors.ink, fontFamily: fonts.serif, fontSize: 13, lineHeight: 19, fontWeight: '600', textAlign: 'center', width: '100%' },
   premiumBanner: { minHeight: 134, marginTop: 12, overflow: 'hidden', borderRadius: 15, borderWidth: 1, borderColor: '#E8DCC8', backgroundColor: '#F8F0E2', ...bookCardShadow },
   premiumBannerMobile: { minHeight: 116, borderRadius: 13 },
   premiumBannerNarrow: { minHeight: 150 },

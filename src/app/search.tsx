@@ -1,3 +1,5 @@
+import { useReadingOrder } from '@/navigation/reading-list';
+import { RelatedSearch, ConcernPicker } from '@/components/concern-search';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -10,7 +12,7 @@ import { TechniqueRow } from '@/components/technique-row';
 import { TheoryArchiveCard } from '@/components/theory-archive-card';
 import { AppText } from '@/components/ui';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
-import { getFeatureSearchResults, getSearchMode, getSearchResults, POPULAR_SEARCHES, SEARCH_MODES, type BrowseMode } from '@/data/search-catalog';
+import { getFeatureSearchResults, getSearchMode, getSearchResults, SEARCH_MODES, type BrowseMode } from '@/data/search-catalog';
 import { refreshFeatures, useFeatures } from '@/data/features';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { personaRoute } from '@/navigation/app-routes';
@@ -47,10 +49,17 @@ export default function SearchScreen() {
     && (counts[item.id] > 0 || item.id === 'techniques' && personaMatches.length > 0));
   const autoMode = matchingModes.find(item => item.id === preferredMode)?.id ?? matchingModes[0]?.id;
   const mode = requestedMode ?? autoMode ?? preferredMode ?? 'techniques';
+  useReadingOrder('検索結果', mode === 'techniques' ? techniqueMatches.map(c => c.id) : theoryMatches.map(c => c.tagId));
   const count = counts[mode];
   const resultKind = SEARCH_MODES.find(item => item.id === mode)?.label;
   const otherMatches = matchingModes.filter(item => item.id !== mode);
   const waitingForAutoResults = !requestedMode && !matchingModes.length && featuresLoading;
+
+  const search = (term: string) => {
+    setQuery(term);
+    setSubmittedQuery(term);
+    router.setParams({ q: term, mode: undefined, preferredMode: undefined });
+  };
 
   const submitSearch = () => {
     const trimmed = query.trim();
@@ -100,7 +109,7 @@ export default function SearchScreen() {
             <AppText style={styles.resultTitle}>「{submittedQuery}」の検索結果</AppText>
             <AppText style={styles.resultNote}>{resultKind}{mode === 'features' && (featuresLoading || featuresError) ? '' : ` ${count}件`}</AppText>
           </View>
-          {waitingForAutoResults || mode === 'features' && featuresLoading ? <View accessibilityLiveRegion="polite" style={styles.empty}><AppText style={styles.emptyText}>特集を読み込んでいます…</AppText></View>
+          {mode === 'features' && featuresLoading ? <View accessibilityLiveRegion="polite" style={styles.empty}><AppText style={styles.emptyText}>特集を読み込んでいます…</AppText></View>
             : mode === 'features' && featuresError ? <View accessibilityLiveRegion="polite" style={styles.empty}><AppText style={styles.emptyText}>{featuresError}</AppText><Pressable accessibilityRole="button" accessibilityLabel="特集を再読み込み" onPress={() => void refreshFeatures()} style={styles.retry}><AppText style={styles.clearText}>再読み込み</AppText></Pressable></View>
             : count ? (
             mode === 'features'
@@ -109,18 +118,18 @@ export default function SearchScreen() {
                 ? techniqueMatches.map((card) => <TechniqueRow key={card.id} card={card} />)
                 : theoryMatches.map((theory) => <TheoryArchiveCard key={theory.tagId} theory={theory} />)}</View>
           ) : mode === 'techniques' && personaMatches.length ? null : <View style={styles.empty} accessibilityLiveRegion="polite">
-            <AppText style={styles.emptyText}>{otherMatches.length ? `${resultKind}に一致する項目はありません` : '一致するものはありません'}</AppText>
+            <AppText style={styles.emptyText}>{waitingForAutoResults ? '特集を読み込んでいます…' : otherMatches.length ? `${resultKind}に一致する項目はありません` : '一致するものはありません'}</AppText>
             {otherMatches.length ? otherMatches.map(item => {
               const label = counts[item.id] ? `${item.label}の${counts[item.id]}件を見る` : '一致する人物像を見る';
               return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={label} onPress={() => changeMode(item.id)} style={styles.retry}><AppText style={styles.clearText}>{label}　›</AppText></Pressable>;
             }) : <>
               <AppText style={styles.promptText}>短い言葉や、別の表現でも探してみてください。</AppText>
-              <View style={styles.suggestions}>{POPULAR_SEARCHES.slice(0, 4).map(item => <Pressable key={item.term} accessibilityRole="button" accessibilityLabel={`${item.term}を検索`} onPress={() => { setQuery(item.term); setSubmittedQuery(item.term); router.setParams({ q: item.term, preferredMode: item.mode }); }} style={styles.personaResult}><AppText>{item.term}</AppText></Pressable>)}</View>
+              <RelatedSearch query={submittedQuery} search={search} />
             </>}
           </View>}
         </View>
       ) : (
-        <View style={styles.prompt}><AppText style={styles.promptTitle}>気になる言葉を検索してください</AppText><AppText style={styles.promptText}>「検索」ボタン、またはキーボードの検索・Enterで結果を表示します。</AppText></View>
+        <View style={styles.prompt}><AppText style={styles.promptTitle}>気になる言葉を検索してください</AppText><AppText style={styles.promptText}>「検索」ボタン、またはキーボードの検索・Enterで結果を表示します。</AppText><ConcernPicker search={search} /></View>
       )}
     </BookScreen>
   );
@@ -133,13 +142,12 @@ function ModeTab({ label, count, selected, onPress }: { label: string; count?: n
 const styles = StyleSheet.create({
   personaResults: { gap: 8, marginBottom: 24 },
   personaResult: { minHeight: 44, padding: 12, borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.surface },
-  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14, justifyContent: 'center' },
   content: { maxWidth: 1260, paddingBottom: spacing.xl * 2 },
   searchBox: { minHeight: 68, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderColor: colors.gold, borderRadius: radius.pill, backgroundColor: 'rgba(255,253,248,0.75)' },
   searchBoxCompact: { minHeight: 56, paddingHorizontal: spacing.md },
   searchInput: { flex: 1, minWidth: 0, minHeight: 66, padding: 0, margin: 0, color: colors.ink, fontFamily: fonts.serif, fontSize: 16 },
   searchInputCompact: { minHeight: 54, fontSize: 16 },
-  clearText: { color: colors.goldDeep, fontSize: 11, fontWeight: '700' },
+  clearText: { color: colors.goldDeep, fontSize: 13, fontWeight: '700' },
   clearMark: { color: colors.goldDeep, fontFamily: fonts.sans, fontSize: 18, lineHeight: 24 },
   clearButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   submitButton: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.goldDeep, alignItems: 'center', justifyContent: 'center' },
@@ -155,7 +163,7 @@ const styles = StyleSheet.create({
   resultHeading: { minHeight: 38, marginBottom: spacing.md, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md, flexWrap: 'wrap' },
   resultTitle: { flex: 1, minWidth: 220, color: colors.ink, fontFamily: fonts.serif, fontSize: 20, lineHeight: 29, fontWeight: '600' },
   resultNote: { color: colors.muted, fontFamily: fonts.serif, fontSize: 12 },
-  empty: { minHeight: 180, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line },
+  empty: { paddingVertical: 18, minHeight: 180, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line },
   emptyText: { color: colors.muted, fontFamily: fonts.serif, fontSize: 14 },
   prompt: { minHeight: 200, marginTop: spacing.xl, padding: spacing.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, backgroundColor: 'rgba(255,253,248,0.62)' },
   promptTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 18, lineHeight: 27, fontWeight: '600', textAlign: 'center' },

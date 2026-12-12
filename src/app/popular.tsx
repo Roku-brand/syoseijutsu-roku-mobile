@@ -1,3 +1,4 @@
+import { useReadingOrder } from '@/navigation/reading-list';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image as ExpoImage } from 'expo-image';
@@ -26,6 +27,7 @@ export default function PopularScreen() {
   }, []));
   const selected = divisions.find((item) => item.id === division)!;
   const ranked = entries.filter((item) => item.division === division).sort((a, b) => a.rank - b.rank).slice(0, 10);
+  useReadingOrder('人気ランキング', ranked.map(c => c.content_id));
   return <BookScreen contentContainerStyle={styles.page}>
     <View testID="popular-hero" style={[styles.hero, compact && styles.heroCompact]}>
       <Image source={require('../../assets/rankings/hero.webp')} accessible={false} style={styles.heroImage} resizeMode="cover" />

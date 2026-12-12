@@ -1,6 +1,10 @@
+import { useReadingOrder } from '@/navigation/reading-list';
+import { useReader } from '@/state/reader-state';
+import { normalizeSearchText } from '@/data/search-ranking';
+import { paper, ReaderButton } from './reader-ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { categoryMeta } from '@/data/catalog';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { useAccess } from '@/access/access-state';
@@ -22,7 +26,13 @@ export function LibraryContent({ category, kind }: { category?: string; kind?: s
   const [scope, setScope] = useState(category);
   useEffect(() => { setScope(category); setLimit(20); }, [category]);
   const { catalogRevision } = useAccess();
-  const { savedIds, savedTheoryIds, savedFeatureIds } = useAppState();
+  const { pins, save, ready, failed } = useReader();
+  const [query, setQuery] = useState('');
+  const [order, setOrder] = useState('保存順');
+  const [persona, setPersona] = useState('');
+  const [filters, setFilters] = useState(false);
+  const [pinMode, setPinMode] = useState(false);
+  const { savedIds, savedTheoryIds, savedFeatureIds, historyIds, featureHistoryIds } = useAppState();
   const { articles: featureArticles, loading, error } = useFeatures(savedFeatureIds.length > 0);
   const [selectedKind, setSelectedKind] = useState<SavedKind>(kind === 'theory' || kind === 'feature' ? kind : 'technique');
   const [limit, setLimit] = useState(20);
@@ -33,12 +43,24 @@ export function LibraryContent({ category, kind }: { category?: string; kind?: s
     theory: items.filter(item => item.kind === 'theory').length,
     feature: items.filter(item => item.kind === 'feature').length,
   };
-  const visible = items.filter(item => item.kind === selectedKind && (selectedKind !== 'technique' || !scope || item.category === scope));
+  const scopedRows = items.filter(item => item.kind === selectedKind && (selectedKind !== 'technique' || !scope || item.category === scope));
+  const people = [...new Set(scopedRows.map(row => row.description).filter(Boolean))];
+  const activePerson = selectedKind === 'technique' && people.includes(persona) ? persona : '';
+  const history = selectedKind === 'feature' ? featureHistoryIds : historyIds;
+  const rank = new Map(history.map((id, index) => [id, index]));
+  const terms = normalizeSearchText(query).split(' ').filter(Boolean);
+  const pinned = (row: (typeof items)[number]) => pins.includes(libraryItemKey(row.kind, row.id));
+  const visible = scopedRows.filter(row => (!activePerson || row.description === activePerson)
+    && terms.every(t => normalizeSearchText([row.title, row.label, row.description].join(' ')).includes(t)))
+    .sort((a,b) => Number(pinned(b)) - Number(pinned(a)) || (order === 'タイトル順' ? a.title.localeCompare(b.title, 'ja')
+      : order === '閲覧順' ? (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) : 0));
+  useReadingOrder('お気に入り', visible.map(c => c.id));
+  const reset = () => { setPersona(''); setQuery(''); setLimit(20); };
   const scoped = selectedKind === 'technique' && Boolean(scope);
   const scopeLabel = scope ? categoryMeta[scope]?.label ?? scope : '';
   const scopePalette = scope ? categoryPalette[scope] : undefined;
   const clearScope = () => { setScope(undefined); setLimit(20); router.setParams({ category: undefined }); };
-  const selectKind = (next: SavedKind) => { setSelectedKind(next); setLimit(20); };
+  const selectKind = (next: SavedKind) => { setSelectedKind(next); reset(); setPinMode(false); setFilters(false); };
   const label = selectedKind === 'technique' ? '処世術' : selectedKind === 'theory' ? '理論' : '特集';
   const featurePending = selectedKind === 'feature' && savedFeatureIds.length > 0 && (loading || Boolean(error));
 
@@ -55,14 +77,48 @@ export function LibraryContent({ category, kind }: { category?: string; kind?: s
         <AppText aria-hidden accessibilityElementsHidden style={[styles.scopeClose, { color: scopePalette.accent }]}>×</AppText>
       </Pressable>
     ) : null}
+    {scopedRows.length ? <>
+      <TextInput accessibilityLabel="お気に入り内を検索" placeholder={label + 'のお気に入りを検索'} placeholderTextColor={colors.muted}
+        value={query} onChangeText={s => { setQuery(s); setLimit(20); }} style={paper.input} />
+      <View style={paper.row}>
+        <ReaderButton label={order + (activePerson ? '・絞り込み中' : '') + '　⌄'} selected={filters} onPress={() => setFilters(!filters)} />
+        <ReaderButton label={pinMode ? '固定を完了' : '固定を編集'} selected={pinMode} onPress={() => setPinMode(!pinMode)} />
+        {query || activePerson ? <ReaderButton label="条件を解除" onPress={reset} /> : null}
+      </View>
+      {filters ? <View style={paper.panel}>
+        <AppText style={paper.meta}>並べ替え</AppText>
+        <View style={paper.row}>{['保存順','タイトル順','閲覧順'].map(option =>
+          <ReaderButton key={option} label={option} selected={order === option} onPress={() => { setOrder(option); setLimit(20); }} />)}</View>
+        {selectedKind === 'technique' && people.length ? <>
+          <AppText style={paper.meta}>人物像で絞り込む</AppText>
+          <View style={paper.row}>{people.map(person => <ReaderButton key={person} label={person}
+            selected={person === activePerson} onPress={() => { setPersona(person === activePerson ? '' : person); setLimit(20); }} />)}</View>
+        </> : null}
+      </View> : null}
+      {pinMode ? <AppText style={paper.note}>固定した項目はこの端末で先頭に表示されます。</AppText> : null}
+      {failed ? <AppText style={paper.note}>{failed}</AppText> : null}
+    </> : null}
     <View style={styles.kindSection}>
       <View aria-hidden accessibilityElementsHidden style={styles.kindMark} />
       <AppText accessibilityRole="header" aria-level={3} style={styles.kindHeading}>{label}</AppText>
       <AppText style={styles.kindCount}>{`・ ${visible.length}件`}</AppText>
     </View>
-    {visible.length && !featurePending ? visible.slice(0, limit).map(row => <SavedKnowledgeCard key={libraryItemKey(row.kind, row.id)} row={row}
-      onPress={() => router.push(row.kind === 'feature' ? featureRoute(row.article?.slug ?? row.id) : row.kind === 'theory' ? { pathname: '/theory/[id]', params: { id: row.id } } : { pathname: '/card/[id]', params: { id: row.id } })} />)
-      : <View testID="library-empty" style={styles.empty}>
+    {visible.length && !featurePending ? visible.slice(0, limit).map(row => {
+      const key = libraryItemKey(row.kind, row.id);
+      return <View key={key} style={{ gap: 5 }}>
+        {pinMode ? <ReaderButton label={pinned(row) ? '固定を外す' : '先頭に固定'} disabled={!ready} selected={pinned(row)}
+          name={row.title + (pinned(row) ? 'の固定を外す' : 'を先頭に固定')}
+          onPress={() => void save({ pins: pinned(row) ? pins.filter(k => k !== key) : [key, ...pins] })} />
+          : pinned(row) ? <AppText style={paper.meta}>固定中</AppText> : null}
+        <SavedKnowledgeCard row={row} onPress={() => {
+          if (row.kind === 'feature') return router.push(featureRoute(row.article?.slug ?? row.id));
+          router.push(row.kind === 'theory' ? { pathname: '/theory/[id]', params: { id: row.id } } : { pathname: '/card/[id]', params: { id: row.id } });
+        }} />
+      </View>;
+    }) : scopedRows.length && !featurePending ? <View style={paper.panel}>
+      <AppText style={paper.body}>条件に合うお気に入りはありません。</AppText>
+      <ReaderButton label="すべて表示" onPress={reset} />
+    </View> : <View testID="library-empty" style={styles.empty}>
         <AppText style={styles.emptyTitle}>{selectedKind === 'feature' && savedFeatureIds.length && loading ? '特集を読み込んでいます' : selectedKind === 'feature' && savedFeatureIds.length && error ? '特集を読み込めませんでした' : scoped ? `${scopeLabel}の保存はまだありません` : `${label}のお気に入りはまだありません`}</AppText>
         <AppText style={styles.lead}>{scoped ? 'ほかの分類の処世術も、まとめて読み返せます。' : '気になった知恵の「保存」を押すと、ここに残せます。'}</AppText>
         <Pressable accessibilityRole="button" onPress={selectedKind === 'feature' && error ? () => void refreshFeatures() : scoped ? clearScope : () => router.push(selectedKind === 'feature' ? '/features' : selectedKind === 'theory' ? '/theories' : '/techniques')} style={styles.action}><AppText style={styles.actionText}>{selectedKind === 'feature' && error ? 'もう一度読み込む' : scoped ? 'すべての処世術を見る' : `${label}を探す ›`}</AppText></Pressable>

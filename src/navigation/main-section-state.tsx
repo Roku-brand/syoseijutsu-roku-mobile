@@ -1,3 +1,4 @@
+import type { ReadingList } from './reading-list';
 import { usePathname, useRootNavigationState, useRouter, useUnstableGlobalHref, type Href } from 'expo-router';
 import { createContext, useContext, useLayoutEffect, useRef, type PropsWithChildren, type RefObject } from 'react';
 import { Platform, type ScrollView } from 'react-native';
@@ -14,6 +15,7 @@ type SectionPage = {
   pathname: string;
   scrollY: number;
   parent?: SectionPage;
+  order?: ReadingList;
 };
 type SectionEntry = { page: SectionPage; resumed: boolean; scroll?: ScrollView; onReselectAtTop?: () => void };
 const MainSectionContext = createContext<{
@@ -21,6 +23,7 @@ const MainSectionContext = createContext<{
   switchSection: (section: MainSection) => void;
   backWithinSection: () => boolean;
   currentPage: RefObject<SectionEntry>;
+  page: SectionPage;
 } | null>(null);
 const isReadingDetail = (path: string) => /^\/(card|theory)\/[^/]+$/.test(path) || /^\/features\/(?!editorial-policy$|guides(?:\/|$))[^/]+$/.test(path);
 const HISTORY_FIELD = '__rokuMainSection';
@@ -94,6 +97,8 @@ export function MainSectionProvider({ children }: PropsWithChildren) {
   const entry = destination ?? known ?? {
     page: {
       section, href, pathname, scrollY: 0,
+      order: isReadingDetail(pathname) && prior && (!isReadingDetail(prior.pathname) || depth === previous.current?.depth)
+        ? prior.order : undefined,
       parent: section !== null && pathname !== sectionPaths[section] && prior?.section === section
         ? depth > (previous.current?.depth ?? 0) ? prior : prior.parent
         : undefined,
@@ -160,7 +165,7 @@ export function MainSectionProvider({ children }: PropsWithChildren) {
     return true;
   };
 
-  return <MainSectionContext.Provider value={{ section, switchSection, backWithinSection, currentPage }}>{children}</MainSectionContext.Provider>;
+  return <MainSectionContext.Provider value={{ section, switchSection, backWithinSection, currentPage, page: entry.page }}>{children}</MainSectionContext.Provider>;
 }
 
 export function useMainSectionNavigation() {

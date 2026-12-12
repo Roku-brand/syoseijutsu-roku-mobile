@@ -1,3 +1,6 @@
+import { ChooseAction } from '@/components/practice-journal';
+import { CompareTechniques, PracticeQuestions } from '@/components/technique-connections';
+import { ListPosition, useReadingList, type ReadingList } from '@/navigation/reading-list';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -44,10 +47,11 @@ export function generateStaticParams() {
 
 export default function CardDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <CardDetailContent key={id} id={id} />;
+  const list = useReadingList(id);
+  return <CardDetailContent key={id} id={id} list={list} />;
 }
 
-function CardDetailContent({ id, preview = false }: { id: string; preview?: boolean }) {
+function CardDetailContent({ id, list, preview = false }: { id: string; list?: ReadingList; preview?: boolean }) {
   'use no memo';
   const router = useRouter();
   const [tab, setTab] = useState<DetailTab>('explanation');
@@ -124,14 +128,15 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
   };
   const explanation = splitExplanation(card.explanation, card.subtitle);
   const essence = card.essence ?? explanation.lead;
-  const currentIndex = techniqueCards.findIndex(item => item.id === card.id);
+  const sequence = list ? list.ids.flatMap(value => techniqueById.get(value) ?? []) : techniqueCards;
+  const currentIndex = sequence.findIndex(item => item.id === card.id);
   const adjacentCard = (offset: -1 | 1) => {
-    const next = techniqueCards[(currentIndex + offset + techniqueCards.length) % techniqueCards.length];
+    const next = sequence[(currentIndex + offset + sequence.length) % sequence.length];
     if (currentIndex < 0 || !next || next.id === card.id) return;
     return {
       path: `/card/${next.id}`,
       open: () => router.setParams({ id: next.id }),
-      preview: canReadTechnique(effectiveAccess, next.id) ? <CardDetailContent id={next.id} preview /> : null,
+      preview: canReadTechnique(effectiveAccess, next.id) ? <CardDetailContent id={next.id} list={list} preview /> : null,
     };
   };
   const previous = preview ? undefined : adjacentCard(-1);
@@ -148,6 +153,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
         overScrollMode="never"
       >
         <DetailSwipe style={styles.article} previous={previous} next={next}>
+          <ListPosition list={list} id={id} open={value => router.setParams({ id: value })} />
           <TechniqueHeading card={card} preview={preview} />
         </DetailSwipe>
       </ScrollView>
@@ -182,6 +188,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
             </View>
           </ArticleSection>
 
+          {!preview ? <ChooseAction card={card} /> : null}
           <ArticleSection title="注意点">
             <View style={styles.cautionList}>
               {guidance.cautions.map((item) => (
@@ -196,6 +203,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
           </>}
 
           {tab === 'related' && <>
+          {!preview ? <CompareTechniques card={card} related={related} /> : null}
           <View style={styles.relatedContent}>
             {relatedTheories.length > 0 && (
               <View testID="related-theories" style={styles.relatedSections}>
@@ -238,6 +246,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
             </ArticleSection>
           )}
           </>}
+          {!preview && tab !== 'related' ? <PracticeQuestions id={card.id} /> : null}
           </Animated.View>
         </DetailSwipe>
       </PageScroll>
