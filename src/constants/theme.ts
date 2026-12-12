@@ -13,7 +13,7 @@ export const colors = {
   goldSoft: '#E7D9C3',
   moss: '#596558',
   line: '#E6DDCE',
-  muted: '#77736C',
+  muted: '#666259',
   white: '#FFFDF8',
   danger: '#8E3F39',
   success: '#49624A',

@@ -1132,7 +1132,7 @@ test('学ぶトップは実進捗と完全版の購入導線を表示する', as
   await expect(page.getByRole('heading', { name: '知識を、判断力に。' })).toBeVisible();
   await expect(page.getByTestId('learning-stage-list').getByRole('button', { name: /^ステージ[123]、/ })).toHaveCount(3);
   await expect(page.getByTestId('learning-stage-1')).toContainText('0 / 7');
-  await expect(page.getByTestId('learning-challenge-1')).toContainText('学習する');
+  await expect(page.getByTestId('learning-challenge-1')).toContainText('学習を始める');
   await expect(page.getByTestId('learning-challenge-2')).toContainText('完全版');
   await expect(page.getByTestId('rokumaru-guide')).toBeVisible();
 

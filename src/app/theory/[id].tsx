@@ -1,3 +1,4 @@
+import { ListPosition, useReadingList, type ReadingList } from '@/navigation/reading-list';
 import retiredIds from '@/data/generated/retired-theory-ids.json';
 import { isRetiredTheoryId, RETIRED_THEORY_TITLE } from '@/data/theory-knowledge';
 import { TheoryNetwork } from '@/components/theory-network';
@@ -34,10 +35,11 @@ export function generateStaticParams() {
 
 export default function TheoryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <TheoryDetailContent key={id} id={id} />;
+  const list = useReadingList(id);
+  return <TheoryDetailContent key={id} id={id} list={list} />;
 }
 
-function TheoryDetailContent({ id, preview = false }: { id: string; preview?: boolean }) {
+function TheoryDetailContent({ id, list, preview = false }: { id: string; list?: ReadingList; preview?: boolean }) {
   'use no memo';
   // The catalogue is updated outside React. Preserve catalogRevision in the
   // explicit useMemo below; compiler inference otherwise drops that dependency.
@@ -90,15 +92,16 @@ function TheoryDetailContent({ id, preview = false }: { id: string; preview?: bo
   }
 
   const related = getTechniquesForTheory(theory);
-  const currentIndex = theories.findIndex((item) => item.tagId === theory.tagId);
+  const sequence = list ? list.ids.flatMap(value => theoryById.get(value) ?? []) : theories;
+  const currentIndex = sequence.findIndex((item) => item.tagId === theory.tagId);
   const adjacentTheory = (offset: -1 | 1) => {
-    const next = theories[(currentIndex + offset + theories.length) % theories.length];
+    const next = sequence[(currentIndex + offset + sequence.length) % sequence.length];
     if (currentIndex < 0 || !next || next.tagId === theory.tagId) return;
     return {
       path: `/theory/${next.tagId}`,
       open: () => router.setParams({ id: next.tagId }),
       preview: canReadTheory(effectiveAccess, next.tagId) && !isLockedTheoryShell(next) && !isRetiredTheoryId(next.tagId)
-        ? <TheoryDetailContent id={next.tagId} preview /> : null,
+        ? <TheoryDetailContent id={next.tagId} list={list} preview /> : null,
     };
   };
   const previous = preview ? undefined : adjacentTheory(-1);
@@ -109,6 +112,7 @@ function TheoryDetailContent({ id, preview = false }: { id: string; preview?: bo
       <ScrollView ref={introScrollRef} testID={preview ? undefined : "theory-fixed-intro"} style={styles.fixedIntro}
         contentContainerStyle={[styles.readingInset, styles.introContent]} showsVerticalScrollIndicator={false} bounces={false} overScrollMode="never">
         <DetailSwipe style={styles.article} previous={previous} next={next}>
+          <ListPosition list={list} id={id} open={value => router.setParams({ id: value })} />
           <TheoryHeading theory={theory} compact={compact} preview={preview} />
         </DetailSwipe>
       </ScrollView>

@@ -1,3 +1,4 @@
+import { PracticeHistory } from './practice-journal';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -97,6 +98,7 @@ export default function MyPageContent() {
 
       <View style={dashboardStyles.sections}>
         <FavoritesOverview />
+        <PracticeHistory />
         <PersonalMemosContent preview composeRequested={composeRequested} onComposeHandled={onComposeHandled} />
         <View testID="history-entry">
           <PersonalSectionHeading title="閲覧履歴" action="すべて見る ＞" actionLabel="閲覧履歴を開く" onAction={() => router.push(APP_ROUTES.history)} />

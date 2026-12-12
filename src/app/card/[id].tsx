@@ -1,3 +1,6 @@
+import { ChooseAction } from '@/components/practice-journal';
+import { CompareTechniques, PracticeQuestions } from '@/components/technique-connections';
+import { ListPosition, useReadingList, type ReadingList } from '@/navigation/reading-list';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -44,10 +47,11 @@ export function generateStaticParams() {
 
 export default function CardDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <CardDetailContent key={id} id={id} />;
+  const list = useReadingList(id);
+  return <CardDetailContent key={id} id={id} list={list} />;
 }
 
-function CardDetailContent({ id, preview = false }: { id: string; preview?: boolean }) {
+function CardDetailContent({ id, list, preview = false }: { id: string; list?: ReadingList; preview?: boolean }) {
   'use no memo';
   const router = useRouter();
   const [tab, setTab] = useState<DetailTab>('explanation');
@@ -124,14 +128,15 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
   };
   const explanation = splitExplanation(card.explanation, card.subtitle);
   const essence = card.essence ?? explanation.lead;
-  const currentIndex = techniqueCards.findIndex(item => item.id === card.id);
+  const sequence = list ? list.ids.flatMap(value => techniqueById.get(value) ?? []) : techniqueCards;
+  const currentIndex = sequence.findIndex(item => item.id === card.id);
   const adjacentCard = (offset: -1 | 1) => {
-    const next = techniqueCards[(currentIndex + offset + techniqueCards.length) % techniqueCards.length];
+    const next = sequence[(currentIndex + offset + sequence.length) % sequence.length];
     if (currentIndex < 0 || !next || next.id === card.id) return;
     return {
       path: `/card/${next.id}`,
       open: () => router.setParams({ id: next.id }),
-      preview: canReadTechnique(effectiveAccess, next.id) ? <CardDetailContent id={next.id} preview /> : null,
+      preview: canReadTechnique(effectiveAccess, next.id) ? <CardDetailContent id={next.id} list={list} preview /> : null,
     };
   };
   const previous = preview ? undefined : adjacentCard(-1);
@@ -148,6 +153,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
         overScrollMode="never"
       >
         <DetailSwipe style={styles.article} previous={previous} next={next}>
+          <ListPosition list={list} id={id} open={value => router.setParams({ id: value })} />
           <TechniqueHeading card={card} preview={preview} />
         </DetailSwipe>
       </ScrollView>
@@ -167,21 +173,25 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
 
           {tab === 'practice' && <>
           <ArticleSection title="今日からできる実践">
-            <View style={styles.practiceArea}>
+            <ChooseAction key={card.id} card={card} preview={preview}>
+            {(selected, choose) => <View style={styles.practiceArea}>
+              {choose ? <AppText style={styles.selectionHint}>今日試す行動を一つ選んでください。</AppText> : null}
               <View style={styles.practiceList}>
                 {guidance.todayActions.map((item, index) => (
-                  <View key={`${item}-${index}`} style={[styles.checkRow, index === guidance.todayActions.length - 1 && styles.checkRowLast]}>
-                    <View style={styles.checkMark}>
-                      <AppText style={styles.checkText}>{index + 1}</AppText>
+                  <Pressable key={index} disabled={!choose} accessibilityRole={choose ? 'radio' : undefined}
+                    aria-checked={choose ? selected === index : undefined}
+                    onPress={() => choose?.(index)} style={[styles.checkRow, selected === index && styles.selectedRow, index === guidance.todayActions.length - 1 && styles.checkRowLast]}>
+                    <View style={[styles.checkMark, selected === index && { backgroundColor: colors.goldDeep }]}>
+                      <AppText style={[styles.checkText, selected === index && { color: '#FFFFFF' }]}>{index + 1}</AppText>
                     </View>
                     <AppText style={styles.practiceText}>{item}</AppText>
-                  </View>
+                  </Pressable>
                 ))}
               </View>
 
-            </View>
+            </View>}
+            </ChooseAction>
           </ArticleSection>
-
           <ArticleSection title="注意点">
             <View style={styles.cautionList}>
               {guidance.cautions.map((item) => (
@@ -196,6 +206,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
           </>}
 
           {tab === 'related' && <>
+          {!preview ? <CompareTechniques card={card} related={related} /> : null}
           <View style={styles.relatedContent}>
             {relatedTheories.length > 0 && (
               <View testID="related-theories" style={styles.relatedSections}>
@@ -238,6 +249,7 @@ function CardDetailContent({ id, preview = false }: { id: string; preview?: bool
             </ArticleSection>
           )}
           </>}
+          {!preview && tab !== 'related' ? <PracticeQuestions id={card.id} /> : null}
           </Animated.View>
         </DetailSwipe>
       </PageScroll>
@@ -459,7 +471,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.15,
   },
   explanationStrong: { color: '#111411', fontWeight: '700' },
-  practiceArea: { gap: 15 },
+  practiceArea: { gap: 12 },
+  selectionHint: { color: colors.muted, fontSize: 14, lineHeight: 22 },
+  selectedRow: { backgroundColor: '#F8EFDC' },
   practiceList: { borderWidth: 1, borderColor: '#DED0BB', borderRadius: radius.md, backgroundColor: detailColors.surface, overflow: 'hidden' },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: '#E9E1D4' },
   checkRowLast: { borderBottomWidth: 0 },

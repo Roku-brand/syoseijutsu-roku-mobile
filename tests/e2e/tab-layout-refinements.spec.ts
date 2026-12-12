@@ -61,7 +61,12 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     expect(rail.height - card.height).toBeLessThanOrEqual(12);
     const scroll = page.getByTestId('home-scroll');
     const contentBottom = await scroll.evaluate(node => node.firstElementChild!.getBoundingClientRect().bottom);
-    const gap = contentBottom - (card.y + card.height);
+    const reading = page.getByTestId('home-daily-reading');
+    await expect(reading.getByTestId('daily-practice-panel')).toContainText('今日の一践');
+    const daily = (await reading.boundingBox())!;
+    expect(daily.y - (card.y + card.height)).toBeGreaterThanOrEqual(-1);
+    expect(daily.y - (card.y + card.height)).toBeLessThanOrEqual(12);
+    const gap = contentBottom - (daily.y + daily.height);
     expect(gap).toBeLessThanOrEqual(32);
     await page.screenshot({ path: test.info().outputPath('editorial-bottom.png') });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
