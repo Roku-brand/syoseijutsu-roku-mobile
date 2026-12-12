@@ -9,7 +9,7 @@ import { LockMark } from '@/components/lock-mark';
 import { AppText } from '@/components/ui';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import learningIndex from '@/data/generated/learning.index.json';
-import { learningCases, learningStages } from '@/data/learning';
+import { learningStages } from '@/data/learning';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { upgradeRoute } from '@/navigation/app-routes';
 import { useAppState } from '@/state/app-state';
@@ -40,9 +40,6 @@ export default function LearnHomeScreen() {
   const { isPaid } = useAccess();
   const { desktop, width } = useResponsiveLayout();
   const narrow = width < 410;
-  const [showMistakes, setShowMistakes] = useState(false);
-  const answers = new Map(learningCases.map(c => [c.id, c.goodChoiceId]));
-  const mistakes = learningIndex.filter(c => learningRecords[c.id] && answers.has(c.id) && answers.get(c.id) !== learningRecords[c.id].choiceId);
   const [expandedStages, setExpandedStages] = useState<number[]>([]);
   const [reviewExpanded, setReviewExpanded] = useState(false);
   const completed = learningIndex.filter(item => learningRecords[item.id]).length;
@@ -64,7 +61,7 @@ export default function LearnHomeScreen() {
       <View style={styles.heroCopy}>
         <AppText accessibilityRole="header" aria-level={1} style={[styles.heroTitle, narrow && styles.heroTitleNarrow, desktop && styles.heroTitleDesktop]}>知識を、判断力に。</AppText>
         <View aria-hidden style={styles.heroRule} />
-        <AppText testID="learning-hero-lead" style={[styles.heroLead, narrow && {fontSize: width < 350 ? 12 : 13}, desktop && styles.heroLeadDesktop]}>実践問題で、処世術を身につける。</AppText>
+        <AppText testID="learning-hero-lead" style={[styles.heroLead, narrow && { fontSize: width < 350 ? 12 : 13 }, desktop && styles.heroLeadDesktop]}>実践問題で、処世術を身につける。</AppText>
       </View>
       <Image source={guide} resizeMode="contain" accessibilityLabel="学びを案内する禄丸" testID="rokumaru-guide"
         style={[styles.guide, narrow && styles.guideNarrow, desktop && styles.guideDesktop]} />
@@ -103,16 +100,6 @@ export default function LearnHomeScreen() {
           })}
         </View> : null}
       </View>
-      {mistakes.length ? <View style={styles.reviewSection}>
-        <Pressable accessibilityRole="button" accessibilityState={{expanded: showMistakes}} onPress={() => setShowMistakes(!showMistakes)} style={styles.reviewToggle}>
-          <AppText style={styles.reviewLabel}>苦手な問題を復習</AppText>
-          <View style={styles.reviewCountGroup}><AppText style={styles.reviewLabel}>{mistakes.length} 問</AppText><Chevron sided={!showMistakes} expanded={showMistakes} /></View>
-        </Pressable>
-        {showMistakes ? <View style={styles.caseList}>{mistakes.map(item =>
-          <Pressable key={item.id} accessibilityRole="button" onPress={() => openCase(item)} style={styles.caseRow}>
-            <AppText style={styles.caseTitle}>{item.title}</AppText><Chevron sided />
-          </Pressable>)}</View> : null}
-      </View> : null}
     </View>
 
     <View style={styles.sectionHeading}>
@@ -128,7 +115,6 @@ export default function LearnHomeScreen() {
         const completeCount = cases.filter(item => learningRecords[item.id]).length;
         const expanded = expandedStages.includes(stage.number);
         const next = cases.find(item => !learningRecords[item.id]) ?? cases[0];
-        const action = completeCount === cases.length ? 'もう一度挑戦' : completeCount ? '続きから学ぶ' : '学習を始める';
         const stageLocked = Boolean(next && !canPlay(next.id));
 
         return <View key={stage.number} style={styles.stageRow}>
@@ -153,24 +139,22 @@ export default function LearnHomeScreen() {
                 <AppText style={styles.reviewLabel}>問題一覧</AppText><Chevron expanded={expanded} />
               </Pressable>
               <Pressable testID={`learning-challenge-${stage.number}`} accessibilityRole="button"
-                accessibilityLabel={`ステージ${stage.number}、${stage.title}${stageLocked ? '（完全版）' : action}`}
+                accessibilityLabel={`ステージ${stage.number}、${stage.title}${stageLocked ? '（完全版）' : 'を学習する'}`}
                 onPress={() => next && openCase(next)} style={({ pressed }) => [styles.challenge, pressed && styles.pressed]}>
                 <View style={styles.challengeFace}>
                   {stageLocked ? <LockMark color={colors.goldLight} /> : null}
-                  <AppText style={styles.challengeText}>{stageLocked ? '完全版　›' : action + '　→'}</AppText>
+                  <AppText style={styles.challengeText}>{stageLocked ? '完全版　›' : '学習する　→'}</AppText>
                 </View>
               </Pressable>
             </View>
             {expanded ? <View style={styles.caseList}>
               {cases.map((item, caseIndex) => {
                 const locked = !canPlay(item.id);
-                const status = !learningRecords[item.id] ? '未回答' : !answers.has(item.id) ? '回答済み'
-                  : answers.get(item.id) === learningRecords[item.id].choiceId ? '正解' : '要復習';
-                return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を開く（完全版）' : '・' + status + 'を開く')}
+                return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.title + (locked ? 'を開く（完全版）' : 'を開く')}
                   onPress={() => openCase(item)} style={({ pressed }) => [styles.caseRow, pressed && styles.pressed]}>
                   <AppText style={styles.caseNumber}>{String(caseIndex + 1).padStart(2, '0')}</AppText>
                   <AppText numberOfLines={2} style={styles.caseTitle}>{item.title}</AppText>
-                  {locked ? <View style={styles.caseAccess}><LockMark /><AppText style={styles.caseAccessText}>完全版</AppText></View> : <AppText style={[styles.caseAccessText, {color: status === '正解' ? colors.success : status === '要復習' ? colors.danger : colors.muted}]}>{status}</AppText>}
+                  {locked ? <View style={styles.caseAccess}><LockMark /><AppText style={styles.caseAccessText}>完全版</AppText></View> : null}
                 </Pressable>;
               })}
             </View> : null}
