@@ -202,3 +202,17 @@ for (const width of [320, 390, 768, 1672]) test(`reference my page preserves dat
   await page.getByRole('button', { name: '保存する', exact: true }).click();
   await expect(page.getByTestId('personal-principle-card')).toContainText('大切な言葉を、忘れない。');
 });
+
+test('マイページの履歴は写真と分類ラベル、タイトルだけを表示する', async ({ page }) => {
+  await fixture(page);
+  await page.goto('/my-os');
+  const cards = page.getByTestId('my-page-history-card');
+  await expect(cards).toHaveCount(2);
+  for (const [index, label] of [[0, '対人術'], [1, '理論']] as const) {
+    const card = cards.nth(index);
+    await expect(card.locator('img')).toBeVisible();
+    await expect(card.getByText(label, { exact: true })).toBeVisible();
+    await expect(card).toHaveText(label + (index === 0 ? techniques[0].title : theories[0].title));
+  }
+  await expect(cards.nth(1).getByText('理論', { exact: true })).toHaveCSS('background-color', 'rgb(65, 70, 73)');
+});

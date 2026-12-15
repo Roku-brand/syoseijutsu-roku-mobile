@@ -56,30 +56,25 @@ function RankCard({ item, index, wide, narrow }: {
   </View>;
 }
 
-function ShelfCard({ item, summary, width, wide }: {
-  item: ReadingContent; summary: string; width?: number; wide: boolean;
+function ShelfCard({ item, width }: {
+  item: ReadingContent; width: number;
 }) {
   const router = useRouter();
   const { title } = item.card;
   const id = item.type === 'technique' ? item.card.id : item.card.tagId;
   const category = item.type === 'technique' ? item.card.categoryKey : 'theory';
   const label = item.type === 'technique' ? item.card.categoryName : '理論';
-  const context = item.type === 'technique' ? item.card.subcategory.trim() : item.card.categoryTitle;
-  const small = item.type === 'theory' && !wide;
-  return <View testID={`home-${item.type}-card`} style={[preview.contentCard, width ? { width } : s.half]}>
+  const badgeColor = contentBadgeColor(item.type, category);
+  return <View testID={`home-${item.type}-card`} style={[preview.contentCard, { width }]}>
     <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'}
       onPress={() => router.push(item.type === 'technique' ? techniqueRoute(id) : theoryRoute(id))}
       style={({ pressed }) => [s.fill, pressed && s.pressed]}>
-      <ReadingCardImage category={category} label={label} height={small ? 62 : item.type === 'theory' ? 108 : 84} />
-      <View style={[preview.contentBody, small && s.narrowBody]}>
-        <View style={s.meta}>
-          <Text style={[preview.categoryLabel, item.type === 'theory' && s.charcoal]}>{label}</Text>
-          {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : undefined} style={s.context}>{context}</Text> : null}
-        </View>
+      <ReadingCardImage category={category} label={label} height={84} />
+      <View style={preview.contentBody}>
+        <Text style={[preview.categoryLabel, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
         {item.type === 'technique'
           ? <TechniqueTitle title={title} minimumFontSize={14} maxLines={2} style={preview.contentTitle} />
-          : <Text style={[preview.contentTitle, s.theoryTitle, small && s.smallTitle]}>{title}</Text>}
-        <Text numberOfLines={small ? 3 : 2} style={preview.contentSummary}>{summary}</Text>
+          : <Text style={preview.contentTitle}>{title}</Text>}
       </View>
     </Pressable>
     <Save kind={item.type} id={id} title={title} />
@@ -143,16 +138,17 @@ export function HomeContentShelves({ seed }: { seed: number }) {
         style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
         snapToInterval={cardWidth + gap} decelerationRate="fast">
         {techniques.map(card => <ShelfCard key={card.id} item={{ type: 'technique', card }}
-          summary={card.essence!} width={cardWidth} wide={wide} />)}
+          width={cardWidth} />)}
       </ScrollView>
     </View>
 
     <View testID="home-theories-section" style={s.section}>
       <HomeSectionHeading title="理論" href="/theories" id="theories" />
-      <View style={s.grid}>
-        {concepts.map(({ card, summary }) => <ShelfCard key={card.tagId} item={{ type: 'theory', card }}
-          summary={summary} wide={wide} />)}
-      </View>
+      <ScrollView horizontal testID="home-theories-rail" accessibilityLabel="理論を横にスクロール"
+        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
+        snapToInterval={cardWidth + gap} decelerationRate="fast">
+        {concepts.map(({ card }) => <ShelfCard key={card.tagId} item={{ type: 'theory', card }} width={cardWidth} />)}
+      </ScrollView>
     </View>
   </>;
 }
@@ -161,10 +157,8 @@ const s = StyleSheet.create({
   section: { marginTop: 20 },
   pressed: { opacity: .68 },
   fill: { flex: 1 },
-  half: { flexBasis: '46%', flexGrow: 1, minWidth: 0 },
   save: { position: 'absolute', top: 0, right: 0 },
   saveSurface: { position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, backgroundColor: '#FFFDF9F5' },
-  charcoal: { color: colors.theoryCharcoal, borderColor: '#ADB0B2', backgroundColor: '#F2F3F3' },
   badge: { overflow: 'hidden', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1,
     color: colors.white, fontFamily: fonts.serif, fontSize: 11, fontWeight: '600', lineHeight: 16, flexShrink: 1 },
   compactBadge: { fontSize: 10, paddingHorizontal: 3 },
@@ -191,10 +185,4 @@ const s = StyleSheet.create({
   wideTitle: { fontSize: 18, lineHeight: 26 },
   rail: { flexGrow: 0 },
   railContent: { gap, paddingBottom: 5 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  context: { flex: 1, minWidth: 0, fontFamily: fonts.serif, fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.inkSoft },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap },
-  theoryTitle: { color: colors.theoryCharcoal },
-  smallTitle: { fontSize: 15, lineHeight: 22, minHeight: 44 },
-  narrowBody: { paddingHorizontal: 9 },
 });
