@@ -54,13 +54,10 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932], [
     await page.screenshot({ path: test.info().outputPath(`controls-${width}.png`) });
     await expect(page.getByTestId('home-deck-controls')).toHaveCount(0);
     await expect(page.getByTestId('home-deck-position')).toHaveCount(0);
-    for (const [testID, lines] of [['home-shortcut-popular', ['人気', 'ランキング']], ['home-create-technique', ['処世術を', '作る']]] as const) {
-      const shortcut = page.getByTestId(testID);
-      const first = shortcut.getByText(lines[0], { exact: true });
-      const second = shortcut.getByText(lines[1], { exact: true });
-      const a = (await first.boundingBox())!, b = (await second.boundingBox())!;
-      expect(a.y + a.height).toBeCloseTo(b.y, 0);
-      for (const line of [first, second]) expect(await line.evaluate(node => {
+    for (const title of ['処世術を作る', '五大原則']) {
+      const label = page.getByTestId('home-shortcuts').getByText(title, { exact: true });
+      await expect(label).toBeVisible();
+      expect(await label.evaluate(node => {
         const css = getComputedStyle(node);
         return node.getBoundingClientRect().height <= parseFloat(css.lineHeight) + 1 && node.scrollWidth <= node.clientWidth;
       })).toBe(true);

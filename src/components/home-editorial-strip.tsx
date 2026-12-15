@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Link, useRouter } from 'expo-router';
+import { HomeSectionHeading } from './home-section-heading';
+import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useFeatures } from '@/data/features';
@@ -16,8 +17,8 @@ const fallbackImage = require('../../assets/home/editorial-window-v1.webp');
 export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
   const router = useRouter();
   const { width } = useHydratedWindowDimensions();
-  const cardWidth = Math.max(240, Math.min(380, (width - 24) * .86));
-  const mobileCard = !desktop ? { width: cardWidth, height: Math.round(cardWidth * .56) } : undefined;
+  const cardWidth = Math.max(224, Math.min(330, (width - 24) * .70));
+  const mobileCard = !desktop ? { width: cardWidth, height: Math.round(cardWidth * .54) } : undefined;
   const { articles } = useFeatures();
   const featured = useMemo(() => {
     const published = articles.filter(article => article.status === 'published' && article.series_id === 'editorial' && article.show_in_list);
@@ -26,20 +27,8 @@ export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
   }, [articles]);
 
   return <View testID="home-editorial-section" style={styles.section}>
-    <View style={styles.heading}>
-      <Link href={APP_ROUTES.features} push asChild>
-        <Pressable accessibilityRole="link" style={styles.headingLeft}>
-          <View style={styles.accent} />
-          <Text accessibilityRole="header" aria-level={2} style={styles.title}>編集部の特集</Text>
-        </Pressable>
-      </Link>
-      <Link href={APP_ROUTES.features} push asChild>
-        <Pressable testID="home-editorial-see-all" accessibilityRole="link" accessibilityLabel="特集をすべて見る" style={styles.seeAll}>
-          <Text style={styles.seeAllText}>すべて見る →</Text>
-        </Pressable>
-      </Link>
-    </View>
-    <ScrollView testID="home-editorial-rail" horizontal showsHorizontalScrollIndicator={false} style={[styles.rail, { height: (mobileCard?.height ?? 150) + 10 }]}
+    <HomeSectionHeading title="編集部の特集" id="editorial" linkLabel="特集" href={APP_ROUTES.features} />
+    <ScrollView testID="home-editorial-rail" horizontal showsHorizontalScrollIndicator={desktop} style={[styles.rail, { height: (mobileCard?.height ?? 150) + 10 }]}
       snapToInterval={(mobileCard?.width ?? 280) + 10} decelerationRate="fast" disableIntervalMomentum
       contentContainerStyle={styles.railContent} accessibilityLabel="編集部の特集を横にスクロール">
       {!featured.length ? (
@@ -70,18 +59,12 @@ export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
 
 const styles = StyleSheet.create({
   section: { marginTop: 18, marginBottom: 0 },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4, gap: 8 },
-  headingLeft: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, gap: 9 },
-  accent: { width: 3, height: 26, backgroundColor: colors.gold, borderRadius: 2 },
-  title: { color: colors.ink, fontFamily: fonts.serif, fontSize: 19, lineHeight: 28, fontWeight: '700' },
-  seeAll: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 4 },
-  seeAllText: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 12, fontWeight: '600' },
   rail: { marginHorizontal: -12, flexGrow: 0 },
   railContent: { paddingHorizontal: 12, gap: 10, paddingBottom: 10 },
   card: { flexShrink: 0, width: 256, height: 137, borderRadius: 13, overflow: 'hidden', backgroundColor: '#28251E', borderWidth: 1, borderColor: '#DFD5C5' },
   cardDesktop: { width: 280, height: 150 },
   image: { width: '100%', height: '100%' },
-  imageShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,15,14,0.4)' },
+  imageShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,15,14,0.22)', experimental_backgroundImage: 'linear-gradient(180deg, rgba(12,15,14,0) 15%, rgba(12,15,14,0.74) 100%)' },
   copy: { position: 'absolute', left: 15, right: 12, bottom: 12, gap: 5 },
   eyebrow: { color: '#E7C88C', fontFamily: fonts.serif, fontSize: 11, lineHeight: 18, fontWeight: '600' },
   cardTitle: { color: '#FFFDF8', fontFamily: fonts.serif, fontSize: 17, lineHeight: 25, fontWeight: '700' },

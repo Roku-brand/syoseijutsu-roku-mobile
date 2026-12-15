@@ -855,7 +855,7 @@ test('PCホームでもおすすめカードの幅は読みやすいサイズに
   expect(Math.abs(filter.y-shuffle.y)).toBeLessThan(2);
 });
 
-test('ホームはおすすめ・5導線・完全版・編集部の特集の順に並ぶ',async({page})=>{
+test('ホーム上部はおすすめ・2導線・完全版・編集部の特集の順に並ぶ',async({page})=>{
   await page.goto('/');
   await startFreeHome(page);
   const deck=(await page.getByTestId('home-recommendations-section').boundingBox())!;

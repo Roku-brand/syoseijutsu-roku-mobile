@@ -1,4 +1,4 @@
-import { HomeShortcutDecoration } from '@/components/home-shortcut-decoration';
+import { HomeContentShelves } from '@/components/home-content-shelves';
 import { HOME_PAGE_PAPER, HomeThemeBackdrop } from '@/components/home-theme-backdrop';
 import { useRouter, type Href } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -19,11 +19,9 @@ import { COMPLETE_EDITION_ACCESS_DAYS, COMPLETE_EDITION_PRICE_JPY } from '../../
 const premiumImage = require('../../../assets/home/premium-banner-v2.webp');
 
 const shortcuts = [
-  { label: '人物像', icon: 'person.2', material: 'group', fallback: '♧', route: APP_ROUTES.personas, testID: 'home-shortcut-personas' },
-  { label: '人気ランキング', lines: ['人気', 'ランキング'], icon: 'trophy', material: 'emoji_events', fallback: '♛', route: APP_ROUTES.popular, testID: 'home-shortcut-popular' },
-  { label: '処世術を作る', lines: ['処世術を', '作る'], icon: 'pencil', material: 'edit', fallback: '✎', route: { pathname: APP_ROUTES.myPage, params: { compose: '1' } }, testID: 'home-create-technique' },
+  { label: '処世術を作る', icon: 'pencil', material: 'edit', fallback: '✎', route: { pathname: APP_ROUTES.myPage, params: { compose: '1' } }, testID: 'home-create-technique' },
   { label: '五大原則', icon: 'building.columns', material: 'account_balance', fallback: '▥', action: 'principles', testID: 'home-shortcut-principles' },
-] as const satisfies ReadonlyArray<{ label: string; lines?: readonly string[]; icon: string; material: string; fallback: string; route: Href; testID: string } | { label: string; icon: string; material: string; fallback: string; action: 'principles'; testID: string }>;
+] as const satisfies ReadonlyArray<{ label: string; icon: string; material: string; fallback: string; route: Href; testID: string } | { label: string; icon: string; material: string; fallback: string; action: 'principles'; testID: string }>;
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -57,11 +55,11 @@ export default function HomeScreen() {
 
       <View style={[styles.body, width < 700 && styles.bodyCompact]}>
       <View testID="home-shortcuts" style={styles.shortcuts}>
-        {shortcuts.map((item, index) => <Pressable key={item.label} testID={item.testID} accessibilityRole={'route' in item ? 'link' : 'button'} accessibilityLabel={item.label} onPress={() => 'route' in item ? router.push(item.route) : setPrinciplesVisible(true)} style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
-          <HomeShortcutDecoration variant={index} />
+        {shortcuts.map(item => <Pressable key={item.label} testID={item.testID} accessibilityRole={'route' in item ? 'link' : 'button'} accessibilityLabel={item.label} onPress={() => 'route' in item ? router.push(item.route) : setPrinciplesVisible(true)} style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
           <SymbolView name={{ ios: item.icon, android: item.material, web: item.material }} fallback={<Text style={styles.shortcutFallback}>{item.fallback}</Text>} size={desktop ? 27 : 25} tintColor={colors.gold} weight="light" />
-          <View style={[styles.shortcutCaption, mobile && styles.shortcutCaptionMobile]}>{'lines' in item ? item.lines.map(line => <Text key={line} style={[styles.shortcutLabel, desktop && styles.shortcutLabelDesktop]}>{line}</Text>) : <Text style={[styles.shortcutLabel, desktop && styles.shortcutLabelDesktop]}>{item.label}</Text>}</View>
+          <Text style={styles.shortcutLabel}>{item.label}</Text>
         </Pressable>)}
+        <View pointerEvents="none" style={styles.shortcutDivider} />
       </View>
 
       {accessState !== 'paid' ? <Pressable testID="home-premium-banner" accessibilityRole="link" accessibilityLabel="処世術禄 完全版を詳しく見る" onPress={() => router.push(upgradeRoute('home_banner'))} style={({ pressed }) => [styles.premiumBanner, !desktop && styles.premiumBannerMobile, width < 360 && styles.premiumBannerNarrow, pressed && styles.pressed]}>
@@ -84,7 +82,7 @@ export default function HomeScreen() {
       </Pressable> : null}
 
       <HomeEditorialStrip desktop={desktop} />
-
+      <HomeContentShelves />
 
       </View>
       <PrinciplesModal visible={principlesVisible} compact={!desktop} onClose={() => setPrinciplesVisible(false)} />
@@ -102,13 +100,11 @@ const styles = StyleSheet.create({
   body: { width: '100%', maxWidth: layout.readingWidth, alignSelf: 'center', paddingHorizontal: 16 },
   bodyCompact: { paddingHorizontal: 12 },
   pressed: { opacity: 0.7 },
-  shortcuts: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  shortcut: { flex: 1, minWidth: 0, minHeight: 84, paddingVertical: 7, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden', backgroundColor: '#FFFBF3', borderWidth: 1, borderColor: '#E8DDCB', borderRadius: 12, ...bookCardShadow, shadowOpacity: 0.035, shadowRadius: 6, elevation: 1 },
-  shortcutLabelDesktop: { fontSize: 13, lineHeight: 20 },
+  shortcuts: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
+  shortcut: { flex: 1, minWidth: 0, minHeight: 62, paddingVertical: 4, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  shortcutDivider: { position: 'absolute', left: '50%', width: StyleSheet.hairlineWidth, height: 36, backgroundColor: '#C6AD83' },
   shortcutFallback: { color: colors.gold, fontSize: 25, lineHeight: 27 },
-  shortcutCaption: { minHeight: 38, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  shortcutCaptionMobile: { minHeight: 36 },
-  shortcutLabel: { color: colors.ink, fontFamily: fonts.serif, fontSize: 13, lineHeight: 18, fontWeight: '600', textAlign: 'center', width: '100%' },
+  shortcutLabel: { color: colors.ink, fontFamily: fonts.serif, fontSize: 15, lineHeight: 22, fontWeight: '600', textAlign: 'center' },
   premiumBanner: { minHeight: 134, marginTop: 12, overflow: 'hidden', borderRadius: 15, borderWidth: 1, borderColor: '#E8DCC8', backgroundColor: '#F8F0E2', ...bookCardShadow },
   premiumBannerMobile: { minHeight: 116, borderRadius: 13 },
   premiumBannerNarrow: { minHeight: 150 },
@@ -136,6 +132,4 @@ const styles = StyleSheet.create({
   premiumButtonMobile: { paddingHorizontal: 8, paddingVertical: 3 },
   premiumButtonText: { color: '#FFFDF7', fontFamily: fonts.serif, fontSize: 12, lineHeight: 17, fontWeight: '600' },
   premiumButtonTextMobile: { fontSize: 12, lineHeight: 18 },
-  section: { marginTop: 24 },
-  sectionHeading: { marginBottom: 8 },
 });
