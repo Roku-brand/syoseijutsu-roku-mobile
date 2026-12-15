@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { HomeSectionHeading } from './home-section-heading';
 import { useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { useFeatures } from '@/data/features';
 import { featureCover } from '@/data/feature-covers';
@@ -10,6 +10,7 @@ import { colors, fonts } from '@/constants/theme';
 import { APP_ROUTES, featureRoute } from '@/navigation/app-routes';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 
+const shade = 'linear-gradient(180deg, rgba(12,15,14,0) 15%, rgba(12,15,14,0.74) 100%)';
 const fallbackImage = require('../../assets/home/editorial-window-v1.webp');
 
 /** Small, swipeable editorial shelf. Unlike the former full-screen hero, it
@@ -64,7 +65,8 @@ const styles = StyleSheet.create({
   card: { flexShrink: 0, width: 256, height: 137, borderRadius: 13, overflow: 'hidden', backgroundColor: '#28251E', borderWidth: 1, borderColor: '#DFD5C5' },
   cardDesktop: { width: 280, height: 150 },
   image: { width: '100%', height: '100%' },
-  imageShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,15,14,0.22)', experimental_backgroundImage: 'linear-gradient(180deg, rgba(12,15,14,0) 15%, rgba(12,15,14,0.74) 100%)' },
+  imageShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,15,14,0.16)',
+    ...(Platform.OS === 'web' ? { backgroundImage: shade } as ViewStyle : { experimental_backgroundImage: shade }) },
   copy: { position: 'absolute', left: 15, right: 12, bottom: 12, gap: 5 },
   eyebrow: { color: '#E7C88C', fontFamily: fonts.serif, fontSize: 11, lineHeight: 18, fontWeight: '600' },
   cardTitle: { color: '#FFFDF8', fontFamily: fonts.serif, fontSize: 17, lineHeight: 25, fontWeight: '700' },

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useAccess } from '@/access/access-state';
 import { catalogIndexTheme, colors, contentBadgeColor, fonts, layout } from '@/constants/theme';
 import { getHomeShelves, podium } from '@/data/home-shelves';
@@ -15,9 +15,10 @@ import { CategoryArt } from './ranking-art';
 const metal = ['#92651E', '#526F7B', '#915938'];
 const ink = catalogIndexTheme.theory;
 const gap = 10;
+const fade = 'linear-gradient(90deg, #FFFCF6 0%, rgba(255,252,246,0.81) 36%, rgba(255,252,246,0.18) 100%)';
 
-function Badge({ label, color }: { label: string; color: string }) {
-  return <Text style={[s.badge, { backgroundColor: color }]}>{label}</Text>;
+function Badge({ label, color, compact = false }: { label: string; color: string; compact?: boolean }) {
+  return <Text style={[s.badge, compact && s.compactBadge, { backgroundColor: color }]}>{label}</Text>;
 }
 
 function RankCard({ item, index, wide, narrow }: {
@@ -35,7 +36,7 @@ function RankCard({ item, index, wide, narrow }: {
       style={({ pressed }) => [s.rankBody, wide && s.wideBody, pressed && s.pressed]} onPress={() => router.push(route)}>
       <View style={[s.rankMeta, wide && s.wideMeta, narrow && s.tight]}>
         <Text style={[s.number, wide && s.wideNumber, narrow && s.smallNumber, { color: metal[index] }]}>0{index + 1}</Text>
-        {!wide && <Badge label={label} color={contentBadgeColor(division, category)} />}
+        {!wide && <Badge compact={narrow} label={label} color={contentBadgeColor(division, category)} />}
       </View>
       <View style={wide && s.wideCopy}>
         {wide && <Badge label={label} color={contentBadgeColor(division, category)} />}
@@ -68,7 +69,8 @@ export function HomeContentShelves() {
   const inset = wide ? 16 : 12;
   const span = Math.min(layout.readingWidth, (width || 390) - (desktop ? 138 : 0)) - inset * 2;
   const portrait = Math.max(106, Math.min(184, Math.floor((span - gap * 2) / 3)));
-  const book = Math.max(168, Math.min(256, Math.floor((span - gap) / 2)));
+  const columns = span >= 920 ? 4 : span >= 630 ? 3 : 2;
+  const book = Math.max(168, Math.min(266, Math.floor((span - gap * (columns - 1)) / columns)));
   const railStyle = [s.rail, { marginHorizontal: -inset }];
   const railContent = [s.railContent, { paddingHorizontal: inset }];
 
@@ -82,8 +84,8 @@ export function HomeContentShelves() {
             <View key={label} style={s.division}><Text accessibilityRole="header" aria-level={3} style={s.divisionTitle}>{label}</Text></View>)}
         </View>
         {left.map((item, i) => <View key={item.content_id} style={s.pair}>
-          <RankCard item={item} index={i} wide={wide} narrow={narrow} />
-          <RankCard item={right[i]} index={i} wide={wide} narrow={narrow} />
+          <RankCard item={item} index={i} wide={wide} narrow={width < 380} />
+          <RankCard item={right[i]} index={i} wide={wide} narrow={width < 380} />
         </View>)}
       </View>
     </View>
@@ -130,7 +132,7 @@ export function HomeContentShelves() {
           <Pressable accessibilityRole="link" accessibilityLabel={card.title + 'を読む'}
             onPress={() => router.push(theoryRoute(card.tagId))} style={({ pressed }) => [s.content, pressed && s.pressed]}>
             <View style={s.meta}><Badge label={card.categoryTitle} color={ink.accent} /></View>
-            <Text style={[s.conceptTitle, wide && s.wideTitle]}>{card.title}</Text>
+            <Text style={[s.conceptTitle, narrow && s.smallTitle, wide && s.wideTitle]}>{card.title}</Text>
             <Text style={s.summary}>{summary}</Text>
           </Pressable>
           <View style={s.save}><KnowledgeFavoriteButton kind="theory" id={card.tagId} title={card.title} /></View>
@@ -144,8 +146,9 @@ const s = StyleSheet.create({
   section: { marginTop: 20 },
   pressed: { opacity: .68 },
   save: { position: 'absolute', top: 0, right: 0 },
-  badge: { alignSelf: 'flex-start', overflow: 'hidden', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1,
+  badge: { overflow: 'hidden', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1,
     color: colors.white, fontFamily: fonts.serif, fontSize: 11, fontWeight: '600', lineHeight: 16, flexShrink: 1 },
+  compactBadge: { fontSize: 10, paddingHorizontal: 3 },
   ranks: { gap: 8 },
   divider: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: '#D3C3A8' },
   pair: { flexDirection: 'row', gap: 16 },
@@ -154,17 +157,17 @@ const s = StyleSheet.create({
     paddingHorizontal: 9, paddingBottom: 5, borderBottomWidth: 1, borderColor: colors.gold, marginBottom: -1 },
   rankCard: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 10, borderColor: '#E3D9C8', overflow: 'hidden', backgroundColor: '#FFFCF6' },
   first: { borderColor: '#D5BE97', backgroundColor: '#FFF9EF' },
-  art: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '56%', opacity: .31 },
-  fade: { ...StyleSheet.absoluteFill, experimental_backgroundImage: 'linear-gradient(90deg, #FFFCF6 0%, rgba(255,252,246,0.85) 36%, rgba(255,252,246,0.18) 100%)' },
-  rankBody: { flex: 1, paddingHorizontal: 10, paddingBottom: 12 },
-  rankMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingRight: 30, paddingVertical: 4 },
-  tight: { gap: 3, paddingRight: 26 },
+  art: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '56%', opacity: .39 },
+  fade: { ...StyleSheet.absoluteFill, ...(Platform.OS === 'web' ? { backgroundImage: fade } as ViewStyle : { experimental_backgroundImage: fade }) },
+  rankBody: { flex: 1, paddingHorizontal: 8, paddingBottom: 10, minHeight: 94 },
+  rankMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingRight: 34, paddingVertical: 4 },
+  tight: { gap: 3, paddingRight: 29 },
   number: { fontFamily: fonts.serif, fontSize: 23, lineHeight: 30, fontWeight: '600' },
   smallNumber: { fontSize: 19 },
-  rankTitle: { fontFamily: fonts.serif, fontSize: 15, lineHeight: 22, color: colors.ink, fontWeight: '700' },
-  wideBody: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 18, paddingVertical: 15 },
+  rankTitle: { fontFamily: fonts.serif, fontSize: 14, lineHeight: 21, color: colors.ink, fontWeight: '700' },
+  wideBody: { minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 18, paddingVertical: 15 },
   wideMeta: { paddingRight: 0 },
-  wideCopy: { flex: 1, gap: 6, paddingRight: 26 },
+  wideCopy: { flex: 1, alignItems: 'flex-start', gap: 6, paddingRight: 26 },
   wideNumber: { fontSize: 30, lineHeight: 40 },
   wideTitle: { fontSize: 18, lineHeight: 26 },
   rail: { flexGrow: 0 },
@@ -174,7 +177,7 @@ const s = StyleSheet.create({
   book: { backgroundColor: catalogIndexTheme.technique.surface, borderColor: catalogIndexTheme.technique.border,
     borderWidth: 1, borderRadius: 12, shadowColor: '#61441C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: .08, shadowRadius: 3, elevation: 1 },
   content: { flex: 1, paddingHorizontal: 12, paddingBottom: 14 },
-  meta: { minHeight: 44, paddingRight: 32, justifyContent: 'center' },
+  meta: { minHeight: 44, alignItems: 'flex-start', paddingRight: 32, justifyContent: 'center' },
   bookTitle: { fontFamily: fonts.serif, fontWeight: '700', color: colors.ink, fontSize: 17, lineHeight: 25, minHeight: 50 },
   quote: { marginTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderColor: catalogIndexTheme.technique.divider,
     flexDirection: 'row', paddingTop: 9, gap: 5 },
@@ -183,5 +186,6 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap },
   concept: { flexBasis: '46%', flexGrow: 1, minWidth: 0, borderRadius: 11, borderWidth: 1, backgroundColor: ink.surface, borderColor: ink.border },
   conceptTitle: { fontFamily: fonts.serif, fontSize: 16, lineHeight: 24, color: ink.ink, fontWeight: '700' },
+  smallTitle: { fontSize: 15 },
   summary: { marginTop: 5, color: '#38473E', fontFamily: fonts.serif, fontSize: 14, lineHeight: 22 },
 });
