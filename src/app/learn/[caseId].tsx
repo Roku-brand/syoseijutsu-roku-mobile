@@ -75,10 +75,11 @@ export default function LearningCaseScreen() {
   if (!item) {
     const knownCase = learningIndex.find((candidate) => candidate.id === activeCaseId);
     const loading = knownCase && isPaid && (secureContentStatus === 'idle' || secureContentStatus === 'loading');
+    if (loading) return <BookScreen loadingMessage="学習ケースを読み込んでいます…" />;
     return (
       <BookScreen contentContainerStyle={styles.notFound}>
-        <AppText style={styles.notFoundTitle}>{loading ? '学習ケースを読み込んでいます…' : knownCase && !isPaid ? 'このケースは完全版でご利用いただけます。' : 'このケースは現在利用できません。'}</AppText>
-        {knownCase && isPaid && !loading ? <Pressable accessibilityRole="button" onPress={() => void refreshAccess()} style={styles.notFoundButton}><AppText style={styles.notFoundButtonText}>もう一度読み込む</AppText></Pressable> : null}
+        <AppText style={styles.notFoundTitle}>{knownCase && !isPaid ? 'このケースは完全版でご利用いただけます。' : 'このケースは現在利用できません。'}</AppText>
+        {knownCase && isPaid ? <Pressable accessibilityRole="button" onPress={() => void refreshAccess()} style={styles.notFoundButton}><AppText style={styles.notFoundButtonText}>もう一度読み込む</AppText></Pressable> : null}
         {knownCase && !isPaid ? <>
           <AppText style={styles.notFoundTitle}>{knownCase.title}</AppText>
           <Pressable accessibilityRole="button" onPress={() => router.push(upgradeRoute('learning', knownCase.title))} style={[styles.notFoundButton, styles.lockedCaseButton]}>

@@ -48,13 +48,13 @@ export default function HomeScreen() {
 
 
   return (
-    <BookScreen testID="home-scroll" onPullRefresh={refreshHome} refreshRef={refreshPage} onReselectAtTop={requestRefresh} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, desktop && styles.pageDesktop, mobile && styles.pageMobile]}>
+    <BookScreen testID="home-scroll" onPullRefresh={refreshHome} refreshRef={refreshPage} onReselectAtTop={requestRefresh} loadingMessage={accessState === 'paid' && secureContentStatus === 'loading' ? '知識を読み込んでいます…' : undefined} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, desktop && styles.pageDesktop, mobile && styles.pageMobile]}>
 
       <View testID="home-recommendations-section" style={styles.discovery}>
         <HomeThemeBackdrop width={desktop ? width - 138 : width} desktop={desktop} />
         <View style={styles.deckContent}>
         <HomeRecommendationDeck cardWidth={cardWidth} cardHeight={cardHeight} refreshRef={refreshDeck} night />
-        {accessState === 'paid' && secureContentStatus === 'error' ? <Pressable accessibilityRole="button" accessibilityLabel="完全版データを再読み込み" onPress={() => void refreshAccess()} style={styles.dataStatus}><Text style={styles.dataStatusText}>一部の知識を読み込めませんでした。もう一度読み込む ›</Text></Pressable> : accessState === 'paid' && secureContentStatus === 'loading' ? <Text accessibilityLiveRegion="polite" style={styles.dataStatusText}>知識を読み込んでいます…</Text> : null}
+        {accessState === 'paid' && secureContentStatus === 'error' ? <Pressable accessibilityRole="button" accessibilityLabel="完全版データを再読み込み" onPress={() => void refreshAccess()} style={styles.dataStatus}><Text style={styles.dataStatusText}>一部の知識を読み込めませんでした。もう一度読み込む ›</Text></Pressable> : null}
         </View>
       </View>
 

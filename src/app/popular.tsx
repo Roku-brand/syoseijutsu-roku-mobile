@@ -19,14 +19,20 @@ export default function PopularScreen() {
   const [division, setDivision] = useState<RankingDivision>('technique');
   const [entries, setEntries] = useState<RankedContent[]>(DEFAULT_RANKINGS);
   const [offline, setOffline] = useState(false);
+  const [loading, setLoading] = useState(true);
   useFocusEffect(useCallback(() => {
     let active = true;
-    fetchPopularRankings().then((data) => { if (active) { setEntries(data); setOffline(false); } }).catch(() => { if (active) setOffline(true); });
+    setLoading(true);
+    setOffline(false);
+    fetchPopularRankings()
+      .then(data => { if (active) setEntries(data); })
+      .catch(() => { if (active) setOffline(true); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []));
   const selected = divisions.find((item) => item.id === division)!;
   const ranked = entries.filter((item) => item.division === division).sort((a, b) => a.rank - b.rank).slice(0, 10);
-  return <BookScreen contentContainerStyle={styles.page}>
+  return <BookScreen contentContainerStyle={styles.page} loadingMessage={loading ? 'ランキングを読み込んでいます…' : undefined}>
     <View testID="popular-hero" style={[styles.hero, compact && styles.heroCompact]}>
       <Image source={require('../../assets/rankings/hero.webp')} accessible={false} style={styles.heroImage} resizeMode="cover" />
       <View style={[styles.heroCopy, compact && styles.heroCopyCompact]}>
@@ -60,7 +66,7 @@ export default function PopularScreen() {
         <View style={styles.favorite}><KnowledgeFavoriteButton kind={division} id={item.content_id} title={item.title} /></View>
         </View>;
       })}</View>
-      {!ranked.length ? <Text style={styles.caption}>ランキングはただいま準備中です。</Text> : null}
+      {!loading && !ranked.length ? <Text style={styles.caption}>ランキングはただいま準備中です。</Text> : null}
     </View>
   </BookScreen>;
 }

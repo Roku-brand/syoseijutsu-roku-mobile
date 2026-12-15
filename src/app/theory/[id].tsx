@@ -74,19 +74,19 @@ function TheoryDetailContent({ id, list, preview = false }: { id: string; list?:
   if (!canReadTheory(effectiveAccess, theory.tagId)) return <LockedPreview source="discover_theory" title={getTheoryUpgradeTitle(theory, getTheoryDisplayId(theory))} />;
 
   if (isLockedTheoryShell(theory)) {
-    const failed = secureContentStatus === 'error';
+    if (secureContentStatus === 'idle' || secureContentStatus === 'loading') {
+      return <Screen scroll={false} style={detailStyles.screen} loadingMessage="理論を読み込んでいます…" />;
+    }
     return (
       <Screen style={detailStyles.screen} contentContainerStyle={styles.screenContent}>
         <EmptyState
           mark="理"
-          title={failed ? '理論を読み込めませんでした' : '理論を読み込んでいます'}
-          description={failed ? '完全版データを確認できませんでした。通信を確認して、もう一度お試しください。' : '完全版の理論を確認しています。しばらくお待ちください。'}
+          title="理論を読み込めませんでした"
+          description="完全版データを確認できませんでした。通信を確認して、もう一度お試しください。"
         />
-        {failed ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="理論データを再読み込み" onPress={() => void refreshAccess()} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
-            <AppText style={styles.retryButtonText}>もう一度読み込む</AppText>
-          </Pressable>
-        ) : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="理論データを再読み込み" onPress={() => void refreshAccess()} style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
+          <AppText style={styles.retryButtonText}>もう一度読み込む</AppText>
+        </Pressable>
       </Screen>
     );
   }

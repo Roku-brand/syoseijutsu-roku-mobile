@@ -35,6 +35,7 @@ import { HeaderBackAction } from '@/navigation/header-back-action';
 import { SaveDiamond } from './save-diamond';
 import { useFeatures, type FeatureArticle } from '@/data/features';
 import { PageScroll } from './page-scroll';
+import { LoadingOverlay } from './loading-overlay';
 import { useMainSectionNavigation } from '@/navigation/main-section-state';
 
 const DETAIL_ACTION_WIDTH = 52;
@@ -44,8 +45,9 @@ export function BookScreen({
   contentContainerStyle,
   scroll = true,
   scrollRef,
+  loadingMessage,
   ...props
-}: ScrollViewProps & Pick<ComponentProps<typeof PageScroll>, 'onPullRefresh' | 'refreshRef' | 'onReselectAtTop'> & { scroll?: boolean; scrollRef?: React.RefObject<ScrollView | null> }) {
+}: ScrollViewProps & Pick<ComponentProps<typeof PageScroll>, 'onPullRefresh' | 'refreshRef' | 'onReselectAtTop'> & { loadingMessage?: string; scroll?: boolean; scrollRef?: React.RefObject<ScrollView | null> }) {
   const { width } = useHydratedWindowDimensions();
   const { density } = useResponsiveLayout();
   const compact = width < 700;
@@ -85,6 +87,7 @@ export function BookScreen({
           {children}
         </View>
       )}
+      <LoadingOverlay message={loadingMessage} />
     </SafeAreaView>
   );
 }

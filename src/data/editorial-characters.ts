@@ -16,6 +16,10 @@ const listeners = new Set<() => void>();
 export async function refreshEditorialCharacters() {
   if (inflight) return inflight;
   inflight = Promise.resolve().then(async () => {
+    if (snapshot.error) {
+      snapshot = { ...snapshot, loading: true, error: '' };
+      listeners.forEach(listener => listener());
+    }
     try {
       if (!supabase) throw new Error('通信環境をご確認ください。');
       const { data, error } = await supabase.from('editorial_characters').select('*').eq('status', 'published').order('display_order').order('id');
