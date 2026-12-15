@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { catalogTheme, colors, fonts, layout, radius, spacing, typography } from '@/constants/theme';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { PageScroll } from './page-scroll';
+import { LoadingOverlay } from './loading-overlay';
 
 export function AppText({
   style,
@@ -43,9 +44,11 @@ export function Screen({
   scroll = true,
   contentContainerStyle,
   scrollRef,
+  loadingMessage,
   ...props
 }: ViewProps &
   ScrollViewProps & {
+    loadingMessage?: string;
     scroll?: boolean;
     scrollRef?: React.RefObject<ScrollViewType | null>;
 }) {
@@ -72,6 +75,7 @@ export function Screen({
   return (
     <SafeAreaView style={styles.screen} edges={['left', 'right']}>
       {content}
+      <LoadingOverlay message={loadingMessage} />
     </SafeAreaView>
   );
 }

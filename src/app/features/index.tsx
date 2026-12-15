@@ -38,8 +38,8 @@ export default function FeaturesScreen() {
   const filtered = tab === 'all' ? listed.filter(article => article.id !== hero?.id) : listed.filter(article => article.category_id === tab);
   const concerns = articles.filter(article => article.series_id === GENERATIONAL_CONCERNS && article.show_in_series);
   useEffect(() => { if (selected && !featured.some(item => item.id === selected)) setSelected(null); }, [selected, featured]);
-  return <BookScreen contentContainerStyle={styles.page} testID="features-page">
-    {loading ? <EmptyState title="特集を読み込んでいます" description="少しお待ちください。" /> : error ? <View style={styles.status}><EmptyState title="特集を読み込めませんでした" description={error} /><Pressable accessibilityRole="button" onPress={() => void refreshFeatures()} style={styles.retry}><AppText style={styles.gold}>もう一度読み込む</AppText></Pressable></View> : !articles.length ? <EmptyState title="特集" description="現在公開中の特集はありません。" /> : <>
+  return <BookScreen contentContainerStyle={styles.page} testID="features-page" loadingMessage={loading ? '特集を読み込んでいます…' : undefined}>
+    {loading ? null : error ? <View style={styles.status}><EmptyState title="特集を読み込めませんでした" description={error} /><Pressable accessibilityRole="button" onPress={() => void refreshFeatures()} style={styles.retry}><AppText style={styles.gold}>もう一度読み込む</AppText></Pressable></View> : !articles.length ? <EmptyState title="特集" description="現在公開中の特集はありません。" /> : <>
       {hero ? <View style={[styles.hero, compact ? styles.heroCompact : styles.heroWide]} testID="features-hero">
         <View style={styles.heroRow}>
           <View style={[styles.heroCopy, compact && styles.heroCopyCompact]}>

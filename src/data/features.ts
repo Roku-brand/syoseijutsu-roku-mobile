@@ -42,6 +42,10 @@ const notify = () => listeners.forEach(listener => listener());
 export async function refreshFeatures() {
   if (inflight) return inflight;
   inflight = Promise.resolve().then(async () => {
+    if (snapshot.error || !snapshot.articles.length) {
+      snapshot = { ...snapshot, loading: true, error: '' };
+      notify();
+    }
     try {
       if (!supabase) throw new Error('記事を読み込めませんでした。通信環境をご確認ください。');
       const { data, error } = await supabase.from('feature_articles').select('*').eq('status', 'published').order('display_order').order('id');

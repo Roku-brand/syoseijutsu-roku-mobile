@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { usePathname } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui';
+import { LoadingIndicator } from '@/components/loading-overlay';
 import { colors, fonts, spacing } from '@/constants/theme';
 import { useAccess } from './access-state';
 
@@ -23,8 +24,7 @@ export function AccessBoundary({ children }: { children: React.ReactNode }) {
       <View style={styles.screen}>
         <Image source={require('../../assets/brand/icon.png')} contentFit="contain" style={styles.mark} accessibilityLabel="処世術禄" />
         <AppText style={styles.title}>処世術禄</AppText>
-        <AppText style={styles.body}>利用状態を確認しています</AppText>
-        <View style={styles.progress}><View style={styles.progressFill} /></View>
+        <View style={styles.checking}><LoadingIndicator message="利用状態を確認しています" /></View>
         {simulated ? (
           <Pressable style={styles.link} onPress={() => void setPreviewMode('actual')}>
             <AppText style={styles.linkText}>オーナープレビューを終了</AppText>
@@ -64,8 +64,7 @@ const styles = StyleSheet.create({
   mark: { width: 72, height: 72, borderRadius: 16 },
   title: { marginTop: 10, textAlign: 'center', color: colors.ink, fontFamily: fonts.serif, fontSize: 25, lineHeight: 36, fontWeight: '700' },
   body: { maxWidth: 420, marginTop: 14, textAlign: 'center', color: colors.muted, fontSize: 14, lineHeight: 24 },
-  progress: { width: 160, height: 2, marginTop: 24, backgroundColor: colors.line, overflow: 'hidden' },
-  progressFill: { width: '58%', height: 2, backgroundColor: colors.gold },
+  checking: { marginTop: 18 },
   primary: { width: '100%', maxWidth: 360, minHeight: 54, marginTop: 24, borderRadius: 16, backgroundColor: colors.goldDeep, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: '#FFFFFF', fontWeight: '700' },
   secondary: { width: '100%', maxWidth: 360, minHeight: 52, marginTop: 10, borderWidth: 1, borderColor: colors.gold, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
