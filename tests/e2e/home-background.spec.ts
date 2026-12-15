@@ -84,7 +84,7 @@ test('standard iPhone shows the editorial shelf below the full-size deck', async
   const rail = page.getByTestId('home-editorial-rail');
   expect(navigation.y - (await rail.boundingBox())!.y).toBeGreaterThanOrEqual(6);
   await expect(page.getByRole('heading', { name: '編集部の特集', exact: true })).toBeInViewport();
-  await page.getByTestId('home-scroll').evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await rail.scrollIntoViewIfNeeded();
   await expect(page.getByRole('heading', { name: '編集部の特集', exact: true })).toBeInViewport();
   const scrolledRail = (await rail.boundingBox())!;
   expect(scrolledRail.y + scrolledRail.height).toBeLessThanOrEqual(navigation.y + 1);

@@ -25,7 +25,7 @@ for (const width of [375, 390, 430, 768, 1440]) {
     await expect(page.getByTestId('home-continue-section')).toHaveCount(0);
     await expect(page.getByTestId('home-premium-banner')).toBeVisible();
     await expect(page.getByTestId('home-deck-layer')).toHaveCount(5);
-    await expect(page.getByTestId('home-shortcuts').getByRole('link')).toHaveCount(3);
+    await expect(page.getByTestId('home-shortcuts').getByRole('link')).toHaveCount(1);
     const filter = (await page.getByTestId('home-deck-filter').boundingBox())!;
     const shuffle = (await page.getByTestId('home-discovery-refresh').boundingBox())!;
     const shortcuts = (await page.getByTestId('home-shortcuts').boundingBox())!;

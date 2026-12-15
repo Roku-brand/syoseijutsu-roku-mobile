@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const width of [320, 375, 390, 430, 768, 1440]) {
-  test(`portrait knowledge card, real identity and compact four tiles at ${width}px`, async ({ page }) => {
+  test(`portrait knowledge card, real identity and two shortcut actions at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
     await page.goto('/'); await ready(page);
     await page.evaluate(() => document.fonts.ready);
@@ -44,11 +44,11 @@ for (const width of [320, 375, 390, 430, 768, 1440]) {
     expect((await image.boundingBox())!.y).toBeGreaterThan((await essence.boundingBox())!.y + (await essence.boundingBox())!.height + 8);
     for (const id of ['home-deck-controls', 'home-deck-next', 'home-deck-previous', 'home-deck-position', 'home-deck-indicators']) await expect(page.getByTestId(id)).toHaveCount(0);
     const shortcuts = page.getByTestId('home-shortcuts');
-    await expect(shortcuts.getByRole('link')).toHaveCount(3); await expect(shortcuts.getByRole('button')).toHaveCount(1);
-    const boxes = await shortcuts.locator(':scope > *').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { y: r.y, width: r.width, height: r.height }; }));
-    expect(boxes).toHaveLength(4); expect(new Set(boxes.map(b => b.y)).size).toBe(1);
+    await expect(shortcuts.getByRole('link')).toHaveCount(1); await expect(shortcuts.getByRole('button')).toHaveCount(1);
+    const boxes = await shortcuts.locator('[role=link], [role=button]').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { y: r.y, width: r.width, height: r.height }; }));
+    expect(boxes).toHaveLength(2); expect(new Set(boxes.map(b => b.y)).size).toBe(1);
     expect(new Set(boxes.map(b => b.height)).size).toBe(1);
-    if (width < 700) expect(boxes[0].height).toBeLessThanOrEqual(88);
+    if (width < 700) expect(boxes[0].height).toBeLessThanOrEqual(68);
     const deckBottom = Math.max(front.y + front.height, ...await page.getByTestId('home-deck-layer').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().bottom)));
     expect(boxes[0].y - deckBottom).toBeGreaterThanOrEqual(32);
     expect(boxes[0].y - deckBottom).toBeLessThanOrEqual(40);

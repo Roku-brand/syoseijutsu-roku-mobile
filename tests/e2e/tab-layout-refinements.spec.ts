@@ -26,7 +26,7 @@ test('four tabs share one plain header and status-area background', async ({ pag
 });
 
 for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
-  test(`deck selection uses the principles popup and the editorial section ends without extra space (${width}px)`, async ({ page }) => {
+  test(`deck selection uses the principles popup and the final theory grid ends without extra space (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -61,9 +61,13 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     expect(rail.height - card.height).toBeLessThanOrEqual(12);
     const scroll = page.getByTestId('home-scroll');
     const contentBottom = await scroll.evaluate(node => node.firstElementChild!.getBoundingClientRect().bottom);
-    const gap = contentBottom - (card.y + card.height);
+    const last = page.getByTestId('home-theory-card').last();
+    await expect(last).toBeInViewport();
+    const boxEnd = (await last.boundingBox())!;
+    const gap = contentBottom - (boxEnd.y + boxEnd.height);
+    expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThanOrEqual(32);
-    await page.screenshot({ path: test.info().outputPath('editorial-bottom.png') });
+    await page.screenshot({ path: test.info().outputPath('theory-bottom.png') });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }

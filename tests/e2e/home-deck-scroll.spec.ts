@@ -145,7 +145,7 @@ test('短い画面でもページ送り・シャッフル・下部コンテン�
   await page.setViewportSize({ width: 390, height: 667 });
   await page.goto('/');
   await ready(page);
-  for (const id of ['home-recommendation-card', 'home-discovery-refresh', 'home-shortcut-personas', 'home-premium-banner']) {
+  for (const id of ['home-recommendation-card', 'home-discovery-refresh', 'home-create-technique', 'home-premium-banner', 'home-personas-see-all', 'home-theories-see-all']) {
     await page.getByTestId(id).scrollIntoViewIfNeeded();
     await expect(page.getByTestId(id)).toBeInViewport();
   }
