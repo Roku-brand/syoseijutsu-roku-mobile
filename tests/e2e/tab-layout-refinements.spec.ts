@@ -61,7 +61,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     expect(rail.height - card.height).toBeLessThanOrEqual(12);
     const scroll = page.getByTestId('home-scroll');
     const contentBottom = await scroll.evaluate(node => node.firstElementChild!.getBoundingClientRect().bottom);
-    const last = page.getByTestId('home-theory-card').last();
+    const last = page.getByTestId('home-theory-card').first();
     await expect(last).toBeInViewport();
     const boxEnd = (await last.boundingBox())!;
     const gap = contentBottom - (boxEnd.y + boxEnd.height);

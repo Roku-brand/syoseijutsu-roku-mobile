@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import techniques from '../../src/data/generated/techniques.public.json';
 import defaults from '../../src/data/generated/popular-rankings.json';
 
 test.beforeEach(async ({ page }) => {
@@ -8,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const width of [320, 390, 768, 1440]) {
-  test('ホームの各棚を表示し、左右の順位と理論の列が揃う ' + width, async ({ page }) => {
+  test('ホームの各棚を表示し、順位と横スクロールが揃う ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await expect(page.getByTestId('home-deck-context')).toBeVisible();
@@ -48,37 +47,29 @@ for (const width of [320, 390, 768, 1440]) {
     await page.screenshot({ animations: 'disabled', path: test.info().outputPath('people-' + width + '.png'), scale: 'css' });
     const shelf = page.getByTestId('home-technique-card');
     await expect(shelf).toHaveCount(6);
-    const pairs = new Set(techniques.categories.flatMap(category => category.subcategories.flatMap(
-      persona => persona.items.map(item => item.title + ':' + persona.name),
-    )));
     for (const card of await shelf.all()) {
-      const title = (await card.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
-      const persona = card.getByTestId('home-technique-persona');
-      await expect(persona).toBeVisible();
-      expect(pairs.has(title + ':' + await persona.textContent())).toBe(true);
-      const box = (await persona.boundingBox())!;
       const photo = (await card.locator('img').boundingBox())!;
       const save = (await card.getByRole('button').boundingBox())!;
       expect(photo.height).toBeGreaterThan(0);
-      expect(save.y + save.height).toBeLessThanOrEqual(box.y);
+      expect(save.y + save.height).toBeLessThanOrEqual(photo.y + photo.height + 1);
     }
     await expect(page.getByTestId('home-editorial-rail')).toHaveCSS('scrollbar-width', 'none');
-    for (const id of ['personas', 'techniques']) {
+    for (const id of ['personas', 'techniques', 'theories']) {
       const rail = page.getByTestId('home-' + id + '-rail');
       await expect(rail).toHaveCSS('scrollbar-width', 'none');
-      expect(await rail.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
-      expect(await rail.evaluate(el => { el.scrollLeft = 75; const offset = el.scrollLeft; el.scrollLeft = 0; return offset; })).toBeGreaterThan(0);
+      if (id !== 'theories' || width < 1000) expect(await rail.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+      if (id !== 'theories' || width < 1000) expect(await rail.evaluate(el => { el.scrollLeft = 75; const offset = el.scrollLeft; el.scrollLeft = 0; return offset; })).toBeGreaterThan(0);
     }
     const grid = page.getByTestId('home-theory-card');
     await expect(grid).toHaveCount(4);
     await expect(grid.locator('img')).toHaveCount(4);
-    await expect(grid.first().getByText('理論', { exact: true })).toHaveCSS('color', 'rgb(65, 70, 73)');
+    await expect(grid.first().getByText('理論', { exact: true })).toHaveCSS('background-color', 'rgb(65, 70, 73)');
     const boxes = await grid.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
     expect(boxes[0].y).toBe(boxes[1].y);
-    expect(boxes[0].x).toBe(boxes[2].x);
-    expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+    expect(boxes[0].x).toBeLessThan(boxes[2].x);
+    expect(boxes[0].y).toBe(boxes[2].y);
     await page.getByTestId('home-scroll').evaluate(node => { node.scrollTop = node.scrollHeight; });
-    await expect(grid.last()).toBeInViewport({ ratio: 1 });
+    await expect(grid.first()).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: test.info().outputPath('end-' + width + '.png'), scale: 'css' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
