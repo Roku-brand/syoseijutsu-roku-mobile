@@ -41,6 +41,11 @@ for (const width of [320, 390, 768, 1440]) {
     }
     await page.getByTestId('home-popular-section').evaluate(node => node.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: test.info().outputPath('rank-' + width + '.png'), scale: 'css' });
+    const person = page.getByTestId('home-persona-card').first();
+    await person.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await expect(person).toHaveText(/^\d{2}.+›$/);
+    await expect(person.locator('img')).toBeVisible();
+    await page.screenshot({ animations: 'disabled', path: test.info().outputPath('people-' + width + '.png'), scale: 'css' });
     const shelf = page.getByTestId('home-technique-card');
     await expect(shelf).toHaveCount(6);
     const pairs = new Set(techniques.categories.flatMap(category => category.subcategories.flatMap(
@@ -52,17 +57,22 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(persona).toBeVisible();
       expect(pairs.has(title + ':' + await persona.textContent())).toBe(true);
       const box = (await persona.boundingBox())!;
-      expect(box.x + box.width).toBeLessThanOrEqual((await card.getByRole('button').boundingBox())!.x + 1);
+      const photo = (await card.locator('img').boundingBox())!;
+      const save = (await card.getByRole('button').boundingBox())!;
+      expect(photo.height).toBeGreaterThan(0);
+      expect(save.y + save.height).toBeLessThanOrEqual(box.y);
     }
     await expect(page.getByTestId('home-editorial-rail')).toHaveCSS('scrollbar-width', 'none');
     for (const id of ['personas', 'techniques']) {
       const rail = page.getByTestId('home-' + id + '-rail');
       await expect(rail).toHaveCSS('scrollbar-width', 'none');
       expect(await rail.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
-      expect(await rail.evaluate(el => { el.scrollLeft = 75; return el.scrollLeft; })).toBeGreaterThan(0);
+      expect(await rail.evaluate(el => { el.scrollLeft = 75; const offset = el.scrollLeft; el.scrollLeft = 0; return offset; })).toBeGreaterThan(0);
     }
     const grid = page.getByTestId('home-theory-card');
     await expect(grid).toHaveCount(4);
+    await expect(grid.locator('img')).toHaveCount(4);
+    await expect(grid.first().getByText('理論', { exact: true })).toHaveCSS('color', 'rgb(65, 70, 73)');
     const boxes = await grid.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
     expect(boxes[0].y).toBe(boxes[1].y);
     expect(boxes[0].x).toBe(boxes[2].x);

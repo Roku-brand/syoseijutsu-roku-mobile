@@ -51,10 +51,9 @@ function acrossCategories<T>(items: T[], category: (item: T) => string, limit: n
 export function getHomeShelves(isPaid: boolean, leaders: RankedContent[], seed: number) {
   const access = isPaid ? 'paid' : 'guest';
   const ranked = new Set(leaders.map(row => row.content_id));
-  const people = categories.flatMap(category => category.subcategories.flatMap(({ name }) => {
-    const image = getPersonaPresentation(name)?.image;
-    if (!image || (!isPaid && !isFreePersona(name))) return [];
-    return [{ name, image, category: category.key }];
+  const people = categories.flatMap(category => category.subcategories.flatMap(persona => {
+    if (!getPersonaPresentation(persona.name)?.image || (!isPaid && !isFreePersona(persona.name))) return [];
+    return [{ persona, category }];
   }));
 
   const techniques = shuffled(techniqueCards.filter(card => card.status !== 'locked' && card.essence?.trim()

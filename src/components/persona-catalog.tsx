@@ -64,7 +64,9 @@ export function PersonaFilterBar({ selected, onSelect }: {
   );
 }
 
-export function PersonaCard({ entry, variant, gridColumns = 2 }: {
+export function PersonaCard({ entry, variant, gridColumns = 2, railWidth = 260, testID }: {
+  railWidth?: number;
+  testID?: string;
   entry: PersonaEntry;
   variant: 'rail' | 'grid';
   compact?: boolean;
@@ -92,17 +94,18 @@ export function PersonaCard({ entry, variant, gridColumns = 2 }: {
 
   return (
     <Pressable
-      accessibilityRole="button"
+      testID={testID}
+      accessibilityRole={variant === 'rail' ? 'link' : 'button'}
       accessibilityLabel={locked ? `${persona.name}は完全版で利用できます` : `${persona.name}、${itemCount}処世術を開く`}
       onPress={open}
       style={({ pressed }) => [
         styles.personaCard,
-        variant === 'rail' ? styles.personaCardRail : { width, flexBasis: width },
+        variant === 'rail' ? { width: railWidth, flexShrink: 0 } : { width, flexBasis: width },
         pressed && styles.pressedCard,
       ]}
     >
       <PersonaImage name={persona.name} source={presentation?.image} />
-      <View style={styles.cardBody}>
+      <View style={[styles.cardBody, variant === 'rail' && styles.railBody]}>
         <View style={styles.titleRow}>
           <AppText style={styles.number}>{number ? formatPersonaNumber(number) : '—'}</AppText>
           <AppText numberOfLines={2} style={styles.personaTitle}>{persona.name}</AppText>
@@ -174,7 +177,7 @@ const styles = StyleSheet.create({
   filterText: { color: colors.ink, fontFamily: fonts.serif, fontSize: 14, lineHeight: 21, fontWeight: '600', letterSpacing: 0.5 },
   filterTextActive: { color: colors.surface, fontWeight: '700' },
   personaCard: { position: 'relative', minWidth: 0, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, backgroundColor: colors.surface, ...shadow.card },
-  personaCardRail: { width: 260, flexBasis: 260, flexShrink: 0 },
+  railBody: { minHeight: 96, paddingTop: 10, paddingBottom: 10 },
   pressedCard: { opacity: 0.84, transform: [{ translateY: 1 }] },
   imageFrame: { width: '100%', aspectRatio: 1.55, overflow: 'hidden', backgroundColor: colors.paperDeep },
   image: { width: '100%', height: '100%' },
