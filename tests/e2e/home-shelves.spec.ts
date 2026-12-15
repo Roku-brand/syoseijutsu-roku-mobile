@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import techniques from '../../src/data/generated/techniques.public.json';
 import defaults from '../../src/data/generated/popular-rankings.json';
 
 test.beforeEach(async ({ page }) => {
@@ -40,9 +41,25 @@ for (const width of [320, 390, 768, 1440]) {
     }
     await page.getByTestId('home-popular-section').evaluate(node => node.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: test.info().outputPath('rank-' + width + '.png'), scale: 'css' });
+    const shelf = page.getByTestId('home-technique-card');
+    await expect(shelf).toHaveCount(6);
+    const pairs = new Set(techniques.categories.flatMap(category => category.subcategories.flatMap(
+      persona => persona.items.map(item => item.title + ':' + persona.name),
+    )));
+    for (const card of await shelf.all()) {
+      const title = (await card.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
+      const persona = card.getByTestId('home-technique-persona');
+      await expect(persona).toBeVisible();
+      expect(pairs.has(title + ':' + await persona.textContent())).toBe(true);
+      const box = (await persona.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual((await card.getByRole('button').boundingBox())!.x + 1);
+    }
+    await expect(page.getByTestId('home-editorial-rail')).toHaveCSS('scrollbar-width', 'none');
     for (const id of ['personas', 'techniques']) {
       const rail = page.getByTestId('home-' + id + '-rail');
+      await expect(rail).toHaveCSS('scrollbar-width', 'none');
       expect(await rail.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+      expect(await rail.evaluate(el => { el.scrollLeft = 75; return el.scrollLeft; })).toBeGreaterThan(0);
     }
     const grid = page.getByTestId('home-theory-card');
     await expect(grid).toHaveCount(4);
@@ -78,6 +95,8 @@ test('ランキングは配信された順位を使い、両部門と下段の�
 
 test('ホームの理論は保存後にお気に入りへ反映され、本文も開ける', async ({ page }) => {
   await page.goto('/');
+  // Wait for the client draw before reading a title from the static HTML.
+  await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
   const row = page.getByTestId('home-theory-card').first();
   const title = (await row.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
   await row.getByRole('button').click();
@@ -101,4 +120,34 @@ test('ランキングと人物像、処世術のカードから対応する詳�
     await (section === 'persona-card' ? card : card.getByRole('link')).click();
     await expect(page).toHaveURL(new RegExp(destination));
   }
+});
+
+test('ホームの棚は保存中に動かず、更新時にはランキングを維持したまま入れ替わる', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const ready = () => expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
+  const cards = (kind: string) => page.getByTestId('home-' + kind + '-card');
+  const readShelves = () => Promise.all(['persona', 'technique', 'theory'].map(kind => cards(kind).allTextContents()));
+  await ready();
+  const initial = await readShelves();
+  const rankings = page.getByTestId('home-popular-section');
+  const order = await rankings.textContent();
+  const save = cards('technique').first().getByRole('button');
+  await save.click();
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  expect(await readShelves()).toEqual(initial);
+  await page.getByTestId('home-scroll').evaluate(el => { el.scrollTop = 0; });
+  const home = page.getByTestId('persistent-bottom-navigation').getByRole('link', { name: 'ホーム', exact: true });
+  await home.click();
+  await expect.poll(readShelves).not.toEqual(initial);
+  await ready();
+  const next = await readShelves();
+  await page.reload();
+  await ready();
+  const reopened = await readShelves();
+  for (const [i, titles] of initial.entries()) {
+    expect(new Set(titles).size).toBe(titles.length);
+    expect([next[i], reopened[i]]).not.toEqual([titles, titles]);
+  }
+  expect(await rankings.textContent()).toBe(order);
 });

@@ -47,7 +47,7 @@ function RankCard({ item, index, wide, narrow }: {
   </View>;
 }
 
-export function HomeContentShelves() {
+export function HomeContentShelves({ seed }: { seed: number }) {
   const router = useRouter();
   const { width, desktop, narrow } = useResponsiveLayout();
   const { catalogRevision, isPaid } = useAccess();
@@ -62,15 +62,15 @@ export function HomeContentShelves() {
   const { left, right, people, techniques, concepts } = useMemo(() => {
     const left = podium(entries, 'technique');
     const right = podium(entries, 'theory');
-    return { left, right, ...getHomeShelves(isPaid, [...left, ...right]) };
-  }, [entries, isPaid, catalogRevision]);
+    return { left, right, ...getHomeShelves(isPaid, [...left, ...right], seed) };
+  }, [entries, isPaid, catalogRevision, seed]);
 
   const wide = width >= 700;
   const inset = wide ? 16 : 12;
   const span = Math.min(layout.readingWidth, (width || 390) - (desktop ? 138 : 0)) - inset * 2;
   const portrait = Math.max(106, Math.min(184, Math.floor((span - gap * 2) / 3)));
   const columns = span >= 920 ? 4 : span >= 630 ? 3 : 2;
-  const book = Math.max(168, Math.min(266, Math.floor((span - gap * (columns - 1)) / columns)));
+  const book = Math.max(178, Math.min(266, Math.floor((span - gap * (columns - 1)) / columns)));
   const railStyle = [s.rail, { marginHorizontal: -inset }];
   const railContent = [s.railContent, { paddingHorizontal: inset }];
 
@@ -93,7 +93,7 @@ export function HomeContentShelves() {
     <View testID="home-personas-section" style={s.section}>
       <HomeSectionHeading title="人物像" href={APP_ROUTES.personas} id="personas" />
       <ScrollView horizontal testID="home-personas-rail" accessibilityLabel="人物像を横にスクロール"
-        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={desktop}
+        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
         snapToInterval={portrait + gap} decelerationRate="fast">
         {people.map(person => <Pressable key={person.name} accessibilityRole="link" accessibilityLabel={person.name + 'の人物像を開く'}
           testID="home-persona-card" style={({ pressed }) => [{ width: portrait }, pressed && s.pressed]}
@@ -108,12 +108,15 @@ export function HomeContentShelves() {
     <View testID="home-techniques-section" style={s.section}>
       <HomeSectionHeading title="処世術" href={APP_ROUTES.techniques} id="techniques" />
       <ScrollView horizontal testID="home-techniques-rail" accessibilityLabel="処世術を横にスクロール"
-        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={desktop}
+        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
         snapToInterval={book + gap} decelerationRate="fast">
         {techniques.map(card => <View key={card.id} testID="home-technique-card" style={[s.book, { width: book }]}>
           <Pressable accessibilityRole="link" accessibilityLabel={card.title + 'を読む'}
             onPress={() => router.push(techniqueRoute(card.id))} style={({ pressed }) => [s.content, pressed && s.pressed]}>
-            <View style={s.meta}><Badge label={card.categoryName} color={contentBadgeColor('technique', card.categoryKey)} /></View>
+            <View style={[s.meta, s.bookMeta]}>
+              <Badge label={card.categoryName} color={contentBadgeColor('technique', card.categoryKey)} />
+              {card.subcategory.trim() ? <Text testID="home-technique-persona" style={s.bookPersona}>{card.subcategory.trim()}</Text> : null}
+            </View>
             <Text style={s.bookTitle}>{card.title}</Text>
             <View style={s.quote}>
               <Text accessible={false} style={s.quoteMark}>“</Text>
@@ -178,6 +181,8 @@ const s = StyleSheet.create({
     borderWidth: 1, borderRadius: 12, shadowColor: '#61441C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: .08, shadowRadius: 3, elevation: 1 },
   content: { flex: 1, paddingHorizontal: 12, paddingBottom: 14 },
   meta: { minHeight: 44, alignItems: 'flex-start', paddingRight: 32, justifyContent: 'center' },
+  bookMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 6 },
+  bookPersona: { flex: 1, minWidth: 0, fontFamily: fonts.serif, fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.inkSoft },
   bookTitle: { fontFamily: fonts.serif, fontWeight: '700', color: colors.ink, fontSize: 17, lineHeight: 25, minHeight: 50 },
   quote: { marginTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderColor: catalogIndexTheme.technique.divider,
     flexDirection: 'row', paddingTop: 9, gap: 5 },
