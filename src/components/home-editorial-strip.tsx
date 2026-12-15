@@ -29,7 +29,7 @@ export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
 
   return <View testID="home-editorial-section" style={styles.section}>
     <HomeSectionHeading title="編集部の特集" id="editorial" linkLabel="特集" href={APP_ROUTES.features} />
-    <ScrollView testID="home-editorial-rail" horizontal showsHorizontalScrollIndicator={desktop} style={[styles.rail, { height: (mobileCard?.height ?? 150) + 10 }]}
+    <ScrollView testID="home-editorial-rail" horizontal showsHorizontalScrollIndicator={false} style={[styles.rail, { height: (mobileCard?.height ?? 150) + 10 }]}
       snapToInterval={(mobileCard?.width ?? 280) + 10} decelerationRate="fast" disableIntervalMomentum
       contentContainerStyle={styles.railContent} accessibilityLabel="編集部の特集を横にスクロール">
       {!featured.length ? (

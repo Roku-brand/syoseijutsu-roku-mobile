@@ -4,6 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useAccess } from '@/access/access-state';
 import { FREE_TECHNIQUE_IDS, FREE_THEORY_ID_SET } from '@/access/access-config';
 import { categoryMeta, techniqueById, theoryById } from '@/data/catalog';
+import type { CategoryKey } from '@/data/types';
 import { techniqueCategoryImages } from '@/data/category-images';
 import { readingContentId, type ReadingContent } from '@/data/reading-recommendations';
 import { getTheoryCoverSummary, isLockedTheoryShell } from '@/data/theory-display';
@@ -43,15 +44,20 @@ export function RecentReadingPreview({ railTestID, cardTestID }: { railTestID: s
   );
 }
 
+export function ReadingCardImage({ category, label, height }: { category: CategoryKey | 'theory'; label: string; height?: number }) {
+  return <Image source={category === 'theory' ? theoryImage : techniqueCategoryImages[category] ?? theoryImage}
+    resizeMode="cover" accessibilityLabel={label + 'のイメージ写真'} style={[readingCardStyles.contentImage, height ? { height } : null]} />;
+}
+
 export function ReadingPreviewCard({ item, width, onPress, testID, disabled = false }: { item: ReadingContent; width: number; onPress: () => void; testID?: string; disabled?: boolean }) {
   const category = item.type === 'technique' ? item.card.categoryKey : 'theory';
   const label = item.type === 'technique' ? categoryMeta[item.card.categoryKey].label : '理論';
-  return <Pressable testID={testID} accessibilityRole="link" accessibilityLabel={`${item.card.title}を読む`} disabled={disabled} aria-disabled={disabled} accessibilityState={{ disabled }} onPress={onPress} style={({ pressed }) => [styles.contentCard, { width }, pressed && styles.pressed]}>
-    <Image source={category === 'theory' ? theoryImage : techniqueCategoryImages[category] ?? theoryImage} resizeMode="cover" accessibilityLabel={`${label}のイメージ写真`} style={styles.contentImage} />
-    <View style={styles.contentBody}>
-      <Text style={[styles.categoryLabel, category === 'theory' && styles.categoryTheory]}>{label}</Text>
-      {item.type === 'technique' ? <TechniqueTitle title={item.card.title} minimumFontSize={14} maxLines={2} style={styles.contentTitle} /> : <Text numberOfLines={2} style={styles.contentTitle}>{item.card.title}</Text>}
-      <Text numberOfLines={2} style={styles.contentSummary}>{item.type === 'technique' ? item.card.essence || item.card.subtitle : getTheoryCoverSummary(item.card.summary)}</Text>
+  return <Pressable testID={testID} accessibilityRole="link" accessibilityLabel={`${item.card.title}を読む`} disabled={disabled} aria-disabled={disabled} accessibilityState={{ disabled }} onPress={onPress} style={({ pressed }) => [readingCardStyles.contentCard, { width }, pressed && styles.pressed]}>
+    <ReadingCardImage category={category} label={label} />
+    <View style={readingCardStyles.contentBody}>
+      <Text style={[readingCardStyles.categoryLabel, category === 'theory' && readingCardStyles.categoryTheory]}>{label}</Text>
+      {item.type === 'technique' ? <TechniqueTitle title={item.card.title} minimumFontSize={14} maxLines={2} style={readingCardStyles.contentTitle} /> : <Text numberOfLines={2} style={readingCardStyles.contentTitle}>{item.card.title}</Text>}
+      <Text numberOfLines={2} style={readingCardStyles.contentSummary}>{item.type === 'technique' ? item.card.essence || item.card.subtitle : getTheoryCoverSummary(item.card.summary)}</Text>
     </View>
   </Pressable>;
 }
@@ -59,6 +65,12 @@ export function ReadingPreviewCard({ item, width, onPress, testID, disabled = fa
 const styles = StyleSheet.create({
   rail: { gap: 11, paddingBottom: 4, paddingRight: 16 },
   pressed: { opacity: 0.7 },
+  emptyHistory: { minHeight: 89, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderColor: '#E9E2D8', borderRadius: 14, backgroundColor: '#FFFDF9' },
+  emptyHistoryTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 15, lineHeight: 23, fontWeight: '600' },
+  emptyHistoryBody: { color: colors.muted, fontFamily: fonts.serif, fontSize: 13, lineHeight: 22, marginTop: 4 },
+});
+
+export const readingCardStyles = StyleSheet.create({
   contentCard: { flexGrow: 0, flexShrink: 0, overflow: 'hidden', backgroundColor: '#FFFDF9', borderColor: '#E9E2D8', borderWidth: 1, borderRadius: 14, ...bookCardShadow },
   contentImage: { width: '100%', height: 84, backgroundColor: '#E6E0D5' },
   contentBody: { minHeight: 145, paddingHorizontal: 12, paddingTop: 7, paddingBottom: 10, overflow: 'hidden' },
@@ -66,7 +78,4 @@ const styles = StyleSheet.create({
   categoryTheory: { color: '#506B86', borderColor: '#A5B8C7', backgroundColor: '#EFF4F7' },
   contentTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, fontWeight: '600', marginTop: 6, minHeight: 52 },
   contentSummary: { color: colors.inkSoft, fontSize: 13, lineHeight: 22, marginTop: 6 },
-  emptyHistory: { minHeight: 89, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderColor: '#E9E2D8', borderRadius: 14, backgroundColor: '#FFFDF9' },
-  emptyHistoryTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 15, lineHeight: 23, fontWeight: '600' },
-  emptyHistoryBody: { color: colors.muted, fontFamily: fonts.serif, fontSize: 13, lineHeight: 22, marginTop: 4 },
 });

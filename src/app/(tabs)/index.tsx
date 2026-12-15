@@ -25,13 +25,18 @@ const shortcuts = [
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { desktop, width } = useResponsiveLayout();
+  const { desktop, width, hydrated } = useResponsiveLayout();
   const { fontScale = 1 } = useWindowDimensions();
   const mobile = width > 0 && width < 700;
   const [principlesVisible, setPrinciplesVisible] = useState(false);
   const refreshDeck = useRef<ScrollRefreshTask>(null);
   const refreshPage = useRef<RequestScrollRefresh>(null);
-  const shuffleDeck = useCallback(() => refreshDeck.current?.(), []);
+  // Keep a draw while reading, saving, resizing, or returning from a detail.
+  const [shelfSeed, setShelfSeed] = useState(Math.random);
+  const refreshHome = useCallback(() => {
+    setShelfSeed(Math.random());
+    return refreshDeck.current?.();
+  }, []);
   const requestRefresh = useCallback<RequestScrollRefresh>(task => { refreshPage.current?.(task); }, []);
   const { accessState, secureContentStatus, refreshAccess } = useAccess();
   const deckInset = Math.min(38, Math.max(24, Math.round(width * .097)));
@@ -43,7 +48,7 @@ export default function HomeScreen() {
 
 
   return (
-    <BookScreen testID="home-scroll" onPullRefresh={shuffleDeck} refreshRef={refreshPage} onReselectAtTop={requestRefresh} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, desktop && styles.pageDesktop, mobile && styles.pageMobile]}>
+    <BookScreen testID="home-scroll" onPullRefresh={refreshHome} refreshRef={refreshPage} onReselectAtTop={requestRefresh} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, desktop && styles.pageDesktop, mobile && styles.pageMobile]}>
 
       <View testID="home-recommendations-section" style={styles.discovery}>
         <HomeThemeBackdrop width={desktop ? width - 138 : width} desktop={desktop} />
@@ -82,7 +87,7 @@ export default function HomeScreen() {
       </Pressable> : null}
 
       <HomeEditorialStrip desktop={desktop} />
-      <HomeContentShelves />
+      <HomeContentShelves seed={hydrated ? shelfSeed : 0} />
 
       </View>
       <PrinciplesModal visible={principlesVisible} compact={!desktop} onClose={() => setPrinciplesVisible(false)} />

@@ -1,24 +1,33 @@
-import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useAccess } from '@/access/access-state';
-import { catalogIndexTheme, colors, contentBadgeColor, fonts, layout } from '@/constants/theme';
+import { colors, contentBadgeColor, fonts, layout } from '@/constants/theme';
 import { getHomeShelves, podium } from '@/data/home-shelves';
 import { DEFAULT_RANKINGS, fetchPopularRankings, type RankedContent } from '@/data/popular-rankings';
+import type { ReadingContent } from '@/data/reading-recommendations';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
-import { APP_ROUTES, personaRoute, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
+import { APP_ROUTES, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
 import { HomeSectionHeading } from './home-section-heading';
 import { KnowledgeFavoriteButton } from './knowledge-favorite-button';
+import { ReadingCardImage, readingCardStyles as preview } from './recent-reading-preview';
+import { TechniqueTitle } from './technique-title';
+import { PersonaCard } from './persona-catalog';
 import { CategoryArt } from './ranking-art';
 
 const metal = ['#92651E', '#526F7B', '#915938'];
-const ink = catalogIndexTheme.theory;
 const gap = 10;
 const fade = 'linear-gradient(90deg, #FFFCF6 0%, rgba(255,252,246,0.81) 36%, rgba(255,252,246,0.18) 100%)';
 
 function Badge({ label, color, compact = false }: { label: string; color: string; compact?: boolean }) {
   return <Text style={[s.badge, compact && s.compactBadge, { backgroundColor: color }]}>{label}</Text>;
+}
+
+function Save({ kind, id, title }: { kind: ReadingContent['type']; id: string; title: string }) {
+  return <View style={s.save}>
+    <View pointerEvents="none" style={s.saveSurface} />
+    <KnowledgeFavoriteButton kind={kind} id={id} title={title} />
+  </View>;
 }
 
 function RankCard({ item, index, wide, narrow }: {
@@ -47,9 +56,38 @@ function RankCard({ item, index, wide, narrow }: {
   </View>;
 }
 
-export function HomeContentShelves() {
+function ShelfCard({ item, summary, width, wide }: {
+  item: ReadingContent; summary: string; width?: number; wide: boolean;
+}) {
   const router = useRouter();
-  const { width, desktop, narrow } = useResponsiveLayout();
+  const { title } = item.card;
+  const id = item.type === 'technique' ? item.card.id : item.card.tagId;
+  const category = item.type === 'technique' ? item.card.categoryKey : 'theory';
+  const label = item.type === 'technique' ? item.card.categoryName : '理論';
+  const context = item.type === 'technique' ? item.card.subcategory.trim() : item.card.categoryTitle;
+  const small = item.type === 'theory' && !wide;
+  return <View testID={`home-${item.type}-card`} style={[preview.contentCard, width ? { width } : s.half]}>
+    <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'}
+      onPress={() => router.push(item.type === 'technique' ? techniqueRoute(id) : theoryRoute(id))}
+      style={({ pressed }) => [s.fill, pressed && s.pressed]}>
+      <ReadingCardImage category={category} label={label} height={small ? 62 : item.type === 'theory' ? 108 : 84} />
+      <View style={[preview.contentBody, small && s.narrowBody]}>
+        <View style={s.meta}>
+          <Text style={[preview.categoryLabel, item.type === 'theory' && s.charcoal]}>{label}</Text>
+          {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : undefined} style={s.context}>{context}</Text> : null}
+        </View>
+        {item.type === 'technique'
+          ? <TechniqueTitle title={title} minimumFontSize={14} maxLines={2} style={preview.contentTitle} />
+          : <Text style={[preview.contentTitle, s.theoryTitle, small && s.smallTitle]}>{title}</Text>}
+        <Text numberOfLines={small ? 3 : 2} style={preview.contentSummary}>{summary}</Text>
+      </View>
+    </Pressable>
+    <Save kind={item.type} id={id} title={title} />
+  </View>;
+}
+
+export function HomeContentShelves({ seed }: { seed: number }) {
+  const { width, desktop } = useResponsiveLayout();
   const { catalogRevision, isPaid } = useAccess();
   const [entries, setEntries] = useState(DEFAULT_RANKINGS);
   useFocusEffect(useCallback(() => {
@@ -62,17 +100,16 @@ export function HomeContentShelves() {
   const { left, right, people, techniques, concepts } = useMemo(() => {
     const left = podium(entries, 'technique');
     const right = podium(entries, 'theory');
-    return { left, right, ...getHomeShelves(isPaid, [...left, ...right]) };
-  }, [entries, isPaid, catalogRevision]);
+    return { left, right, ...getHomeShelves(isPaid, [...left, ...right], seed) };
+  }, [entries, isPaid, catalogRevision, seed]);
 
   const wide = width >= 700;
   const inset = wide ? 16 : 12;
   const span = Math.min(layout.readingWidth, (width || 390) - (desktop ? 138 : 0)) - inset * 2;
-  const portrait = Math.max(106, Math.min(184, Math.floor((span - gap * 2) / 3)));
-  const columns = span >= 920 ? 4 : span >= 630 ? 3 : 2;
-  const book = Math.max(168, Math.min(266, Math.floor((span - gap * (columns - 1)) / columns)));
-  const railStyle = [s.rail, { marginHorizontal: -inset }];
-  const railContent = [s.railContent, { paddingHorizontal: inset }];
+  const cardWidth = desktop ? Math.floor((span - gap * 3) / 4) : Math.min(260, Math.max(210, Math.round(width * .59)));
+  const bleed = desktop ? gap / 2 : inset;
+  const railStyle = [s.rail, { marginHorizontal: -bleed }];
+  const railContent = [s.railContent, { paddingHorizontal: bleed }];
 
   return <>
     <View testID="home-popular-section" style={s.section}>
@@ -93,50 +130,28 @@ export function HomeContentShelves() {
     <View testID="home-personas-section" style={s.section}>
       <HomeSectionHeading title="人物像" href={APP_ROUTES.personas} id="personas" />
       <ScrollView horizontal testID="home-personas-rail" accessibilityLabel="人物像を横にスクロール"
-        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={desktop}
-        snapToInterval={portrait + gap} decelerationRate="fast">
-        {people.map(person => <Pressable key={person.name} accessibilityRole="link" accessibilityLabel={person.name + 'の人物像を開く'}
-          testID="home-persona-card" style={({ pressed }) => [{ width: portrait }, pressed && s.pressed]}
-          onPress={() => router.push(personaRoute(person.category, person.name))}>
-          <Image source={person.image} contentFit="cover" cachePolicy="memory-disk" accessible={false}
-            style={[s.portrait, { height: Math.round(portrait * .59) }]} />
-          <Text style={s.person}>{person.name}</Text>
-        </Pressable>)}
+        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
+        snapToInterval={cardWidth + gap} decelerationRate="fast">
+        {people.map(entry => <PersonaCard key={entry.persona.name} testID="home-persona-card"
+          entry={entry} variant="rail" railWidth={cardWidth} />)}
       </ScrollView>
     </View>
 
     <View testID="home-techniques-section" style={s.section}>
       <HomeSectionHeading title="処世術" href={APP_ROUTES.techniques} id="techniques" />
       <ScrollView horizontal testID="home-techniques-rail" accessibilityLabel="処世術を横にスクロール"
-        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={desktop}
-        snapToInterval={book + gap} decelerationRate="fast">
-        {techniques.map(card => <View key={card.id} testID="home-technique-card" style={[s.book, { width: book }]}>
-          <Pressable accessibilityRole="link" accessibilityLabel={card.title + 'を読む'}
-            onPress={() => router.push(techniqueRoute(card.id))} style={({ pressed }) => [s.content, pressed && s.pressed]}>
-            <View style={s.meta}><Badge label={card.categoryName} color={contentBadgeColor('technique', card.categoryKey)} /></View>
-            <Text style={s.bookTitle}>{card.title}</Text>
-            <View style={s.quote}>
-              <Text accessible={false} style={s.quoteMark}>“</Text>
-              <Text style={s.essence}>{card.essence}</Text>
-            </View>
-          </Pressable>
-          <View style={s.save}><KnowledgeFavoriteButton kind="technique" id={card.id} title={card.title} /></View>
-        </View>)}
+        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
+        snapToInterval={cardWidth + gap} decelerationRate="fast">
+        {techniques.map(card => <ShelfCard key={card.id} item={{ type: 'technique', card }}
+          summary={card.essence!} width={cardWidth} wide={wide} />)}
       </ScrollView>
     </View>
 
     <View testID="home-theories-section" style={s.section}>
       <HomeSectionHeading title="理論" href="/theories" id="theories" />
       <View style={s.grid}>
-        {concepts.map(({ card, summary }) => <View key={card.tagId} testID="home-theory-card" style={s.concept}>
-          <Pressable accessibilityRole="link" accessibilityLabel={card.title + 'を読む'}
-            onPress={() => router.push(theoryRoute(card.tagId))} style={({ pressed }) => [s.content, pressed && s.pressed]}>
-            <View style={s.meta}><Badge label={card.categoryTitle} color={ink.accent} /></View>
-            <Text style={[s.conceptTitle, narrow && s.smallTitle, wide && s.wideTitle]}>{card.title}</Text>
-            <Text style={s.summary}>{summary}</Text>
-          </Pressable>
-          <View style={s.save}><KnowledgeFavoriteButton kind="theory" id={card.tagId} title={card.title} /></View>
-        </View>)}
+        {concepts.map(({ card, summary }) => <ShelfCard key={card.tagId} item={{ type: 'theory', card }}
+          summary={summary} wide={wide} />)}
       </View>
     </View>
   </>;
@@ -145,7 +160,11 @@ export function HomeContentShelves() {
 const s = StyleSheet.create({
   section: { marginTop: 20 },
   pressed: { opacity: .68 },
+  fill: { flex: 1 },
+  half: { flexBasis: '46%', flexGrow: 1, minWidth: 0 },
   save: { position: 'absolute', top: 0, right: 0 },
+  saveSurface: { position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, backgroundColor: '#FFFDF9F5' },
+  charcoal: { color: colors.theoryCharcoal, borderColor: '#ADB0B2', backgroundColor: '#F2F3F3' },
   badge: { overflow: 'hidden', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1,
     color: colors.white, fontFamily: fonts.serif, fontSize: 11, fontWeight: '600', lineHeight: 16, flexShrink: 1 },
   compactBadge: { fontSize: 10, paddingHorizontal: 3 },
@@ -172,20 +191,10 @@ const s = StyleSheet.create({
   wideTitle: { fontSize: 18, lineHeight: 26 },
   rail: { flexGrow: 0 },
   railContent: { gap, paddingBottom: 5 },
-  portrait: { width: '100%', backgroundColor: colors.paperDeep, borderRadius: 9 },
-  person: { marginTop: 7, fontFamily: fonts.serif, fontWeight: '600', color: colors.ink, textAlign: 'center', fontSize: 14, lineHeight: 21 },
-  book: { backgroundColor: catalogIndexTheme.technique.surface, borderColor: catalogIndexTheme.technique.border,
-    borderWidth: 1, borderRadius: 12, shadowColor: '#61441C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: .08, shadowRadius: 3, elevation: 1 },
-  content: { flex: 1, paddingHorizontal: 12, paddingBottom: 14 },
-  meta: { minHeight: 44, alignItems: 'flex-start', paddingRight: 32, justifyContent: 'center' },
-  bookTitle: { fontFamily: fonts.serif, fontWeight: '700', color: colors.ink, fontSize: 17, lineHeight: 25, minHeight: 50 },
-  quote: { marginTop: 9, borderTopWidth: StyleSheet.hairlineWidth, borderColor: catalogIndexTheme.technique.divider,
-    flexDirection: 'row', paddingTop: 9, gap: 5 },
-  quoteMark: { color: colors.gold, fontSize: 23, fontWeight: '600', fontFamily: fonts.serif, lineHeight: 26 },
-  essence: { flex: 1, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 14, lineHeight: 22 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  context: { flex: 1, minWidth: 0, fontFamily: fonts.serif, fontSize: 11, lineHeight: 16, fontWeight: '600', color: colors.inkSoft },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap },
-  concept: { flexBasis: '46%', flexGrow: 1, minWidth: 0, borderRadius: 11, borderWidth: 1, backgroundColor: ink.surface, borderColor: ink.border },
-  conceptTitle: { fontFamily: fonts.serif, fontSize: 16, lineHeight: 24, color: ink.ink, fontWeight: '700' },
-  smallTitle: { fontSize: 15 },
-  summary: { marginTop: 5, color: '#38473E', fontFamily: fonts.serif, fontSize: 14, lineHeight: 22 },
+  theoryTitle: { color: colors.theoryCharcoal },
+  smallTitle: { fontSize: 15, lineHeight: 22, minHeight: 44 },
+  narrowBody: { paddingHorizontal: 9 },
 });
