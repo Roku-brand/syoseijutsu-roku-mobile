@@ -46,7 +46,7 @@ export function usePersonalMemos({ preview = false, initialFolder = null, compos
     if (!collection.folderById.has(folder)) setFolder(null);
   }, [hydrated, folder, collection]);
 
-  const openFolder = (id: string | null) => { setFolder(id); setLimit(PAGE_SIZE); };
+  const openFolder = useCallback((id: string | null) => { setFolder(id); setLimit(PAGE_SIZE); }, []);
   const closeDialog = useCallback(() => setDialog(null), []);
   const openComposer = useCallback((memo?: PersonalMemo, requestedFolder = folder) => {
     let destination: MemoDestination = { kind: 'new' };
@@ -105,7 +105,7 @@ export function usePersonalMemos({ preview = false, initialFolder = null, compos
   const openMemoMenu = (memo: PersonalMemo, mode: MemoMenuMode = 'actions') => setDialog({ kind: 'memo-menu', memo, mode });
   const moveMemo = (id: string, target: string | null) => { movePersonalMemo(id, target); closeDialog(); };
   const deleteMemo = (id: string) => { removePersonalMemo(id); closeDialog(); };
-  const openFolderManager = () => setDialog({ kind: 'folder-manager' });
+  const openFolderManager = useCallback(() => setDialog({ kind: 'folder-manager' }), []);
   const openFolderEditor = (id?: string) => setDialog({ kind: 'folder-editor', id, name: id ? collection.folderById.get(id)?.name ?? '' : '' });
   const updateFolderName = (name: string) => setDialog(current => current?.kind === 'folder-editor' ? { ...current, name } : current);
   const confirmFolderDelete = (id: string) => setDialog({ kind: 'folder-delete', id });

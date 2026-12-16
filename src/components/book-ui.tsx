@@ -31,7 +31,7 @@ import { isLockedTheoryShell } from '@/data/theory-display';
 import { useAccess } from '@/access/access-state';
 import { HeaderSearchAction } from './header-search-action';
 import { HeaderBackButton } from './header-back-button';
-import { HeaderBackAction } from '@/navigation/header-back-action';
+import { HeaderActionsContext } from '@/navigation/header-actions';
 import { SaveDiamond } from './save-diamond';
 import { useFeatures, type FeatureArticle } from '@/data/features';
 import { PageScroll } from './page-scroll';
@@ -94,7 +94,7 @@ export function BookScreen({
 
 export function BookHeader() {
   const router = useRouter();
-  const localBack = useContext(HeaderBackAction);
+  const localActions = useContext(HeaderActionsContext);
   const { backWithinSection } = useMainSectionNavigation();
   const params = useLocalSearchParams<{ checkout?: string | string[] }>();
   const pathname = usePathname();
@@ -111,6 +111,7 @@ export function BookHeader() {
   const detail = useMemo(() => getDetail(pathname, articles), [articles, catalogRevision, pathname]);
   const headerSubtitle = getHeaderSubtitle(pathname);
   const personaHeader = pathname.startsWith('/subcategory/');
+  const myTechniquesHeader = pathname === '/my-techniques';
   const learningCaseHeader = pathname.startsWith('/learn/');
   // Keep focused screens free of unrelated actions while their catalog data loads.
   const detailHeader = pathname.startsWith('/card/') || pathname.startsWith('/theory/') || featureDetailHeader;
@@ -122,12 +123,12 @@ export function BookHeader() {
   const isCheckoutReturn = pathname === '/' && (checkout === 'success' || checkout === 'cancelled');
   const primaryTabHeader = segments[0] === '(tabs)' || pathname === '/features' || (pathname === '/' && !isCheckoutReturn);
   const spaciousHeader = primaryTabHeader && width >= 1000;
-  const actionCount = detailHeader ? (detail ? 2 : 0) : catalogueSearchMode ? 2 : browsingHeader ? 1 : 0;
+  const actionCount = detailHeader ? (detail ? 2 : 0) : catalogueSearchMode ? 2 : browsingHeader || myTechniquesHeader ? 1 : 0;
   const titleInset = primaryTabHeader ? (spaciousHeader ? 148 : 103)
     : Math.max(84, actionCount * (detail ? DETAIL_ACTION_WIDTH : 44) + Math.max(0, actionCount - 1) * 3 + 20);
   const handleBack = () => {
-    if (pathname === '/owner/content' && localBack?.current) {
-      localBack.current();
+    if ((pathname === '/owner/content' || myTechniquesHeader) && localActions?.current.back) {
+      localActions.current.back();
       return;
     }
     if (backWithinSection()) return;
@@ -170,6 +171,10 @@ export function BookHeader() {
         <View testID="book-header-actions" style={styles.headerActions}>
           <HeaderSearchAction label={`${currentTitle}を検索`} initialMode={catalogueSearchMode} size={24} color={catalogueSearchMode === 'theories' ? colors.ink : colors.gold} />
           <MenuHeaderAction active={Boolean(user)} />
+        </View>
+      ) : myTechniquesHeader ? (
+        <View testID="book-header-actions" style={styles.headerActions}>
+          <MenuHeaderAction onManageFolders={() => localActions?.current.manageFolders?.()} />
         </View>
       ) : browsingHeader ? (
         <View testID="book-header-actions" style={styles.headerActions}>
@@ -219,15 +224,15 @@ export function SaveDiamondButton({
   );
 }
 
-function MenuHeaderAction({ active, spacious = false }: { active: boolean; spacious?: boolean }) {
+function MenuHeaderAction({ active = false, spacious = false, onManageFolders }: { active?: boolean; spacious?: boolean; onManageFolders?: () => void }) {
   const router = useRouter();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="設定を開く"
-      accessibilityHint={active ? 'アカウントと表示設定を開きます' : '表示やバックアップの設定を開きます'}
-      testID="settings-header-action"
-      onPress={() => router.push('/settings')}
+      accessibilityLabel={onManageFolders ? 'フォルダーを管理' : '設定を開く'}
+      accessibilityHint={onManageFolders ? undefined : active ? 'アカウントと表示設定を開きます' : '表示やバックアップの設定を開きます'}
+      testID={onManageFolders ? 'personal-folder-manager-open' : 'settings-header-action'}
+      onPress={onManageFolders ?? (() => router.push('/settings'))}
       style={({ pressed }) => [styles.homeMenuAction, spacious && styles.searchSpacious, pressed && styles.headerActionPressed]}
     >
       <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} size={23} tintColor={colors.goldDeep} fallback={<AppText style={{ color: colors.goldDeep, fontSize: 24 }}>⚙</AppText>} />

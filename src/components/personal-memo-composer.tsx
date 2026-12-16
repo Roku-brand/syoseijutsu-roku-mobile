@@ -6,20 +6,7 @@ import { colors, fonts } from '@/constants/theme';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { memoDestinationKey, type PersonalMemoController } from '@/hooks/use-personal-memos';
 import { AppText } from './ui';
-
-const iconPaths = {
-  pencil: '<path d="m16 3 5 5M3 21l5-1 13-13a2.8 2.8 0 0 0-5-5L3 15l-1 6ZM4 15l5 5m8 1h3"/>',
-  folder: '<path d="M3 5h6l2 3h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 1-2Z" transform="translate(0 -2)"/>',
-  chevron: '<path d="m5 9 7 7 7-7"/>',
-  close: '<path d="m6 6 12 12M6 18 18 6"/>',
-  plus: '<path d="M12 4v16M4 12h16"/>',
-  check: '<path d="m5 12 4 4L19 6"/>',
-};
-
-function ComposerIcon({ name, size = 22 }: { name: keyof typeof iconPaths; size?: number }) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7D5923" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg>`;
-  return <Image accessible={false} pointerEvents="none" source={{ uri: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}` }} style={{ width: size, height: size }} />;
-}
+import { MemoIcon } from './personal-memo-icon';
 
 // A quiet paper grain and ink-wash landscape, kept behind the form controls.
 const paper = { uri: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="700" viewBox="0 0 640 700" preserveAspectRatio="none"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#B89B6B" stop-opacity=".36"/><stop offset="1" stop-color="#D9C5A4" stop-opacity="0"/></linearGradient><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#FCF7EF" stop-opacity="0"/><stop offset="1" stop-color="#FCF7EF"/></linearGradient></defs><rect width="640" height="700" filter="url(#grain)" opacity=".035"/><g transform="translate(340 25)"><path fill="url(#wash)" d="m0 100 30-13 14-13 13 5 20-21 14-4 10-10 10 6 12 11 10-4 25-30 12-3 13-13 11 4 12 18 11-3 20 22 13-3 18 18 17-2 30 22v40H0Z"/><path fill="none" stroke="#B59869" stroke-width="2" opacity=".18" d="m10 104 45-23 22-16 15-3 13-10 18 18 13-2 34-36 12-2 9-7 13 17 12 4 18 18 12-1 32 23 31 7M100 107l28-19 17 3 39-43 18 15 14-3 27 26 18 1 31 19"/><path fill="url(#wash)" opacity=".5" d="m40 122 34-20 21 3 29-23 23 9 24-17 20 10 22-11 20 26 20-4 47 25v24H40Z"/><rect width="300" height="130" fill="url(#mist)"/></g></svg>`)}` };
@@ -47,23 +34,23 @@ export function MemoComposer({ controller }: { controller: PersonalMemoControlle
         <Image source={paper} contentFit="fill" accessible={false} pointerEvents="none" style={StyleSheet.absoluteFill} />
         <View style={styles.header}>
           <AppText accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]}>{title}</AppText>
-          <Pressable accessibilityRole="button" accessibilityLabel="作成を閉じる" onPress={controller.closeDialog} hitSlop={4} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><ComposerIcon name="close" size={22} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="作成を閉じる" onPress={controller.closeDialog} hitSlop={4} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><MemoIcon name="close" size={22} /></Pressable>
         </View>
         <AppText style={[styles.subtitle, compact && styles.compactSubtitle]}>自分だけの知恵を、言葉に残しましょう。</AppText>
 
         <View style={[styles.section, compact && styles.compactSection]}>
-          <View style={styles.labelRow}><ComposerIcon name="pencil" /><AppText style={styles.label}>処世術の内容</AppText></View>
+          <View style={styles.labelRow}><MemoIcon name="pencil" /><AppText style={styles.label}>処世術の内容</AppText></View>
           <TextInput accessibilityLabel="マイ処世術" multiline maxLength={140} value={draft.text} onChangeText={text => controller.updateDraft({ text })}
             placeholder="自分の言葉を記入してください" placeholderTextColor={colors.muted} style={[styles.input, compact && styles.compactInput]} />
           <AppText style={styles.counter} accessibilityLiveRegion="polite">{draft.text.length} / 140文字</AppText>
         </View>
 
         <View style={[styles.section, styles.destinationSection, compact && styles.compactSection]}>
-          <View style={styles.labelRow}><ComposerIcon name="folder" /><AppText style={styles.label}>保存先</AppText></View>
+          <View style={styles.labelRow}><MemoIcon name="folder" /><AppText style={styles.label}>保存先</AppText></View>
           <Pressable accessibilityRole="button" accessibilityLabel="保存先フォルダーを選択" accessibilityState={{ expanded: pickerOpen }}
             onPress={() => setPickerOpen(value => !value)} style={({ pressed }) => [styles.select, pickerOpen && styles.selectedBorder, pressed && styles.pressed]}>
-            <ComposerIcon name="folder" /><AppText numberOfLines={1} style={styles.selectText}>{destinationLabel}</AppText>
-            <View style={pickerOpen && styles.chevronOpen}><ComposerIcon name="chevron" size={20} /></View>
+            <MemoIcon name="folder" /><AppText numberOfLines={1} style={styles.selectText}>{destinationLabel}</AppText>
+            <View style={pickerOpen && styles.chevronOpen}><MemoIcon name="chevron" size={20} /></View>
           </Pressable>
           {pickerOpen && <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.options}>
             <View accessibilityRole="radiogroup" accessibilityLabel="保存先フォルダー">
@@ -73,7 +60,7 @@ export function MemoComposer({ controller }: { controller: PersonalMemoControlle
                 return <Pressable key={key} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked }} aria-checked={checked}
                   onPress={() => { controller.selectDestination(destination); setDestinationChosen(true); setPickerOpen(false); }}
                   style={({ pressed }) => [styles.option, checked && styles.chosenOption, pressed && styles.pressed]}>
-                  <AppText style={styles.optionText}>{label}</AppText>{checked && <ComposerIcon name="check" size={18} />}
+                  <AppText style={styles.optionText}>{label}</AppText>{checked && <MemoIcon name="check" size={18} />}
                 </Pressable>;
               })}
             </View>
@@ -81,7 +68,7 @@ export function MemoComposer({ controller }: { controller: PersonalMemoControlle
           {!draft.id && <Pressable accessibilityRole="button" accessibilityLabel="新しいフォルダーを作る" accessibilityState={{ expanded: draft.destination.kind === 'new' && newFolderExpanded }}
             onPress={() => { if (draft.destination.kind !== 'new') controller.selectDestination({ kind: 'new' }); setNewFolderExpanded(true); setPickerOpen(false); folderInput.current?.focus(); }}
             style={({ pressed }) => [styles.newFolder, pressed && styles.pressed]}>
-            <ComposerIcon name="plus" /><AppText style={styles.newFolderText}>新しいフォルダーを作る</AppText>
+            <MemoIcon name="plus" /><AppText style={styles.newFolderText}>新しいフォルダーを作る</AppText>
           </Pressable>}
           {controller.needsFolderName && (draft.destination.kind !== 'new' || newFolderExpanded) && <View style={styles.folderFields}>
             <AppText style={styles.folderLabel}>新しいフォルダー名</AppText>
