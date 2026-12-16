@@ -78,6 +78,14 @@ for (const width of [320, 390, 768, 1440]) {
       await expect(name).toBeVisible();
       const title = (await card.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
       expect(personasByTitle.get(title)?.has((await name.textContent())!)).toBe(true);
+      const label = card.getByTestId('home-shelf-category-label');
+      await expect(label).toBeVisible();
+      expect(await label.evaluate(node => {
+        const style = getComputedStyle(node);
+        const oneLine = [style.lineHeight, style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth]
+          .reduce((height, value) => height + parseFloat(value), 0);
+        return node.getBoundingClientRect().height <= oneLine + 1 && node.scrollWidth <= node.clientWidth + 1;
+      })).toBe(true);
       const photo = (await card.locator('img').boundingBox())!;
       const save = (await card.getByRole('button').boundingBox())!;
       expect(photo.height).toBeGreaterThan(0);

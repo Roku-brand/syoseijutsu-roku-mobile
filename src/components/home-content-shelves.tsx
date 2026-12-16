@@ -90,7 +90,7 @@ function ShelfCard({ item, width }: {
       <ReadingCardImage category={category} label={label} height={84} />
       <View style={preview.contentBody}>
         <View style={s.shelfMeta}>
-          <Text style={[preview.categoryLabel, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
+          <Text testID="home-shelf-category-label" numberOfLines={1} style={[preview.categoryLabel, s.shelfBadge, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
           {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : 'home-theory-category'} style={s.shelfContext}>{context}</Text> : null}
         </View>
         {item.type === 'technique'
@@ -220,6 +220,7 @@ const s = StyleSheet.create({
   rankSave: { position: 'absolute', right: 21, bottom: 0 },
   rankChevron: { position: 'absolute', right: 12, bottom: 9, fontSize: 22, lineHeight: 25, color: colors.goldDeep },
   shelfMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shelfBadge: { flexShrink: 0, alignSelf: 'center' },
   shelfContext: { flexShrink: 1, minWidth: 0, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 11, lineHeight: 16, fontWeight: '600' },
   rail: { flexGrow: 0 },
   railContent: { gap, paddingBottom: 5 },
