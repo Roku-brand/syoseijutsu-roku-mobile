@@ -1,11 +1,13 @@
+import { SymbolView } from 'expo-symbols';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useAccess } from '@/access/access-state';
 import { colors, contentBadgeColor, fonts, layout } from '@/constants/theme';
 import { getHomeShelves, podium } from '@/data/home-shelves';
-import { DEFAULT_RANKINGS, fetchPopularRankings, type RankedContent } from '@/data/popular-rankings';
+import { DEFAULT_RANKINGS, fetchPopularRankings, type RankedContent, type RankingDivision } from '@/data/popular-rankings';
 import type { ReadingContent } from '@/data/reading-recommendations';
+import { getTheoryCategoryLabel } from '@/data/theory-display';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { APP_ROUTES, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
 import { HomeSectionHeading } from './home-section-heading';
@@ -15,13 +17,16 @@ import { TechniqueTitle } from './technique-title';
 import { PersonaCard } from './persona-catalog';
 import { CategoryArt } from './ranking-art';
 
-const metal = ['#92651E', '#526F7B', '#915938'];
+const rankTones = [
+  { ink: '#92651E', paper: '#FFF8E7', line: '#D5BE97', fade: 'rgba(255,248,231,0)' },
+  { ink: '#546A76', paper: '#F2F6F8', line: '#BFCAD0', fade: 'rgba(242,246,248,0)' },
+  { ink: '#915938', paper: '#FCF2E8', line: '#DBBEAC', fade: 'rgba(252,242,232,0)' },
+];
+const rankingTabs = [
+  { division: 'technique', label: '処世術' },
+  { division: 'theory', label: '理論' },
+] as const;
 const gap = 10;
-const fade = 'linear-gradient(90deg, #FFFCF6 0%, rgba(255,252,246,0.81) 36%, rgba(255,252,246,0.18) 100%)';
-
-function Badge({ label, color, compact = false }: { label: string; color: string; compact?: boolean }) {
-  return <Text style={[s.badge, compact && s.compactBadge, { backgroundColor: color }]}>{label}</Text>;
-}
 
 function Save({ kind, id, title }: { kind: ReadingContent['type']; id: string; title: string }) {
   return <View style={s.save}>
@@ -30,29 +35,41 @@ function Save({ kind, id, title }: { kind: ReadingContent['type']; id: string; t
   </View>;
 }
 
-function RankCard({ item, index, wide, narrow }: {
-  item: RankedContent; index: number; wide: boolean; narrow: boolean;
-}) {
+function RankCard({ item, index, wide }: { item: RankedContent; index: number; wide: boolean }) {
   const router = useRouter();
   const { division, content_id: id, category_id: category, category_title: label, title } = item;
   const route = division === 'technique' ? techniqueRoute(id) : theoryRoute(id);
-  return <View testID={`home-rank-${division}`} style={[s.rankCard, index === 0 && s.first]}>
-    <View pointerEvents="none" style={s.art}>
+  const first = index === 0;
+  const tone = rankTones[index];
+  // Keep the text on a solid surface, letting the illustration peek out to the right.
+  const fade = Platform.OS === 'web'
+    ? { backgroundImage: `linear-gradient(90deg, ${tone.paper}, ${tone.fade})` } as ViewStyle
+    : { experimental_backgroundImage: `linear-gradient(90deg, ${tone.paper}, ${tone.fade})` };
+
+  return <View testID={`home-rank-${division}`} style={[
+    s.rankCard, first ? s.firstRank : s.smallRank, { borderColor: tone.line, backgroundColor: tone.paper },
+  ]}>
+    <View pointerEvents="none" style={[s.art, first && s.firstArt]}>
       <CategoryArt category={category} compact />
-      <View style={s.fade} />
+      <View style={[StyleSheet.absoluteFill, fade]} />
     </View>
     <Pressable accessibilityRole="link" accessibilityLabel={`${index + 1}位 ${label} ${title}を読む`}
-      style={({ pressed }) => [s.rankBody, wide && s.wideBody, pressed && s.pressed]} onPress={() => router.push(route)}>
-      <View style={[s.rankMeta, wide && s.wideMeta, narrow && s.tight]}>
-        <Text style={[s.number, wide && s.wideNumber, narrow && s.smallNumber, { color: metal[index] }]}>0{index + 1}</Text>
-        {!wide && <Badge compact={narrow} label={label} color={contentBadgeColor(division, category)} />}
+      onPress={() => router.push(route)}
+      style={({ pressed }) => [s.rankBody, first && s.firstBody, wide && s.wideRankBody, pressed && s.pressed]}>
+      <View style={s.rankMeta}>
+        <View style={s.rankNumberRow}>
+          {first ? <SymbolView size={20} tintColor={tone.ink}
+            name={{ ios: 'crown', android: 'emoji_events', web: 'emoji_events' }}
+            fallback={<Text style={[s.crown, { color: tone.ink }]}>♕</Text>} /> : null}
+          <Text style={[s.number, first && s.firstNumber, { color: tone.ink }]}>0{index + 1}</Text>
+        </View>
+        <Text numberOfLines={1} style={[s.badge, { backgroundColor: contentBadgeColor(division, category) }]}>{label}</Text>
       </View>
-      <View style={wide && s.wideCopy}>
-        {wide && <Badge label={label} color={contentBadgeColor(division, category)} />}
-        <Text style={[s.rankTitle, wide && s.wideTitle]}>{title}</Text>
-      </View>
+      <Text style={[s.rankTitle, first && s.firstTitle, wide && (first ? s.wideFirstTitle : s.wideTitle)]}>{title}</Text>
+      {first ? <View style={[s.goldRule, { backgroundColor: tone.ink }]} /> : null}
+      <Text aria-hidden accessibilityElementsHidden style={s.rankChevron}>›</Text>
     </Pressable>
-    <View style={s.save}><KnowledgeFavoriteButton kind={division} id={id} title={title} /></View>
+    <View style={s.rankSave}><KnowledgeFavoriteButton kind={division} id={id} title={title} /></View>
   </View>;
 }
 
@@ -65,13 +82,21 @@ function ShelfCard({ item, width }: {
   const category = item.type === 'technique' ? item.card.categoryKey : 'theory';
   const label = item.type === 'technique' ? item.card.categoryName : '理論';
   const badgeColor = contentBadgeColor(item.type, category);
+  const context = item.type === 'technique' ? item.card.subcategory.trim() : getTheoryCategoryLabel(item.card);
+  // Account for the card padding, the label's padding and the gap before the name.
+  const contextWidth = width - 48 - [...label].length * 11;
+  const contextFontSize = Math.min(11, Math.max(9, Math.floor(contextWidth / Math.max(1, [...context].length))));
   return <View testID={`home-${item.type}-card`} style={[preview.contentCard, { width }]}>
-    <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'}
+    <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'} accessibilityHint={context || undefined}
       onPress={() => router.push(item.type === 'technique' ? techniqueRoute(id) : theoryRoute(id))}
       style={({ pressed }) => [s.fill, pressed && s.pressed]}>
       <ReadingCardImage category={category} label={label} height={84} />
       <View style={preview.contentBody}>
-        <Text style={[preview.categoryLabel, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
+        <View style={s.shelfMeta}>
+          <Text testID="home-shelf-category-label" numberOfLines={1} style={[preview.categoryLabel, s.shelfBadge, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
+          {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : 'home-theory-category'}
+            numberOfLines={1} style={[s.shelfContext, { fontSize: contextFontSize }]}>{context}</Text> : null}
+        </View>
         {item.type === 'technique'
           ? <TechniqueTitle title={title} minimumFontSize={14} maxLines={2} style={preview.contentTitle} />
           : <Text style={preview.contentTitle}>{title}</Text>}
@@ -84,6 +109,7 @@ function ShelfCard({ item, width }: {
 export function HomeContentShelves({ seed }: { seed: number }) {
   const { width, desktop } = useResponsiveLayout();
   const { catalogRevision, isPaid } = useAccess();
+  const [division, setDivision] = useState<RankingDivision>('technique');
   const [entries, setEntries] = useState(DEFAULT_RANKINGS);
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -98,6 +124,7 @@ export function HomeContentShelves({ seed }: { seed: number }) {
     return { left, right, ...getHomeShelves(isPaid, [...left, ...right], seed) };
   }, [entries, isPaid, catalogRevision, seed]);
 
+  const ranked = division === 'technique' ? left : right;
   const wide = width >= 700;
   const inset = wide ? 16 : 12;
   const span = Math.min(layout.readingWidth, (width || 390) - (desktop ? 138 : 0)) - inset * 2;
@@ -107,18 +134,23 @@ export function HomeContentShelves({ seed }: { seed: number }) {
   const railContent = [s.railContent, { paddingHorizontal: bleed }];
 
   return <>
-    <View testID="home-popular-section" style={s.section}>
+    <View testID="home-popular-section" style={[s.section, s.rankingPanel, wide && s.rankingPanelWide]}>
       <HomeSectionHeading title="人気ランキング" href={APP_ROUTES.popular} id="popular" />
-      <View style={s.ranks}>
-        <View style={s.divider} pointerEvents="none" />
-        <View style={s.pair}>
-          {['処世術部門', '理論部門'].map(label =>
-            <View key={label} style={s.division}><Text accessibilityRole="header" aria-level={3} style={s.divisionTitle}>{label}</Text></View>)}
+      <View accessibilityRole="tablist" accessibilityLabel="人気ランキングの部門" style={s.rankTabs}>
+        {rankingTabs.map(tab => {
+          const active = division === tab.division;
+          return <Pressable key={tab.division} testID={`home-ranking-tab-${tab.division}`}
+            accessibilityRole="tab" accessibilityState={{ selected: active }} aria-selected={active}
+            onPress={() => setDivision(tab.division)} style={[s.rankTab, active && s.activeRankTab]}>
+            <Text style={[s.rankTabText, active && s.activeRankTabText]}>{tab.label}</Text>
+          </Pressable>;
+        })}
+      </View>
+      <View style={s.ranks} key={division}>
+        <RankCard item={ranked[0]} index={0} wide={wide} />
+        <View style={s.rankPair}>
+          {ranked.slice(1).map((item, index) => <RankCard key={item.content_id} item={item} index={index + 1} wide={wide} />)}
         </View>
-        {left.map((item, i) => <View key={item.content_id} style={s.pair}>
-          <RankCard item={item} index={i} wide={wide} narrow={width < 380} />
-          <RankCard item={right[i]} index={i} wide={wide} narrow={width < 380} />
-        </View>)}
       </View>
     </View>
 
@@ -159,30 +191,41 @@ const s = StyleSheet.create({
   fill: { flex: 1 },
   save: { position: 'absolute', top: 0, right: 0 },
   saveSurface: { position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, backgroundColor: '#FFFDF9F5' },
-  badge: { overflow: 'hidden', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 1,
-    color: colors.white, fontFamily: fonts.serif, fontSize: 11, fontWeight: '600', lineHeight: 16, flexShrink: 1 },
-  compactBadge: { fontSize: 10, paddingHorizontal: 3 },
-  ranks: { gap: 8 },
-  divider: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: '#D3C3A8' },
-  pair: { flexDirection: 'row', gap: 16 },
-  division: { flex: 1, alignItems: 'center', borderBottomWidth: 1, borderColor: colors.goldSoft },
-  divisionTitle: { fontFamily: fonts.serif, color: colors.ink, fontSize: 16, lineHeight: 25, fontWeight: '600',
-    paddingHorizontal: 9, paddingBottom: 5, borderBottomWidth: 1, borderColor: colors.gold, marginBottom: -1 },
-  rankCard: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 10, borderColor: '#E3D9C8', overflow: 'hidden', backgroundColor: '#FFFCF6' },
-  first: { borderColor: '#D5BE97', backgroundColor: '#FFF9EF' },
-  art: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '56%', opacity: .39 },
-  fade: { ...StyleSheet.absoluteFill, ...(Platform.OS === 'web' ? { backgroundImage: fade } as ViewStyle : { experimental_backgroundImage: fade }) },
-  rankBody: { flex: 1, paddingHorizontal: 8, paddingBottom: 10, minHeight: 94 },
-  rankMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingRight: 34, paddingVertical: 4 },
-  tight: { gap: 3, paddingRight: 29 },
-  number: { fontFamily: fonts.serif, fontSize: 23, lineHeight: 30, fontWeight: '600' },
-  smallNumber: { fontSize: 19 },
-  rankTitle: { fontFamily: fonts.serif, fontSize: 14, lineHeight: 21, color: colors.ink, fontWeight: '700' },
-  wideBody: { minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 18, paddingVertical: 15 },
-  wideMeta: { paddingRight: 0 },
-  wideCopy: { flex: 1, alignItems: 'flex-start', gap: 6, paddingRight: 26 },
-  wideNumber: { fontSize: 30, lineHeight: 40 },
-  wideTitle: { fontSize: 18, lineHeight: 26 },
+  rankingPanel: { backgroundColor: '#F7F2E8', borderRadius: 16, padding: 11 },
+  rankingPanelWide: { paddingHorizontal: 20, paddingBottom: 18 },
+  rankTabs: { flexDirection: 'row', marginBottom: 11 },
+  rankTab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center',
+    borderBottomWidth: 2, borderBottomColor: '#DED5C5' },
+  activeRankTab: { borderBottomColor: colors.gold },
+  rankTabText: { color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 15, fontWeight: '600' },
+  activeRankTabText: { color: colors.goldDeep, fontWeight: '700' },
+  ranks: { gap: 10 },
+  rankPair: { flexDirection: 'row', gap: 10 },
+  rankCard: { minWidth: 0, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  firstRank: { width: '100%', minHeight: 150 },
+  smallRank: { flex: 1, minHeight: 132 },
+  art: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '63%', opacity: .18 },
+  firstArt: { width: '47%', opacity: .28 },
+  rankBody: { flex: 1, paddingHorizontal: 11, paddingTop: 12, paddingBottom: 42, gap: 8 },
+  firstBody: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 44 },
+  wideRankBody: { paddingHorizontal: 18 },
+  rankMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 5 },
+  rankNumberRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
+  crown: { fontSize: 23, lineHeight: 28 },
+  number: { fontFamily: fonts.serif, fontSize: 23, lineHeight: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  firstNumber: { fontSize: 31, lineHeight: 37 },
+  badge: { overflow: 'hidden', borderRadius: 12, paddingHorizontal: 6, paddingVertical: 2,
+    color: colors.white, fontFamily: fonts.serif, fontSize: 10, fontWeight: '600', lineHeight: 15, flexShrink: 1 },
+  rankTitle: { fontFamily: fonts.serif, fontSize: 15, lineHeight: 22, color: colors.ink, fontWeight: '700' },
+  firstTitle: { fontSize: 21, lineHeight: 30 },
+  wideTitle: { fontSize: 18, lineHeight: 27 },
+  wideFirstTitle: { fontSize: 25, lineHeight: 36 },
+  goldRule: { position: 'absolute', bottom: 20, left: 14, width: 39, height: 2 },
+  rankSave: { position: 'absolute', right: 21, bottom: 0 },
+  rankChevron: { position: 'absolute', right: 12, bottom: 9, fontSize: 22, lineHeight: 25, color: colors.goldDeep },
+  shelfMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shelfBadge: { flexShrink: 0, alignSelf: 'center' },
+  shelfContext: { flexShrink: 1, minWidth: 0, color: colors.inkSoft, fontFamily: fonts.serif, lineHeight: 16, fontWeight: '600' },
   rail: { flexGrow: 0 },
   railContent: { gap, paddingBottom: 5 },
 });

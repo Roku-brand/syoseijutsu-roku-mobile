@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test';
 import defaults from '../../src/data/generated/popular-rankings.json';
+import techniques from '../../src/data/generated/techniques.public.json';
+import theories from '../../src/data/generated/theories.public.json';
+import { normalizeTheoryCategoryTitle } from '../../src/data/theory-categories';
+
+const personasByTitle = new Map<string, Set<string>>();
+for (const category of techniques.categories) {
+  for (const persona of category.subcategories) {
+    for (const item of persona.items) {
+      const names = personasByTitle.get(item.title) ?? new Set<string>();
+      names.add(persona.name);
+      personasByTitle.set(item.title, names);
+    }
+  }
+}
+const classificationsByTitle = new Map<string, Set<string>>();
+for (const item of theories) {
+  const names = classificationsByTitle.get(item.title) ?? new Set<string>();
+  names.add(normalizeTheoryCategoryTitle(item.categoryId, item.categoryTitle).trim());
+  classificationsByTitle.set(item.title, names);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
@@ -23,20 +43,26 @@ for (const width of [320, 390, 768, 1440]) {
       bottom = box.y + box.height;
       await expect(page.getByTestId('home-' + section + '-see-all')).toHaveAttribute('href', '/' + path);
     }
-    const left = page.getByTestId('home-rank-technique');
-    const right = page.getByTestId('home-rank-theory');
-    for (const col of [left, right]) await expect(col).toHaveCount(3);
-    for (let i = 0; i < 3; i++) {
-      const a = (await left.nth(i).boundingBox())!;
-      const b = (await right.nth(i).boundingBox())!;
-      expect(a.y).toBeCloseTo(b.y, 0);
-      expect(a.height).toBeCloseTo(b.height, 0);
-      expect(a.x + a.width).toBeLessThan(b.x);
-      expect(b.x + b.width).toBeLessThanOrEqual(width);
-      for (const col of [left,right]) {
-        await expect(col.nth(i)).toContainText('0' + (i + 1));
-        await expect(col.nth(i).getByRole('button')).toBeVisible();
+    const tabs = page.getByRole('tablist', { name: '人気ランキングの部門' });
+    for (const division of ['technique', 'theory']) {
+      const tab = tabs.getByTestId('home-ranking-tab-' + division);
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const rows = page.getByTestId('home-rank-' + division);
+      await expect(rows).toHaveCount(3);
+      await expect(page.getByTestId('home-rank-' + (division === 'technique' ? 'theory' : 'technique'))).toHaveCount(0);
+      for (const [i, row] of (await rows.all()).entries()) {
+        await expect(row).toContainText('0' + (i + 1));
+        await expect(row.getByRole('button')).toBeVisible();
       }
+      const [first, second, third] = await rows.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+      expect(first.y + first.height).toBeLessThan(second.y);
+      expect(second.y).toBeCloseTo(third.y, 0);
+      expect(first.x).toBeCloseTo(second.x, 0);
+      expect(first.x + first.width).toBeCloseTo(third.x + third.width, 0);
+      expect(second.x + second.width).toBeLessThan(third.x);
+      expect(first.width).toBeGreaterThan(second.width * 2);
+      expect(third.x + third.width).toBeLessThanOrEqual(width);
     }
     await page.getByTestId('home-popular-section').evaluate(node => node.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: test.info().outputPath('rank-' + width + '.png'), scale: 'css' });
@@ -48,6 +74,21 @@ for (const width of [320, 390, 768, 1440]) {
     const shelf = page.getByTestId('home-technique-card');
     await expect(shelf).toHaveCount(6);
     for (const card of await shelf.all()) {
+      const name = card.getByTestId('home-technique-persona');
+      await expect(name).toBeVisible();
+      expect(await name.evaluate(node =>
+        node.getBoundingClientRect().height <= 17 && node.scrollWidth <= node.clientWidth + 1,
+      )).toBe(true);
+      const title = (await card.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
+      expect(personasByTitle.get(title)?.has((await name.textContent())!)).toBe(true);
+      const label = card.getByTestId('home-shelf-category-label');
+      await expect(label).toBeVisible();
+      expect(await label.evaluate(node => {
+        const style = getComputedStyle(node);
+        const oneLine = [style.lineHeight, style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth]
+          .reduce((height, value) => height + parseFloat(value), 0);
+        return node.getBoundingClientRect().height <= oneLine + 1 && node.scrollWidth <= node.clientWidth + 1;
+      })).toBe(true);
       const photo = (await card.locator('img').boundingBox())!;
       const save = (await card.getByRole('button').boundingBox())!;
       expect(photo.height).toBeGreaterThan(0);
@@ -63,6 +104,12 @@ for (const width of [320, 390, 768, 1440]) {
     const grid = page.getByTestId('home-theory-card');
     await expect(grid).toHaveCount(4);
     await expect(grid.locator('img')).toHaveCount(4);
+    for (const card of await grid.all()) {
+      const classification = card.getByTestId('home-theory-category');
+      await expect(classification).toBeVisible();
+      const title = (await card.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
+      expect(classificationsByTitle.get(title)?.has((await classification.textContent())!)).toBe(true);
+    }
     await expect(grid.first().getByText('理論', { exact: true })).toHaveCSS('background-color', 'rgb(65, 70, 73)');
     const boxes = await grid.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
     expect(boxes[0].y).toBe(boxes[1].y);
@@ -80,10 +127,12 @@ test('ランキングは配信された順位を使い、両部門と下段の�
   await page.route('**/rest/v1/rpc/get_popular_rankings', route => route.fulfill({ json: reversed }));
   await page.goto('/');
   for (const division of ['technique','theory']) {
+    await page.getByTestId('home-ranking-tab-' + division).click();
     const title = reversed.find(row => row.division === division && row.rank === 1)!.title;
     await expect(page.getByTestId('home-rank-' + division).first()).toContainText(title);
   }
   for (const id of ['rank-technique','rank-theory','technique-card','theory-card']) {
+    if (id.startsWith('rank-')) await page.getByTestId('home-ranking-tab-' + id.slice(5)).click();
     const row = page.getByTestId('home-' + id).first();
     const button = row.getByRole('button');
     await button.click();
@@ -117,6 +166,7 @@ test('ランキングと人物像、処世術のカードから対応する詳�
     ['persona-card', '/subcategory/'], ['technique-card', '/card/'],
   ]) {
     await page.goto('/');
+    if (section === 'rank-theory') await page.getByTestId('home-ranking-tab-theory').click();
     const card = page.getByTestId('home-' + section).first();
     await (section === 'persona-card' ? card : card.getByRole('link')).click();
     await expect(page).toHaveURL(new RegExp(destination));
