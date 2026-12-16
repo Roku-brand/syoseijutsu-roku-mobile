@@ -102,6 +102,61 @@ test('history separates three kinds, records features and keeps older saved IDs'
   expect(state.savedIds).toEqual([techniques[0].id]);
 });
 
+for (const width of [320, 390, 1440]) test(`フォルダー内は番号付きの一覧で、見出しはスクロール時も残る（${width}px）`, async ({ page }) => {
+  const folderName = '強い人格形成';
+  const title = '目的を一つに絞る';
+  const body = '迷ったときは優先順位を見直す。';
+  const text = [title, body].join('\n');
+  await fixture(page, {
+    personalMemoFolders: [{ id: 'f1', name: folderName }],
+    personalMemos: Array.from({ length: 20 }, (_, i) => ({
+      id: `memo-${i}`, folderId: 'f1', createdAt: '2026-10-15T00:00:00Z',
+      text: i === 0 ? text : `行動する前に一番大切なことを考え、具体的な一歩を決めておく ${i + 1}`,
+    })),
+  });
+  await page.setViewportSize({ width, height: 700 });
+  await page.goto('/my-techniques?folder=f1');
+  const intro = page.getByTestId('personal-memo-folder-intro');
+  const scroll = page.getByTestId('personal-memo-folder-scroll');
+  const rows = scroll.getByTestId('personal-memo-card');
+  await expect(intro.getByRole('heading', { name: folderName })).toBeVisible();
+  await expect(intro).toContainText('20の処世術');
+  await expect(intro.getByRole('button', { name: 'このフォルダーに新規作成' })).toBeVisible();
+  await expect(rows).toHaveCount(20);
+  await expect(rows.first().getByText('01', { exact: true })).toBeVisible();
+  await expect(rows.nth(1).getByText('02', { exact: true })).toBeVisible();
+  await expect(rows.first()).not.toContainText(body);
+  await expect(rows.first()).not.toContainText(folderName);
+  expect(await scroll.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath(`my-techniques-folder-${width}.png`) });
+
+  const introBefore = await intro.boundingBox();
+  await rows.last().getByRole('button', { name: /を編集$/ }).focus();
+  await expect.poll(() => scroll.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  expect(await intro.boundingBox()).toEqual(introBefore);
+
+  await rows.first().getByRole('button', { name: `${title}を編集`, exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'マイ処世術', exact: true })).toHaveValue(text);
+  await page.getByRole('dialog').getByRole('button', { name: '作成を閉じる' }).click();
+  await rows.first().getByRole('button', { name: `${title}のメニュー`, exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'マイ処世術の操作' });
+  await expect(menu.getByRole('heading', { name: title })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'フォルダーへ整理・移動' }).getByText('フォルダーへ移動', { exact: true })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('my-techniques-menu-' + width + '.png'), animations: 'disabled' });
+  await menu.getByRole('button', { name: '削除', exact: true }).click();
+  await expect(menu.getByRole('button', { name: 'このマイ処世術を削除' })).toBeVisible();
+  await menu.getByRole('button', { name: '戻る', exact: true }).click();
+  await expect(menu.getByRole('heading', { name: title })).toBeVisible();
+  await expect(rows).toHaveCount(20);
+  await page.getByRole('button', { name: '操作を閉じる' }).click();
+  const header = page.getByTestId('book-header');
+  await expect(header.getByRole('button', { name: 'フォルダーを管理' })).toBeVisible();
+  await expect(page.getByText('‹ フォルダー一覧', { exact: true })).toHaveCount(0);
+  await header.getByTestId('book-header-back').click();
+  await expect(page.getByRole('button', { name: 'マイ処世術：' + folderName, exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/my-techniques\/?$/);
+});
+
 test('folder contents render twenty at a time and preserve all three hundred memos', async ({ page }) => {
   await fixture(page, { savedIds: techniques.slice(0, 80).map((c: any) => c.id), savedTheoryIds: [], savedFeatureIds: [], personalMemos: Array.from({ length: 300 }, (_, i) => ({ id: `m${i}`, text: `大切な一文 ${i + 1}`, folderId: null, createdAt: '2026-10-15T00:00:00Z' })) });
   await page.goto('/library');

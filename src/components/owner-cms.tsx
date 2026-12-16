@@ -23,7 +23,7 @@ import { getPersonaPresentation } from '@/data/persona-presentation';
 import { techniqueEditorialStages } from '@/data/technique-editorial-stage';
 import { getTechniqueTags } from '@/data/technique-tags';
 import { APP_ROUTES, personaRoute, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
-import { HeaderBackAction } from '@/navigation/header-back-action';
+import { HeaderActionsContext } from '@/navigation/header-actions';
 import { cmsErrorMessage } from '@/data/cms-errors';
 
 type OwnerTheory = Awaited<ReturnType<typeof fetchOwnerTheories>>[number];
@@ -472,7 +472,7 @@ function OwnerCatalogEditor({ mode, startArchived = false, closeCatalog }: { mod
     else if (dirty) setPendingPreview(APP_ROUTES.ownerContent);
     else closeCatalog();
   };
-  const headerBack = useContext(HeaderBackAction);
+  const headerBack = useContext(HeaderActionsContext)?.back;
   useFocusEffect(useCallback(() => {
     if (!headerBack) return;
     headerBack.current = back;

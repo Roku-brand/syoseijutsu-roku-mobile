@@ -22,9 +22,6 @@ export function FolderFronts({ folders, onOpen, label }: { folders: FrontFolder[
     </Pressable>;
   })}</View>;
 }
-export function FolderBack({ onPress }: { onPress: () => void }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel="フォルダー一覧に戻る" onPress={onPress} style={styles.back}><AppText style={styles.backText}>‹ フォルダー一覧</AppText></Pressable>;
-}
 export function MoreCards({ remaining, onPress }: { remaining: number; onPress: () => void }) {
   return remaining > 0 ? <Pressable accessibilityRole="button" accessibilityLabel="次の20件を表示" onPress={onPress} style={styles.more}><AppText style={styles.backText}>もっと見る（残り{remaining}件）</AppText></Pressable> : null;
 }
@@ -43,7 +40,6 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.serif, fontSize: 32, lineHeight: 46, fontWeight: '700', letterSpacing: 3 },
   bottom: { flexDirection: 'row', gap: 18, alignItems: 'center' },
   count: { fontFamily: fonts.serif, fontSize: 16, lineHeight: 26 }, arrow: { marginLeft: 'auto', fontFamily: fonts.serif, fontSize: 15, lineHeight: 26, letterSpacing: 2 },
-  back: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 4, marginBottom: 8 },
   backText: { color: colors.goldDeep, fontSize: 13, lineHeight: 21, fontWeight: '600' },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 8, borderRadius: 12, borderWidth: 1, borderColor: '#D9C9AA', backgroundColor: '#FFF6E2' },
   pressed: { opacity: 0.75 },

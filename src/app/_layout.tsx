@@ -1,12 +1,12 @@
 import 'react-native-gesture-handler';
 import { MainSectionProvider } from '@/navigation/main-section-state';
 import { isFocusedScreen } from '@/navigation/app-routes';
-import { HeaderBackAction } from '@/navigation/header-back-action';
+import { HeaderActionsContext } from '@/navigation/header-actions';
 import { DiscoverSearchEntryProvider } from '@/navigation/discover-search-entry';
 import '@/lib/pwa-install';
 import { Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BookHeader } from '@/components/book-ui';
@@ -31,7 +31,9 @@ import { allowsStackSwipe } from '@/navigation/stack-gestures';
 const PRIMARY_HEADER_COLOR = '#F7F0E4';
 
 function AppFrame() {
-  const headerBack = useRef<(() => void) | null>(null);
+  const back = useRef<(() => void) | null>(null);
+  const [manageFolders, setManageFolders] = useState<(() => void) | null>(null);
+  const headerActions = useMemo(() => ({ back, manageFolders, setManageFolders }), [manageFolders]);
   const reducedMotion = useReducedMotion();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ checkout?: string | string[] }>();
@@ -69,7 +71,7 @@ function AppFrame() {
   );
   // Keep the route tree mounted when the window crosses the sidebar breakpoint.
   // Otherwise resizing a CMS form discards its selected article and edits.
-  return <HeaderBackAction.Provider value={headerBack}><View style={styles.container}><StatusBar style="dark" /><View style={[styles.desktopFrame, !desktop && styles.mobileFrame]}>{showPersistentNavigation && desktop ? <PersistentBottomNav reducedMotion={reducedMotion} /> : null}{appContent}</View></View></HeaderBackAction.Provider>;
+  return <HeaderActionsContext.Provider value={headerActions}><View style={styles.container}><StatusBar style="dark" /><View style={[styles.desktopFrame, !desktop && styles.mobileFrame]}>{showPersistentNavigation && desktop ? <PersistentBottomNav reducedMotion={reducedMotion} /> : null}{appContent}</View></View></HeaderActionsContext.Provider>;
 }
 
 function AppStack({ reducedMotion }: { reducedMotion: boolean }) {

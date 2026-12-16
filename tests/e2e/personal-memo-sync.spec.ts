@@ -78,11 +78,12 @@ test('各空フォルダーの最初の処世術は名前も設定でき、取�
     await folderInput(page).fill(after);
     await memoInput(page).fill(`${before}の最初の気づき`);
     await save(page).click();
-    await expect(page.getByRole('button', { name: `${before}の最初の気づきを編集`, exact: true })).toContainText(after);
+    await expect(page.getByRole('button', { name: `${before}の最初の気づきを編集`, exact: true })).toBeVisible();
+    await expect(page.getByTestId('personal-memo-folder-intro').getByRole('heading', { name: after, exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'このフォルダーに新規作成', exact: true }).click();
     await expect(folderInput(page)).toHaveCount(0);
     await page.getByRole('button', { name: '作成を閉じる', exact: true }).click();
-    await page.getByRole('button', { name: 'フォルダー一覧に戻る', exact: true }).click();
+    await page.getByTestId('book-header-back').click();
   }
   await page.reload();
   await expect(page.getByRole('button', { name: 'マイ処世術：仕事で使う知恵', exact: true })).toContainText('1件');
