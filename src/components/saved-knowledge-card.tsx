@@ -4,13 +4,12 @@ import { useAccess } from '@/access/access-state';
 import { canReadTechnique, canReadTheory } from '@/access/access-config';
 import { techniqueById, theoryById } from '@/data/catalog';
 import { isRetiredTheoryId } from '@/data/theory-knowledge';
-import { featureCover } from '@/data/feature-covers';
+import { featurePlaceholder, resolveFeatureArtwork } from '@/data/feature-images';
 import { featureCategoryId, featureCategoryLabel } from '@/data/feature-categories';
 import { featureRoute } from '@/navigation/app-routes';
 import { colors, fonts } from '@/constants/theme';
 import { AppText } from './ui';
 import { CatalogIndexCard } from './catalog-index-card';
-import { featureImage } from './feature-article';
 import { KnowledgeFavoriteButton } from './knowledge-favorite-button';
 import { ShoseijutsuListCard } from './shoseijutsu-card';
 import { TheoryListCard } from './theory-card';
@@ -23,7 +22,7 @@ export function SavedKnowledgeCard({ row, onPress }: { row: PersonalContentRow; 
   const effectiveAccess = isPaid ? 'paid' : 'guest';
   const saveButton = <KnowledgeFavoriteButton kind={row.kind} id={row.id} title={row.title} />;
   if (row.kind === 'feature') {
-    const source = row.article ? featureCover(row.article)?.compactSource ?? featureImage(row.article.image_path) : featureImage(null);
+    const source = row.article ? resolveFeatureArtwork(row.article, 'compact').source : featurePlaceholder;
     const category = featureCategoryId(row.article?.category_id);
     return <CatalogIndexCard kind="feature" title={row.title} classification={category ? featureCategoryLabel(category) : undefined}
       lead={row.description} testID="saved-feature-row"

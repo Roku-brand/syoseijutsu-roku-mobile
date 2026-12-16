@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BookScreen } from '@/components/book-ui';
 import { AppText, EmptyState } from '@/components/ui';
-import { featureImage } from '@/components/feature-article';
-import { featureCover } from '@/data/feature-covers';
 import { colors, fonts } from '@/constants/theme';
 import { useFeatures, refreshFeatures } from '@/data/features';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
@@ -50,7 +47,7 @@ export default function FeaturesScreen() {
           </View>
           <Pressable accessibilityRole="link" accessibilityLabel={`${hero.title}を開く`} onPress={() => router.push(featureRoute(hero.slug))} style={[styles.heroVisual, compact && styles.heroVisualCompact]}><FeatureVisual article={hero} frame="hero" style={StyleSheet.absoluteFill} /></Pressable>
         </View>
-        {featured.length > 1 ? <View style={styles.previews}>{featured.map(article => <Pressable key={article.id} accessibilityRole="button" accessibilityLabel={`ヒーローに${article.title}を表示`} accessibilityState={{ selected: article.id === hero.id }} onPress={() => setSelected(article.id)} style={[styles.preview, article.id === hero.id && styles.previewActive]}><Image source={featureCover(article)?.source ?? featureImage(article.image_path)} accessibilityLabel={article.title} contentFit="cover" style={styles.previewImage} /></Pressable>)}</View> : null}
+        {featured.length > 1 ? <View style={styles.previews}>{featured.map(article => <Pressable key={article.id} accessibilityRole="button" accessibilityLabel={`ヒーローに${article.title}を表示`} accessibilityState={{ selected: article.id === hero.id }} onPress={() => setSelected(article.id)} style={[styles.preview, article.id === hero.id && styles.previewActive]}><FeatureVisual article={article} frame="compact" style={styles.previewImage} /></Pressable>)}</View> : null}
       </View> : <AppText accessibilityRole="header" aria-level={1} style={styles.pageTitle}>特集</AppText>}
       <View style={[styles.collection, compact && styles.collectionCompact]}>
         <ScrollView ref={tabListRef} horizontal showsHorizontalScrollIndicator={false} testID="feature-category-tabs" accessibilityRole="tablist" accessibilityLabel="特集の分類" aria-orientation="horizontal" style={styles.tabs} contentContainerStyle={styles.tabContent}
@@ -110,7 +107,7 @@ const styles = StyleSheet.create({
   heroVisual: { width: '41%', maxWidth: 420, minHeight: 168, overflow: 'hidden', backgroundColor: '#38382C' },
   heroVisualCompact: { width: '38%', minHeight: 112 },
   previews: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 18, paddingBottom: 14, gap: 8 },
-  preview: { width: 58, height: 40, padding: 2, borderWidth: 1, borderColor: 'transparent', borderRadius: 3, backgroundColor: '#26271F' },
+  preview: { width: 62, height: 37, padding: 2, borderWidth: 1, borderColor: 'transparent', borderRadius: 3, backgroundColor: '#26271F' },
   previewActive: { borderColor: '#D8B568' },
   previewImage: { width: '100%', height: '100%' },
   collection: { width: '100%', maxWidth: 1120, alignSelf: 'center', paddingHorizontal: 32, paddingTop: 16 },
