@@ -377,7 +377,8 @@ test('マイ処世術はマイページ内で作成・フォルダー整理・�
   await page.getByRole('button', { name: 'このフォルダーに新規作成', exact: true }).click();
   await page.getByRole('textbox', { name: 'マイ処世術' }).fill('焦ったら、一度だけ深呼吸する');
   await page.getByRole('button', { name: 'マイ処世術を追加', exact: true }).click();
-  await expect(page.getByRole('button', { name: '焦ったら、一度だけ深呼吸するを編集' })).toContainText('仕事');
+  await expect(page.getByTestId('personal-memo-folder-intro').getByRole('heading', { name: '仕事', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '焦ったら、一度だけ深呼吸するを編集' })).toBeVisible();
   await page.getByRole('button', { name: '焦ったら、一度だけ深呼吸するのメニュー' }).click();
   await page.getByRole('button', { name: '削除', exact: true }).click();
   await page.getByRole('button', { name: 'このマイ処世術を削除' }).click();

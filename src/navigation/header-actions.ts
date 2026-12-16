@@ -1,8 +1,9 @@
-import { createContext, type RefObject } from 'react';
+import { createContext, type Dispatch, type RefObject, type SetStateAction } from 'react';
 
-export type HeaderActions = {
-  back?: () => void;
-  manageFolders?: () => void;
-};
+type HeaderAction = (() => void) | null;
 
-export const HeaderActionsContext = createContext<RefObject<HeaderActions> | null>(null);
+export const HeaderActionsContext = createContext<{
+  back: RefObject<HeaderAction>;
+  manageFolders: HeaderAction;
+  setManageFolders: Dispatch<SetStateAction<HeaderAction>>;
+} | null>(null);

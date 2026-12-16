@@ -20,20 +20,23 @@ export function PersonalMemosContent(options: PersonalMemosOptions) {
   const { folder, openFolder, openFolderManager, preview } = controller;
   const { initialFolder } = options;
 
+  const headerBack = headerActions?.back;
+  const setManageFolders = headerActions?.setManageFolders;
   useFocusEffect(useCallback(() => {
-    if (!headerActions || preview) return;
-    const actions = headerActions.current;
+    if (preview || !setManageFolders) return;
+    setManageFolders(() => openFolderManager);
+    return () => setManageFolders(current => current === openFolderManager ? null : current);
+  }, [openFolderManager, preview, setManageFolders]));
+
+  useFocusEffect(useCallback(() => {
+    if (!headerBack || preview || folder === null) return;
     const backToFolders = () => {
       openFolder(null);
       if (initialFolder && initialFolder !== 'all') router.setParams({ folder: undefined });
     };
-    actions.manageFolders = openFolderManager;
-    if (folder !== null) actions.back = backToFolders;
-    return () => {
-      if (actions.back === backToFolders) delete actions.back;
-      if (actions.manageFolders === openFolderManager) delete actions.manageFolders;
-    };
-  }, [folder, headerActions, initialFolder, openFolder, openFolderManager, preview, router]));
+    headerBack.current = backToFolders;
+    return () => { if (headerBack.current === backToFolders) headerBack.current = null; };
+  }, [folder, headerBack, initialFolder, openFolder, preview, router]));
 
   if (preview) return <View testID="personal-memos-preview">
     <PersonalSectionHeading title="マイ処世術" action="すべて見る ＞"

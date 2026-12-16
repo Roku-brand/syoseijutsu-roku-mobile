@@ -472,13 +472,12 @@ function OwnerCatalogEditor({ mode, startArchived = false, closeCatalog }: { mod
     else if (dirty) setPendingPreview(APP_ROUTES.ownerContent);
     else closeCatalog();
   };
-  const headerActions = useContext(HeaderActionsContext);
+  const headerBack = useContext(HeaderActionsContext)?.back;
   useFocusEffect(useCallback(() => {
-    if (!headerActions) return;
-    const actions = headerActions.current;
-    actions.back = back;
-    return () => { if (actions.back === back) delete actions.back; };
-  }, [back, headerActions]));
+    if (!headerBack) return;
+    headerBack.current = back;
+    return () => { if (headerBack.current === back) headerBack.current = null; };
+  }, [back, headerBack]));
   const canAddContent = !inArchived && !stage && (mode === 'theory'
     ? categories.some((category) => category.kind === 'theory')
     : techniquePersonaList || scopedPersona?.status === 'published');

@@ -127,8 +127,8 @@ export function BookHeader() {
   const titleInset = primaryTabHeader ? (spaciousHeader ? 148 : 103)
     : Math.max(84, actionCount * (detail ? DETAIL_ACTION_WIDTH : 44) + Math.max(0, actionCount - 1) * 3 + 20);
   const handleBack = () => {
-    if ((pathname === '/owner/content' || myTechniquesHeader) && localActions?.current.back) {
-      localActions.current.back();
+    if ((pathname === '/owner/content' || myTechniquesHeader) && localActions?.back.current) {
+      localActions.back.current();
       return;
     }
     if (backWithinSection()) return;
@@ -172,9 +172,9 @@ export function BookHeader() {
           <HeaderSearchAction label={`${currentTitle}を検索`} initialMode={catalogueSearchMode} size={24} color={catalogueSearchMode === 'theories' ? colors.ink : colors.gold} />
           <MenuHeaderAction active={Boolean(user)} />
         </View>
-      ) : myTechniquesHeader ? (
+      ) : myTechniquesHeader && localActions?.manageFolders ? (
         <View testID="book-header-actions" style={styles.headerActions}>
-          <MenuHeaderAction onManageFolders={() => localActions?.current.manageFolders?.()} />
+          <MenuHeaderAction onManageFolders={localActions.manageFolders} />
         </View>
       ) : browsingHeader ? (
         <View testID="book-header-actions" style={styles.headerActions}>
@@ -235,7 +235,11 @@ function MenuHeaderAction({ active = false, spacious = false, onManageFolders }:
       onPress={onManageFolders ?? (() => router.push('/settings'))}
       style={({ pressed }) => [styles.homeMenuAction, spacious && styles.searchSpacious, pressed && styles.headerActionPressed]}
     >
-      <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} size={23} tintColor={colors.goldDeep} fallback={<AppText style={{ color: colors.goldDeep, fontSize: 24 }}>⚙</AppText>} />
+      {onManageFolders
+        ? <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} size={23} tintColor={colors.goldDeep}
+          fallback={<AppText style={styles.headerMoreText}>⋯</AppText>} />
+        : <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} size={23} tintColor={colors.goldDeep}
+          fallback={<AppText style={{ color: colors.goldDeep, fontSize: 24 }}>⚙</AppText>} />}
     </Pressable>
   );
 }
@@ -574,6 +578,7 @@ export function IndexCard({
 export const bookCardShadow = shadow.card;
 
 const styles = StyleSheet.create({
+  headerMoreText: { color: colors.goldDeep, fontSize: 24, lineHeight: 30, fontWeight: '700' },
   headerSpacious: { minHeight: 90, paddingHorizontal: 20, paddingVertical: 12 },
   brandNameSpacious: { fontSize: 30, lineHeight: 40, letterSpacing: 4 },
   searchSpacious: { width: 60, height: 60, borderWidth: 1, borderColor: colors.line, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
