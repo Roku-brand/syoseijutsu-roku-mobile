@@ -7,6 +7,7 @@ import { colors, contentBadgeColor, fonts, layout } from '@/constants/theme';
 import { getHomeShelves, podium } from '@/data/home-shelves';
 import { DEFAULT_RANKINGS, fetchPopularRankings, type RankedContent, type RankingDivision } from '@/data/popular-rankings';
 import type { ReadingContent } from '@/data/reading-recommendations';
+import { getTheoryCategoryLabel } from '@/data/theory-display';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { APP_ROUTES, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
 import { HomeSectionHeading } from './home-section-heading';
@@ -81,13 +82,17 @@ function ShelfCard({ item, width }: {
   const category = item.type === 'technique' ? item.card.categoryKey : 'theory';
   const label = item.type === 'technique' ? item.card.categoryName : '理論';
   const badgeColor = contentBadgeColor(item.type, category);
+  const context = item.type === 'technique' ? item.card.subcategory.trim() : getTheoryCategoryLabel(item.card);
   return <View testID={`home-${item.type}-card`} style={[preview.contentCard, { width }]}>
-    <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'}
+    <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'} accessibilityHint={context || undefined}
       onPress={() => router.push(item.type === 'technique' ? techniqueRoute(id) : theoryRoute(id))}
       style={({ pressed }) => [s.fill, pressed && s.pressed]}>
       <ReadingCardImage category={category} label={label} height={84} />
       <View style={preview.contentBody}>
-        <Text style={[preview.categoryLabel, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
+        <View style={s.shelfMeta}>
+          <Text style={[preview.categoryLabel, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
+          {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : 'home-theory-category'} style={s.shelfContext}>{context}</Text> : null}
+        </View>
         {item.type === 'technique'
           ? <TechniqueTitle title={title} minimumFontSize={14} maxLines={2} style={preview.contentTitle} />
           : <Text style={preview.contentTitle}>{title}</Text>}
@@ -214,6 +219,8 @@ const s = StyleSheet.create({
   goldRule: { position: 'absolute', bottom: 20, left: 14, width: 39, height: 2 },
   rankSave: { position: 'absolute', right: 21, bottom: 0 },
   rankChevron: { position: 'absolute', right: 12, bottom: 9, fontSize: 22, lineHeight: 25, color: colors.goldDeep },
+  shelfMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  shelfContext: { flexShrink: 1, minWidth: 0, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 11, lineHeight: 16, fontWeight: '600' },
   rail: { flexGrow: 0 },
   railContent: { gap, paddingBottom: 5 },
 });
