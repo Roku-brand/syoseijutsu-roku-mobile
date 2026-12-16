@@ -122,7 +122,9 @@ test('CMSの保存デッキ復元は起動時の公開カタログ取得を共�
   await page.getByTestId('home-deck-filter').click();
   await page.getByTestId('home-deck-filter-theory').click();
   await ready(page);
-  await expect(page.getByTestId('home-deck-title')).toHaveAttribute('aria-label', '心理学（認知・判断） 5選');
+  await expect(page.getByTestId('home-deck-title')).toHaveAttribute('aria-label', '認知・判断');
+  await expect(page.getByTestId('home-deck-context')).toHaveText('心理学');
+  await expect(page.getByTestId('home-deck-cover-count')).toHaveText('5つの理論');
 });
 test('旧デッキの理論フィルタを維持し、採用理論の同じテーマから5枚を引く', async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));

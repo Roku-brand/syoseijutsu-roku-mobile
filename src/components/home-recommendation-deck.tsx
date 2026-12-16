@@ -17,12 +17,14 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import type { ScrollRefreshTask } from '@/hooks/use-web-page-elasticity';
 import { useWebDeckMotion } from '@/hooks/use-web-deck-motion';
-import { deckGestureAxis, deckLayerOrder, deckPose, deckReturnEdge, deckShuffleFrames, deckTurnFrames, HOME_DECK_SIZE, HOME_DECK_LAST } from '@/data/deck-motion';
+import { deckGestureAxis, deckLayerOrder, deckPose, deckReturnEdge, deckShuffleFrames, deckTurnFrames, HOME_DECK_SIZE, HOME_DECK_LAST, HOME_DECK_SELECTION_SIZE } from '@/data/deck-motion';
 import { useAppState } from '@/state/app-state';
 import { DiscoveryFilterButton } from './discovery-filter-button';
 import { DiscoveryActionButton, HOME_DECK_CONTROL_GOLD } from './discovery-action-button';
 import { DiscoveryControlIcon } from './discovery-control-icon';
 import { TechniqueTitle } from './technique-title';
+import { CategoryArt } from './ranking-art';
+import type { ReadingContent } from '@/data/reading-recommendations';
 import type { DiscoveryFilter } from '@/data/discovery-filter';
 
 const theoryImage = require('../../assets/home/deck-theory.webp');
@@ -45,12 +47,9 @@ function cardAccent(item: HomeDeckCard) {
   const content = item.type === 'cover' ? item.preview : item;
   return contentBadgeColor(content.type, content.type === 'technique' ? content.card.categoryKey : content.card.categoryId);
 }
-function imageFor(item: HomeDeckCard) {
-  const content = item.type === 'cover' ? item.preview : item;
+function imageFor(content: ReadingContent) {
   const fallback = content.type === 'theory' ? theoryImage : deckImages[content.card.categoryKey] ?? theoryImage;
-  const portrait = item.type === 'cover' && item.group.type === 'persona' ? getPersonaPresentation(item.group.name)?.image : undefined;
-  if (typeof portrait === 'number') return { fallback, source: portrait };
-  const uri = portrait?.uri || contentImageUrl(content.card.imagePath);
+  const uri = contentImageUrl(content.card.imagePath);
   return { fallback, source: uri ? { uri } : fallback };
 }
 
@@ -89,6 +88,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
       if (!item) return height;
       const quote = item.type === 'theory' && (item.card.knowledgeType === 'aphorism' || !!item.card.quotation);
       const titleSize = quote ? 20 : baseSize;
+      // Keep the existing cover measurement so a draw preserves the deck's outer dimensions.
       const layout = layoutTechniqueTitle(item.type === 'cover' ? item.title : item.card.title, width, titleSize, quote ? titleSize : 17, (text, size) => {
         if (context) { context.font = `700 ${size}px ${fonts.serif}`; return context.measureText(text).width + Math.max(0, [...text].length - 1) * .15; }
         return [...text].reduce((sum, char) => sum + (/^[\x20-\x7e]$/.test(char) ? .6 : 1), 0) * size * fontScale + Math.max(0, [...text].length - 1) * .15;
@@ -442,33 +442,78 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
   </View>;
 }
 
-function DiscoveryFace({ item, width, height, compact, active, visible, disabled, onPress }: { item: HomeDeckCard; width: number; height: number; compact: boolean; active: boolean; visible: boolean; disabled: boolean; onPress: () => void }) {
+type FaceProps = { width: number; height: number; compact: boolean; active: boolean; visible: boolean; disabled: boolean; onPress: () => void };
+
+function DiscoveryFace({ item, ...props }: FaceProps & { item: HomeDeckCard }) {
+  return item.type === 'cover' ? <DiscoveryCoverFace item={item} {...props} /> : <DiscoveryContentFace item={item} {...props} />;
+}
+
+function DiscoveryCoverFace({ item, width, height, compact, active, visible, disabled, onPress }: FaceProps & { item: HomeDeckCover }) {
+  const { group, preview } = item;
+  const { fontScale } = useWindowDimensions();
+  const [focused, setFocused] = useState(false);
+  const [failedSource, setFailedSource] = useState<string>();
+  const isTheory = group.type === 'theory';
+  const category = isTheory ? group.subcategoryId ? group.categoryTitle : '理論' : preview.type === 'technique' ? preview.card.categoryName : '';
+  const unit = group.type === 'persona' ? '処世術' : !group.subcategoryId ? '格言' : group.subcategoryId === FAMOUS_QUOTE_SUBCATEGORY_ID ? '名言' : '理論';
+  const photoHeight = Math.round(height * Math.max(.35, .49 - Math.max(0, fontScale - 1) * .12));
+  const frameWidth = width - 2;
+  // Fit the 3:2 category tile without distorting the existing artwork.
+  const tileWidth = Math.max(frameWidth, photoHeight * 1.5);
+  const tileHeight = tileWidth / 1.5;
+  const portrait = !isTheory ? getPersonaPresentation(group.name)?.image : undefined;
+  const { source, fallback } = imageFor(preview);
+  const preferred = typeof portrait === 'number' ? portrait : portrait?.uri ? { uri: portrait.uri } : source;
+  const photo = typeof preferred !== 'number' && failedSource === preferred.uri ? fallback : preferred;
+
+  return <View testID={active ? 'home-deck-cover' : undefined} style={[styles.card, { width, height }, !visible && styles.hiddenFace, active && focused && styles.focused]}>
+    <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link"
+      accessibilityLabel={group.name + 'の' + (isTheory ? '理論一覧' : '人物像ページ') + 'を開く'}
+      disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={styles.coverLink}>
+      <View testID={visible ? 'home-deck-photo' : undefined} style={[styles.coverPhoto, { height: photoHeight }]}>
+        {isTheory ? <View accessibilityRole="image" accessibilityLabel={group.categoryTitle + 'のイメージ写真'}
+          style={{ position: 'absolute', width: tileWidth, height: tileHeight, left: (frameWidth - tileWidth) / 2, top: (photoHeight - tileHeight) / 2 }}>
+          <CategoryArt category={group.categoryId} />
+        </View> : <Image source={photo} defaultSource={fallback}
+          onError={() => { if (typeof photo !== 'number') setFailedSource(photo.uri); }}
+          resizeMode="cover" fadeDuration={0} style={styles.photo} accessibilityLabel={group.name + 'のイメージ写真'} />}
+      </View>
+      <View style={[styles.coverBody, compact && styles.coverBodyCompact]}>
+        {category ? <Text testID={active ? 'home-deck-context' : undefined}
+          style={[styles.badge, styles.coverBadge, { backgroundColor: cardAccent(item) }]}>{category}</Text> : null}
+        <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={group.name} minimumFontSize={20}
+          style={[styles.coverTitle, compact && styles.coverTitleCompact]} />
+        <Text testID={active ? 'home-deck-cover-count' : undefined} style={styles.coverCount}>{HOME_DECK_SELECTION_SIZE}つの{unit}</Text>
+        <Text testID={active ? 'home-deck-cover-summary' : undefined} numberOfLines={2} style={styles.coverSummary}>{coverSummary(item)}</Text>
+      </View>
+      <View aria-hidden testID={active ? 'home-deck-read-arrow' : undefined} style={[styles.readArrow, styles.coverReadArrow]}><Text style={styles.readArrowText}>›</Text></View>
+    </Pressable>
+  </View>;
+}
+
+function DiscoveryContentFace({ item: content, width, height, compact, active, visible, disabled, onPress }: FaceProps & { item: ReadingContent }) {
   const { savedIds, savedTheoryIds, toggleSaved, toggleSavedTheory } = useAppState();
   const [failedSource, setFailedSource] = useState<string | number>();
   const [focused, setFocused] = useState(false);
-  const cover = item.type === 'cover' ? item : undefined;
-  const content = item.type === 'cover' ? item.preview : item;
   const theoretical = content.type === 'theory';
   const id = theoretical ? content.card.tagId : content.card.id;
   const saved = (theoretical ? savedTheoryIds : savedIds).includes(id);
-  const accent = cardAccent(item);
+  const accent = cardAccent(content);
   const label = theoretical ? '理論' : categoryMeta[content.card.categoryKey]?.label ?? content.card.categoryName;
-  const context = cover ? (cover.group.type === 'theory' ? 'テーマ' : '人物像')
-    : theoretical ? getTheoryCategoryLabel(content.card) || getTheoryCategoryTitle(content.card.categoryId) : content.card.subcategory.trim();
-  const title = cover?.title ?? content.card.title;
-  const isQuote = !cover && theoretical && (content.card.knowledgeType === 'aphorism' || !!content.card.quotation);
-  const summary = cover ? coverSummary(cover) : theoretical ? getTheoryReelSummary(content.card) : content.card.essence || content.card.subtitle || '';
-  const linkLabel = cover ? `${cover.group.name}の${cover.group.type === 'theory' ? '理論一覧' : '人物像ページ'}を開く` : `${title}を読む`;
-  const image = useMemo(() => imageFor(item), [item]);
+  const context = theoretical ? getTheoryCategoryLabel(content.card) || getTheoryCategoryTitle(content.card.categoryId) : content.card.subcategory.trim();
+  const title = content.card.title;
+  const isQuote = theoretical && (content.card.knowledgeType === 'aphorism' || !!content.card.quotation);
+  const summary = theoretical ? getTheoryReelSummary(content.card) : content.card.essence || content.card.subtitle || '';
+  const image = useMemo(() => imageFor(content), [content]);
   const imageKey = typeof image.source === 'number' ? image.source : image.source.uri;
-  return <View testID={cover && active ? 'home-deck-cover' : undefined} style={[styles.card, { width, height }, !visible && styles.hiddenFace, active && focused && styles.focused]}>
+  return <View style={[styles.card, { width, height }, !visible && styles.hiddenFace, active && focused && styles.focused]}>
     <View pointerEvents="none" accessible={false} style={styles.innerFrame} />
-    <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link" accessibilityLabel={linkLabel} disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={[styles.cardLink, compact && styles.compactCardLink]}>
+    <Pressable testID={active ? 'home-recommendation-card' : undefined} accessibilityRole="link" accessibilityLabel={title + 'を読む'} disabled={disabled || !active} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={[styles.cardLink, compact && styles.compactCardLink]}>
       <View style={styles.cardTop}><Text style={[styles.badge, { backgroundColor: accent }]}>{label}</Text><Text testID={active ? 'home-deck-context' : undefined} numberOfLines={1} accessibilityLabel={`${theoretical ? '理論分類' : '人物像'}：${context}`} style={styles.cardKind}>{context}</Text></View>
-      {cover ? null : <Text testID={active ? 'home-deck-number' : undefined} style={styles.cardNumber}>{theoretical ? getTheoryDisplayId(content.card) : getTechniqueDisplayId(content.card)}</Text>}
+      <Text testID={active ? 'home-deck-number' : undefined} style={styles.cardNumber}>{theoretical ? getTheoryDisplayId(content.card) : getTechniqueDisplayId(content.card)}</Text>
       {isQuote
         ? <Text testID={active ? 'home-deck-title' : undefined} accessibilityLabel={title} numberOfLines={3} ellipsizeMode="tail" style={[styles.title, styles.quoteTitle]}>{title}</Text>
-        : <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={title} minimumFontSize={17} style={[styles.title, compact && styles.compactTitle, cover && styles.coverTitle]} />}
+        : <TechniqueTitle testID={active ? 'home-deck-title' : undefined} title={title} minimumFontSize={17} style={[styles.title, compact && styles.compactTitle]} />}
       <View style={[styles.titleRule, compact && styles.compactTitleRule]}><View style={styles.ruleAccent} /><View style={styles.ruleRest} /></View>
       <View style={styles.quotation}>
         <Text accessible={false} style={styles.quoteMark}>“</Text>
@@ -476,7 +521,7 @@ function DiscoveryFace({ item, width, height, compact, active, visible, disabled
       </View>
       <View style={[styles.photoWrap, compact && styles.compactPhoto]}><Image testID={visible ? 'home-deck-photo' : undefined} source={failedSource === imageKey ? image.fallback : image.source} defaultSource={image.fallback} onError={() => setFailedSource(imageKey)} fadeDuration={0} resizeMode="cover" style={styles.photo} accessibilityLabel={`${label}のイメージ写真`} /><View testID={active ? 'home-deck-read-arrow' : undefined} style={styles.readArrow}><Text style={styles.readArrowText}>›</Text></View></View>
     </Pressable>
-    {cover ? null : <Pressable
+    <Pressable
       testID={active ? 'home-deck-save' : undefined}
       accessibilityRole="button"
       accessibilityLabel={saved ? 'お気に入りから外す' : 'お気に入りに保存'}
@@ -494,7 +539,7 @@ function DiscoveryFace({ item, width, height, compact, active, visible, disabled
         accessible={false}
         style={styles.saveDiamond}
       />
-    </Pressable>}
+    </Pressable>
   </View>;
 }
 
@@ -519,7 +564,16 @@ const styles = StyleSheet.create({
   cardNumber: { color: '#96702E', fontFamily: fonts.serif, fontSize: 15, lineHeight: 21, fontWeight: '600', marginTop: 3, letterSpacing: .2 },
   title: { color: '#24313A', fontFamily: fonts.serif, fontSize: 25, lineHeight: 34, fontWeight: '700', letterSpacing: .15, paddingTop: 5 },
   quoteTitle: { fontSize: 20, lineHeight: 28 },
-  coverTitle: { marginTop: 13, marginBottom: 7 },
+  coverLink: { flex: 1 },
+  coverPhoto: { overflow: 'hidden', backgroundColor: colors.paperDeep },
+  coverBody: { flex: 1, paddingHorizontal: 21, paddingTop: 15, paddingBottom: 13, alignItems: 'flex-start' },
+  coverBodyCompact: { paddingHorizontal: 15, paddingTop: 11 },
+  coverBadge: { alignSelf: 'flex-start', paddingHorizontal: 9 },
+  coverTitle: { width: '100%', marginTop: 5, color: colors.ink, fontFamily: fonts.serif, fontSize: 29, lineHeight: 36, fontWeight: '700' },
+  coverTitleCompact: { fontSize: 25, lineHeight: 31 },
+  coverCount: { marginTop: 3, color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 14, lineHeight: 19, fontWeight: '600' },
+  coverSummary: { marginTop: 5, marginRight: 29, color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
+  coverReadArrow: { bottom: 10, right: 10, borderWidth: 1, borderColor: colors.goldSoft },
   titleRule: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 11, marginBottom: 12 }, ruleAccent: { width: 72, height: 3, borderRadius: 2, backgroundColor: '#A67929' }, ruleRest: { flex: 1, height: 1, backgroundColor: '#E2D7C7' },
   quotation: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48 }, quoteMark: { color: '#B19152', fontFamily: fonts.serif, fontSize: 34, lineHeight: 36, width: 29 },
   summary: { flex: 1, color: '#42413E', fontFamily: fonts.serif, fontSize: 15, lineHeight: 23, fontWeight: '400', borderLeftWidth: 1, borderLeftColor: '#D8C7A4', paddingLeft: 10 },

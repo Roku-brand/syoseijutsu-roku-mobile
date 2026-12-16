@@ -50,8 +50,8 @@ for (const width of [320, 375, 390, 430, 768, 1440]) {
     expect(new Set(boxes.map(b => b.height)).size).toBe(1);
     if (width < 700) expect(boxes[0].height).toBeLessThanOrEqual(68);
     const deckBottom = Math.max(front.y + front.height, ...await page.getByTestId('home-deck-layer').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().bottom)));
-    expect(boxes[0].y - deckBottom).toBeGreaterThanOrEqual(32);
-    expect(boxes[0].y - deckBottom).toBeLessThanOrEqual(40);
+    expect(boxes[0].y - deckBottom).toBeGreaterThanOrEqual(21);
+    expect(boxes[0].y - deckBottom).toBeLessThanOrEqual(30);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath(`portrait-${width}.png`) });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -76,4 +76,56 @@ test('the cover and five cards loop, cancel and shuffle without restoring pagina
   await page.getByTestId('home-discovery-refresh').click(); await ready(page);
   for (const id of ['home-deck-controls', 'home-deck-position', 'home-deck-indicators']) await expect(page.getByTestId(id)).toHaveCount(0);
   await expect(page.getByTestId('home-deck-cover')).toBeVisible();
+});
+
+for (const width of [320, 390]) test('表紙は画像が上、構成カードは文字が上に並ぶ ' + width, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await ready(page);
+  await page.evaluate(() => document.fonts.ready);
+  const front = page.getByTestId('home-deck-front');
+  const readingSize = (await front.boundingBox())!;
+  const reading = front.getByTestId('home-recommendation-card');
+  await expect(reading.getByTestId('home-deck-number')).toBeVisible();
+  await expect(front.getByTestId('home-deck-save')).toBeVisible();
+  const readingTitle = (await reading.getByTestId('home-deck-title').boundingBox())!;
+  const readingPhoto = (await reading.getByTestId('home-deck-photo').boundingBox())!;
+  expect(readingTitle.y + readingTitle.height).toBeLessThan(readingPhoto.y);
+  await expect.poll(() => reading.getByTestId('home-deck-photo').locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({ path: test.info().outputPath('reading-card-' + width + '.png'), scale: 'css' });
+
+  await turnDeck(page, -1);
+  await expectDeckCursor(page, 0);
+  await ready(page);
+  const cover = front.getByTestId('home-deck-cover');
+  const coverSize = (await cover.boundingBox())!;
+  expect(coverSize.height).toBeCloseTo(readingSize.height, 0);
+  expect(coverSize.width).toBeCloseTo(readingSize.width, 0);
+  await expect(cover.getByTestId('home-deck-title')).toHaveAttribute('aria-label', persona.name);
+  await expect(cover.getByTestId('home-deck-cover-count')).toHaveText('5つの処世術');
+  await expect(cover.getByTestId('home-deck-cover-summary')).toBeVisible();
+  await expect(cover.getByTestId('home-deck-essence')).toHaveCount(0);
+  await expect(cover.getByTestId('home-deck-save')).toHaveCount(0);
+  const photo = cover.getByTestId('home-deck-photo');
+  await expect.poll(() => photo.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const photoBounds = (await photo.boundingBox())!;
+  expect(photoBounds.height / coverSize.height).toBeGreaterThan(.46);
+  expect(photoBounds.height / coverSize.height).toBeLessThan(.52);
+  expect(photoBounds.y + photoBounds.height).toBeLessThan((await cover.getByTestId('home-deck-context').boundingBox())!.y);
+  const summary = (await cover.getByTestId('home-deck-cover-summary').boundingBox())!;
+  const arrow = (await cover.getByTestId('home-deck-read-arrow').boundingBox())!;
+  expect(summary.y + summary.height).toBeLessThanOrEqual(coverSize.y + coverSize.height);
+  expect(arrow.x + arrow.width).toBeLessThan(coverSize.x + coverSize.width);
+  await page.locator(':focus').blur();
+  await page.screenshot({ path: test.info().outputPath('persona-cover-' + width + '.png'), scale: 'css' });
+
+  await page.getByTestId('home-deck-filter').click();
+  await page.getByTestId('home-deck-filter-theory').click();
+  await ready(page);
+  await expect(cover.getByTestId('home-deck-context')).toHaveCSS('background-color', 'rgb(65, 70, 73)');
+  await expect(cover.getByTestId('home-deck-cover-count')).toHaveText(/^5つの(理論|名言)$/);
+  await expect(photo.getByTestId(/^category-art-/).locator('img')).toBeVisible();
+  await expect.poll(() => photo.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({ path: test.info().outputPath('theory-cover-' + width + '.png'), scale: 'css' });
 });
