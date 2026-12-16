@@ -76,6 +76,9 @@ for (const width of [320, 390, 768, 1440]) {
     for (const card of await shelf.all()) {
       const name = card.getByTestId('home-technique-persona');
       await expect(name).toBeVisible();
+      expect(await name.evaluate(node =>
+        node.getBoundingClientRect().height <= 17 && node.scrollWidth <= node.clientWidth + 1,
+      )).toBe(true);
       const title = (await card.getByRole('link').getAttribute('aria-label'))!.replace(/を読む$/, '');
       expect(personasByTitle.get(title)?.has((await name.textContent())!)).toBe(true);
       const label = card.getByTestId('home-shelf-category-label');

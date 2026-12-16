@@ -83,6 +83,9 @@ function ShelfCard({ item, width }: {
   const label = item.type === 'technique' ? item.card.categoryName : '理論';
   const badgeColor = contentBadgeColor(item.type, category);
   const context = item.type === 'technique' ? item.card.subcategory.trim() : getTheoryCategoryLabel(item.card);
+  // Account for the card padding, the label's padding and the gap before the name.
+  const contextWidth = width - 48 - [...label].length * 11;
+  const contextFontSize = Math.min(11, Math.max(9, Math.floor(contextWidth / Math.max(1, [...context].length))));
   return <View testID={`home-${item.type}-card`} style={[preview.contentCard, { width }]}>
     <Pressable accessibilityRole="link" accessibilityLabel={title + 'を読む'} accessibilityHint={context || undefined}
       onPress={() => router.push(item.type === 'technique' ? techniqueRoute(id) : theoryRoute(id))}
@@ -91,7 +94,8 @@ function ShelfCard({ item, width }: {
       <View style={preview.contentBody}>
         <View style={s.shelfMeta}>
           <Text testID="home-shelf-category-label" numberOfLines={1} style={[preview.categoryLabel, s.shelfBadge, { backgroundColor: badgeColor, borderColor: badgeColor }]}>{label}</Text>
-          {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : 'home-theory-category'} style={s.shelfContext}>{context}</Text> : null}
+          {context ? <Text testID={item.type === 'technique' ? 'home-technique-persona' : 'home-theory-category'}
+            numberOfLines={1} style={[s.shelfContext, { fontSize: contextFontSize }]}>{context}</Text> : null}
         </View>
         {item.type === 'technique'
           ? <TechniqueTitle title={title} minimumFontSize={14} maxLines={2} style={preview.contentTitle} />
@@ -221,7 +225,7 @@ const s = StyleSheet.create({
   rankChevron: { position: 'absolute', right: 12, bottom: 9, fontSize: 22, lineHeight: 25, color: colors.goldDeep },
   shelfMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   shelfBadge: { flexShrink: 0, alignSelf: 'center' },
-  shelfContext: { flexShrink: 1, minWidth: 0, color: colors.inkSoft, fontFamily: fonts.serif, fontSize: 11, lineHeight: 16, fontWeight: '600' },
+  shelfContext: { flexShrink: 1, minWidth: 0, color: colors.inkSoft, fontFamily: fonts.serif, lineHeight: 16, fontWeight: '600' },
   rail: { flexGrow: 0 },
   railContent: { gap, paddingBottom: 5 },
 });
