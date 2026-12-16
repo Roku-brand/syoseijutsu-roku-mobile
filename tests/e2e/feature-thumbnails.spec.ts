@@ -56,3 +56,38 @@ test('CMSで差し替えた写真とタイトルを優先し、古い見出し�
   await expect(cover.locator('img')).toHaveAttribute('src', /true-intelligence-cover/);
   await expect(cover).toHaveText('');
 });
+
+test('公開記事の専用サムネイルを共用し、本文では登録画像を表示する', async ({ page }) => {
+  const originalName = '1796304943982-hny28xy8.png';
+  const article = {
+    ...articles[1],
+    id: 'c8a5f5b3-2fe5-4d89-a208-41cb15a958ad',
+    slug: 'emotional-labor',
+    title: '人間関係における感情労働',
+    image_path: `https://example.supabase.co/storage/v1/object/public/content-images/feature/${originalName}`,
+    is_featured: true,
+  };
+  await page.route('**/rest/v1/**', route => route.fulfill(
+    route.request().url().includes('/feature_articles')
+      ? { json: [articles[0], article] }
+      : { status: 503, json: {} },
+  ));
+  await page.route(`**/${originalName}`, route => route.fulfill({ path: 'assets/features/emotional-labor-thumbnail.webp' }));
+
+  await page.goto('/');
+  const thumbnail = /emotional-labor-thumbnail/;
+  const homeCard = page.getByRole('link', { name: `特集「${article.title}」を読む` });
+  await expect(homeCard.locator('img')).toHaveAttribute('src', thumbnail);
+
+  await page.goto('/features');
+  const card = page.getByTestId('feature-card').filter({ hasText: article.title });
+  const preview = page.getByRole('button', { name: `ヒーローに${article.title}を表示` });
+  await expect(card.locator('img')).toHaveAttribute('src', thumbnail);
+  await expect(preview.locator('img')).toHaveAttribute('src', thumbnail);
+  await preview.click();
+
+  const hero = page.getByTestId('features-hero');
+  await expect(hero.getByRole('link', { name: `${article.title}を開く` }).locator('img')).toHaveAttribute('src', thumbnail);
+  await hero.getByRole('link', { name: `${article.title}を読む` }).click();
+  await expect(page.getByTestId('feature-article').locator(`img[src*="${originalName}"]`)).toBeVisible();
+});

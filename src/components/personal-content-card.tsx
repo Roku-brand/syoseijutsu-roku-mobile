@@ -3,8 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from './ui';
 import { CategoryArt } from './ranking-art';
-import { featureCover } from '@/data/feature-covers';
-import { featureImage } from './feature-article';
+import { featurePlaceholder, resolveFeatureArtwork } from '@/data/feature-images';
 import type { FeatureArticle } from '@/data/features';
 import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensions';
 import { colors, fonts } from '@/constants/theme';
@@ -18,7 +17,7 @@ export function PersonalContentCard({ row, onPress, favorite }: { row: PersonalC
   return <View testID={`personal-content-${row.kind}`} style={[styles.row, mobile && styles.rowMobile]}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${row.title}を開く`} onPress={onPress} style={({ pressed }) => [styles.open, Boolean(favorite) && styles.openWithFavorite, pressed && styles.pressed]}>
       <View testID="personal-card-image" style={[styles.art, mobile && styles.artMobile]}>{row.kind === 'feature'
-        ? <Image source={row.article ? featureCover(row.article)?.compactSource ?? featureImage(row.article.image_path) : featureImage(null)} contentFit="cover" accessible={false} cachePolicy="memory-disk" style={StyleSheet.absoluteFill} />
+        ? <Image source={row.article ? resolveFeatureArtwork(row.article, 'compact').source : featurePlaceholder} contentFit="cover" accessible={false} cachePolicy="memory-disk" style={StyleSheet.absoluteFill} />
         : <CategoryArt category={row.category} compact />}</View>
       <View style={styles.copy}><AppText style={[styles.label, mobile && styles.labelMobile, { color: tone }]}>{row.label}</AppText>{row.kind === 'technique' ? <TechniqueTitle title={row.title} minimumFontSize={14} style={[styles.title, mobile && styles.titleMobile]} /> : <AppText numberOfLines={2} style={[styles.title, mobile && styles.titleMobile]}>{row.title}</AppText>}{row.description ? <AppText numberOfLines={1} style={[styles.description, mobile && styles.descriptionMobile]}>{row.description}</AppText> : null}</View><AppText accessibilityElementsHidden style={[styles.arrow, Boolean(favorite) && styles.arrowWithFavorite]}>›</AppText>
     </Pressable>
