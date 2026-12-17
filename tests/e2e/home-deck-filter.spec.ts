@@ -67,7 +67,7 @@ test('ホームの先頭で引いて離すと振動とともに更新し、表�
   await page.getByTestId('home-deck-filter').click();
   await page.getByTestId('home-deck-filter-theory').click();
   await ready(page);
-  await expect(page.getByTestId('home-deck-title')).toHaveAttribute('aria-label', /^.+（.+） 5選$/);
+  await expect(page.getByTestId('home-deck-cover-count')).toHaveText(/^5つの(理論|名言)$/);
   const [, theoryCategory, subcategory] = JSON.parse((await read(page)).groupId);
   await page.getByTestId('home-deck-read-arrow').click();
   await expect.poll(() => {
@@ -104,8 +104,9 @@ for (const width of [375, 1440]) {
       expect(new Set(original).size).toBe(5);
       const group = JSON.parse((await read(page)).groupId) as [string, string, string];
       await expect(page.getByTestId('home-deck-cover')).toBeVisible();
-      await expect(page.getByTestId('home-deck-title')).toHaveAttribute('aria-label', / 5選$/);
-      if (key === 'theory') await expect(page.getByTestId('home-recommendation-card').getByText('理論', { exact: true })).toHaveCSS('background-color', 'rgb(65, 70, 73)');
+      await expect(page.getByTestId('home-deck-title')).not.toHaveText(/5選$/);
+      await expect(page.getByTestId('home-deck-cover-count')).toHaveText(group[0] === 'persona' ? '5つの処世術' : /^5つの(理論|名言)$/);
+      if (key === 'theory') await expect(page.getByTestId('home-deck-context')).toHaveCSS('background-color', 'rgb(65, 70, 73)');
       await turnDeck(page);
       await ready(page);
       const contexts = new Set<string>();

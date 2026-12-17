@@ -1,5 +1,6 @@
 import { turnDeck, expectDeckCursor } from './deck-helpers';
 import { expect, test, type Page } from '@playwright/test';
+import { getTheoryCategoryLabel } from '../../src/data/theory-categories';
 
 const key = '@shoseijutsu-roku/discovery-deck/v1/free';
 const state = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key);
@@ -112,7 +113,10 @@ test('the deck label updates immediately and shuffle keeps the shortcut shelf in
     expect(updated.cursor).toBe(0);
     expect(updated.order.filter((id: string) => old.order.includes(id))).toEqual([]);
     await expectDeckCursor(page, 0);
-    if (category !== 'all') await expect(page.getByTestId('home-recommendation-card').getByText(label, { exact: true })).toBeVisible();
+    if (category !== 'all') {
+      const categoryId = JSON.parse(updated.groupId)[1];
+      await expect(page.getByTestId('home-deck-context')).toHaveText(category === 'theory' ? getTheoryCategoryLabel(categoryId) : label);
+    }
     await filter.scrollIntoViewIfNeeded();
     await page.screenshot({ path: test.info().outputPath(`selected-${category}.png`) });
   }

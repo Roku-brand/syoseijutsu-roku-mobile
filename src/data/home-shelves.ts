@@ -1,20 +1,13 @@
 import { canReadTechnique, canReadTheory, isFreePersona } from '@/access/access-config';
 import { categories, techniqueCards, theories } from './catalog';
 import { getPersonaPresentation } from './persona-presentation';
-import { DEFAULT_RANKINGS, type RankedContent, type RankingDivision } from './popular-rankings';
+import type { RankedContent, RankingDivision } from './popular-rankings';
 import { getTheoryReelSummary } from './theory-display';
 import { isRetiredTheoryId } from './theory-knowledge';
 
 export function podium(entries: RankedContent[], division: RankingDivision) {
-  const ranked = entries.filter(row => row.division === division && row.title && row.content_id)
+  return entries.filter(row => row.division === division && row.title && row.content_id && row.rank >= 1 && row.rank <= 3)
     .sort((a, b) => a.rank - b.rank);
-  const fallback = DEFAULT_RANKINGS.filter(row => row.division === division);
-  const unique = new Map<string, RankedContent>();
-  for (const row of [...ranked, ...fallback]) {
-    if (!unique.has(row.content_id)) unique.set(row.content_id, row);
-    if (unique.size === 3) break;
-  }
-  return [...unique.values()];
 }
 
 // Fisher–Yates over a private copy. A repeatable draw avoids reshuffling when
