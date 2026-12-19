@@ -54,6 +54,8 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     expect(box.y).toBeCloseTo(principlesBox.y, 0);
     expect(box.height).toBeCloseTo(principlesBox.height, 0);
     await page.getByRole('button', { name: '原則を閉じる' }).last().click();
+    await expect(page.getByTestId('principles-popup')).toHaveCount(0);
+    await page.evaluate(() => document.fonts.ready);
     await page.getByTestId('home-scroll').evaluate(node => { node.scrollTop = node.scrollHeight; });
     const rail = (await page.getByTestId('home-editorial-rail').boundingBox())!;
     const cards = page.getByTestId('home-editorial-card').or(page.getByTestId('home-editorial-fallback'));
