@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useAccess } from '@/access/access-state';
 import { BookScreen } from '@/components/book-ui';
 import { FeatureCard } from '@/components/feature-card';
+import { LoadingOverlay } from '@/components/loading-overlay';
 import { catalogIndexLayout } from '@/components/catalog-index-controls';
 import { SearchMark } from '@/components/search-mark';
 import { TechniqueRow } from '@/components/technique-row';
@@ -103,7 +104,7 @@ export default function SearchScreen() {
             <AppText style={styles.resultTitle}>「{submittedQuery}」の検索結果</AppText>
             <AppText style={styles.resultNote}>{resultKind}{mode === 'features' && (featuresLoading || featuresError) ? '' : ` ${count}件`}</AppText>
           </View>
-          {waitingForAutoResults || mode === 'features' && featuresLoading ? <View accessibilityLiveRegion="polite" style={styles.empty}><AppText style={styles.emptyText}>特集を読み込んでいます…</AppText></View>
+          {waitingForAutoResults || mode === 'features' && featuresLoading ? <View style={styles.pendingResults}><LoadingOverlay message="特集を読み込んでいます…" /></View>
             : mode === 'features' && featuresError ? <View accessibilityLiveRegion="polite" style={styles.empty}><AppText style={styles.emptyText}>{featuresError}</AppText><Pressable accessibilityRole="button" accessibilityLabel="特集を再読み込み" onPress={() => void refreshFeatures()} style={styles.retry}><AppText style={styles.clearText}>再読み込み</AppText></Pressable></View>
             : count ? (
             mode === 'features'
@@ -134,6 +135,7 @@ function ModeTab({ label, count, selected, onPress }: { label: string; count?: n
 }
 
 const styles = StyleSheet.create({
+  pendingResults: { minHeight: 144 },
   personaResults: { gap: 8, marginBottom: 24 },
   personaResult: { minHeight: 44, padding: 12, borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.surface },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14, justifyContent: 'center' },

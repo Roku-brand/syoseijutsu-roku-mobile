@@ -23,6 +23,7 @@ import { DiscoveryFilterButton } from './discovery-filter-button';
 import { DiscoveryActionButton, HOME_DECK_CONTROL_GOLD } from './discovery-action-button';
 import { DiscoveryControlIcon } from './discovery-control-icon';
 import { TechniqueTitle } from './technique-title';
+import { LoadingOverlay } from './loading-overlay';
 import { CategoryArt } from './ranking-art';
 import type { ReadingContent } from '@/data/reading-recommendations';
 import type { DiscoveryFilter } from '@/data/discovery-filter';
@@ -438,6 +439,7 @@ export function HomeRecommendationDeck({ cardWidth, cardHeight: baseCardHeight =
               </> : <View testID="home-deck-skeleton" style={[styles.card, { width: cardWidth, height: cardHeight }]}><View style={styles.skeletonLabel} /><View style={styles.skeletonTitle} /><View style={styles.skeletonText} /><View style={styles.skeletonImage} /></View>}
             </View></Animated.View>;
         })}
+      <LoadingOverlay message={deck.loading ? 'おすすめを読み込んでいます…' : undefined} />
     </View>
   </View>;
 }

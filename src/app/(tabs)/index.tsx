@@ -48,7 +48,7 @@ export default function HomeScreen() {
 
 
   return (
-    <BookScreen testID="home-scroll" onPullRefresh={refreshHome} refreshRef={refreshPage} onReselectAtTop={requestRefresh} loadingMessage={accessState === 'paid' && secureContentStatus === 'loading' ? '知識を読み込んでいます…' : undefined} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, desktop && styles.pageDesktop, mobile && styles.pageMobile]}>
+    <BookScreen testID="home-scroll" onPullRefresh={refreshHome} refreshRef={refreshPage} onReselectAtTop={requestRefresh} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, desktop && styles.pageDesktop, mobile && styles.pageMobile]}>
 
       <View testID="home-recommendations-section" style={styles.discovery}>
         <HomeThemeBackdrop width={desktop ? width - 138 : width} desktop={desktop} />

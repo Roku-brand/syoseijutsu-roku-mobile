@@ -18,6 +18,8 @@ async function mockCatalog(page: Page, complete = false, failureStatus = 503) {
   let secureReads = 0;
   let publicReads = 0;
   let revisionReads = 0;
+  let accessGate: Promise<void> | undefined;
+  let contentGate: Promise<void> | undefined;
   const technique = () => ({ id:'master336-001', persona_id:'印象がいい人', category:'interpersonal', title:`更新タイトル${revision}`, essence:`更新原理${revision}。`, explanation:`更新解説${revision}。`, practices:[`更新実践${revision}`], examples:[], cautions:[], theory_ids:[], primary_theory_ids:[], status:'published', display_order:1, access_tier:complete ? 'complete' : 'free' });
   const theory = JSON.parse(fs.readFileSync('src/data/generated/theories.json','utf8')).find((row: {accessTier?:string})=>row.accessTier==='complete');
   await page.route('**/rest/v1/**',route=>{
@@ -40,9 +42,13 @@ async function mockCatalog(page: Page, complete = false, failureStatus = 503) {
     const project=new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'https://example.supabase.co').hostname.split('.')[0];
     await page.addInitScript(({key,session})=>localStorage.setItem(key,JSON.stringify(session)),{key:`sb-${project}-auth-token`,session});
     await page.route('**/auth/v1/**',route=>route.fulfill({json:user}));
-    await page.route('**/functions/v1/**',route=>{
+    await page.route('**/functions/v1/**',async route=>{
       const url=new URL(route.request().url());
-      if(url.pathname.endsWith('/access')) return route.fulfill({json:{access:'active',accessType:'thirty_day',accessExpiresAt:'2099-01-01T00:00:00Z'}});
+      if(url.pathname.endsWith('/access')) {
+        await accessGate;
+        return route.fulfill({json:{access:'active',accessType:'thirty_day',accessExpiresAt:'2099-01-01T00:00:00Z'}});
+      }
+      if (url.pathname.endsWith('/paid-content')) await contentGate;
       if(offline) return route.fulfill({status:503,json:{message:'offline'}});
       const kind=url.searchParams.get('type');
       if(kind==='technique') secureReads++;
@@ -51,7 +57,7 @@ async function mockCatalog(page: Page, complete = false, failureStatus = 503) {
       return route.fulfill({json:{items:[{payload}]}});
     });
   }
-  return {edit:()=>{revision++;},setOffline:(value:boolean)=>{offline=value;},setRevisionOffline:(value:boolean)=>{revisionOffline=value;},publicAttempts:()=>publicAttempts,secureReads:()=>secureReads,publicReads:()=>publicReads,revisionReads:()=>revisionReads};
+  return {hold:(access:Promise<void>,content:Promise<void>)=>{accessGate=access;contentGate=content;},edit:()=>{revision++;},setOffline:(value:boolean)=>{offline=value;},setRevisionOffline:(value:boolean)=>{revisionOffline=value;},publicAttempts:()=>publicAttempts,secureReads:()=>secureReads,publicReads:()=>publicReads,revisionReads:()=>revisionReads};
 }
 
 test('通信失敗の帯を表示せず、リビジョン取得に失敗していても裏で自動復旧する', async ({ page }) => {
@@ -176,4 +182,32 @@ test('バックグラウンドの定期通信は止まり、復帰確認は短�
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
   expect(db.revisionReads()).toBe(returnedReads);
   expect(db.publicReads()).toBe(returnedPublicReads);
+});
+
+test('利用資格の確認後は、通信が続いていても保存済みの完全版をすぐ読める', async ({ page }) => {
+  const db = await mockCatalog(page, true);
+  const cacheKey = '@shoseijutsu-roku/paid-content/v11';
+  await page.goto('/card/master336-001');
+  await expect(page.getByText('更新解説1。', { exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(key => Boolean(localStorage.getItem(key)), cacheKey)).toBe(true);
+
+  db.edit();
+  let releaseAccess!: () => void;
+  let releaseContent!: () => void;
+  const accessGate = new Promise<void>(resolve => { releaseAccess = resolve; });
+  const contentGate = new Promise<void>(resolve => { releaseContent = resolve; });
+  db.hold(accessGate, contentGate);
+  await page.reload();
+  try {
+    await expect(page.getByText('利用状態を確認しています', { exact: true })).toBeVisible();
+    await expect(page.getByText('更新解説1。', { exact: true })).toHaveCount(0);
+    releaseAccess();
+    await expect(page.getByText('更新解説1。', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('page-loading')).toHaveCount(0);
+    await expect(page.getByText('更新解説2。', { exact: true })).toHaveCount(0);
+  } finally {
+    releaseAccess();
+    releaseContent();
+  }
+  await expect(page.getByText('更新解説2。', { exact: true })).toBeVisible();
 });
