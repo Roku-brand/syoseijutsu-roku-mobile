@@ -54,3 +54,26 @@ test('特集の取得が失敗したときだけエラーを出し、再試行�
   await expect(page.getByText('現在公開中の特集はありません。')).toBeVisible();
   await expect(loading).toHaveCount(0);
 });
+
+test('検索の特集タブでは、通信待ちをアニメーションで知らせる', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/rest/v1/feature_articles?**', async route => {
+    await gate;
+    await route.fulfill({ json: [] });
+  });
+  try {
+    await page.goto('/search?q=会話&mode=techniques');
+    const tabs = page.getByRole('tablist');
+    await tabs.getByRole('tab', { name: /^特集/ }).click();
+    const loading = page.getByTestId('page-loading');
+    await expect(loading.getByRole('status')).toHaveText('特集を読み込んでいます…');
+    await expect(loading.getByRole('progressbar', { includeHidden: true })).toHaveCount(1);
+    await tabs.getByRole('tab', { name: /^処世術/ }).click();
+    await expect(loading).toHaveCount(0);
+    await tabs.getByRole('tab', { name: /^特集/ }).click();
+    await expect(loading).toBeVisible();
+  } finally { release(); }
+  await expect(page.getByTestId('page-loading')).toHaveCount(0);
+});

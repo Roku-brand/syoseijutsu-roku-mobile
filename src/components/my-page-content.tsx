@@ -27,7 +27,7 @@ export default function MyPageContent() {
   const narrow = width > 0 && width < 360;
   const { user, profile, loading: authLoading } = useAuth();
   const { accessState, accessInfo, isPaid } = useAccess();
-  const { personalPrinciple, updatePersonalPrinciple } = useAppState();
+  const { hydrated, personalPrinciple, updatePersonalPrinciple } = useAppState();
   const [principleEditing, setPrincipleEditing] = useState(false);
   const [principleDraft, setPrincipleDraft] = useState(personalPrinciple);
   const [principleContentHeight, setPrincipleContentHeight] = useState(0);
@@ -41,7 +41,7 @@ export default function MyPageContent() {
 
 
   const openPrincipleEditor = () => { void Haptics.selectionAsync().catch(() => undefined); setPrincipleDraft(personalPrinciple); setPrincipleEditing(true); };
-  return <BookScreen testID="my-page-scroll" contentContainerStyle={[styles.content, mobile && styles.contentMobile]}>
+  return <BookScreen testID="my-page-scroll" loadingMessage={hydrated ? undefined : 'マイページを読み込んでいます…'} contentContainerStyle={[styles.content, mobile && styles.contentMobile]}>
     <View testID="my-page-dashboard" style={styles.dashboard}>
         <View testID="profile-principle-card" style={styles.profileCard}>
           <View style={[styles.profileRow, mobile && styles.profileRowMobile]}>

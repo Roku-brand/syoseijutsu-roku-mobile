@@ -61,6 +61,9 @@ export function AccessProvider({ children }: PropsWithChildren) {
   const secureRevision = useRef<string | null>(null);
   const lastForegroundCheck = useRef(0);
   const previousAccessState = useRef(actualAccessState);
+  const verification = useRef(0);
+  const currentUserId = useRef(user?.id);
+  currentUserId.current = user?.id;
   useEffect(() => { previousAccessState.current = actualAccessState; }, [actualAccessState]);
 
   const refreshPublishedContent = useCallback(async (options?: { reuseInFlight?: boolean }): Promise<boolean> => {
@@ -90,45 +93,58 @@ export function AccessProvider({ children }: PropsWithChildren) {
     if (changed) publicRevision.current = requestedRevision;
   }, []);
 
-  const synchronizeSecureContent = useCallback(async (userId: string) => {
-    // Capture the revision before fetching bodies so an edit made during the
-    // request remains detectable on the next check.
+  const synchronizeSecureContent = useCallback(async (userId: string, isCurrent: () => boolean) => {
+    // Read the revision alongside the content. It is needed for future
+    // refreshes, but should not delay a reader opening the catalogue.
     const revisionRequest = readContentRevision();
+    const contentApplied = () => {
+      if (!isCurrent()) return;
+      if (hasHydratedSecureContent(userId)) setSecureContentStatus('ready');
+      setCatalogRevision(value => value + 1);
+    };
     if (hasHydratedSecureContent(userId)) {
-      const revision = await revisionRequest;
-      // An already unlocked catalogue still needs fresh bodies after a DB edit.
-      // Keep the readable catalogue and its cache if the network is unavailable.
-      if (revision !== null && revision !== publicRevision.current) await checkPublishedContent(true, revision);
-      if (revision !== null && revision !== secureRevision.current) {
-        const refreshed = await refreshSecureContent(() => setCatalogRevision((value) => value + 1));
-        if (refreshed) secureRevision.current = revision;
-      }
       setSecureContentStatus('ready');
+      const revision = await revisionRequest;
+      if (!isCurrent() || revision === null) return;
+      if (revision !== publicRevision.current) await checkPublishedContent(true, revision);
+      if (isCurrent() && revision !== secureRevision.current) {
+        const refreshed = await refreshSecureContent(contentApplied);
+        if (refreshed && isCurrent()) secureRevision.current = revision;
+      }
       return;
     }
+
     setSecureContentStatus('loading');
+    const restored = await restoreCachedSecureContent(userId);
+    if (!isCurrent()) return;
+    if (restored) contentApplied();
+
     try {
-      await hydrateSecureContent(() => setCatalogRevision((value) => value + 1));
-      const revision = await revisionRequest;
-      secureRevision.current = revision;
-      setSecureContentStatus('ready');
-      await checkPublishedContent(true, revision);
-    } catch {
-      if (await restoreCachedSecureContent(userId)) {
-        setSecureContentStatus('ready');
-        setCatalogRevision((value) => value + 1);
-        await checkPublishedContent(true);
-        return;
+      if (restored) {
+        // The verified user's cache is readable while fresh data arrives.
+        if (!await refreshSecureContent(contentApplied)) return;
+      } else {
+        await hydrateSecureContent(contentApplied);
+        if (isCurrent() && hasHydratedSecureContent(userId)) setSecureContentStatus('ready');
       }
-      // Never expose the intentionally blank public-catalogue shell as a
-      // usable theory title. Theory surfaces show a quiet retry state instead.
-      setSecureContentStatus('error');
-      setCatalogRevision((value) => value + 1);
-      await checkPublishedContent(true);
+      const revision = await revisionRequest;
+      if (isCurrent()) secureRevision.current = revision;
+    } catch {
+      if (!isCurrent()) return;
+      if (await restoreCachedSecureContent(userId)) contentApplied();
+      else if (isCurrent()) {
+        setSecureContentStatus('error');
+        setCatalogRevision(value => value + 1);
+      }
+    } finally {
+      const revision = await revisionRequest;
+      if (isCurrent()) await checkPublishedContent(true, revision);
     }
   }, [checkPublishedContent]);
 
   const refreshAccess = useCallback(async (): Promise<AccessState> => {
+    const attempt = ++verification.current;
+    const isCurrent = () => attempt === verification.current && currentUserId.current === user?.id;
     if (loading) {
       // Wait for the locally persisted auth session before binding cached paid
       // content to a user. The guest catalogue is already visible meanwhile.
@@ -151,12 +167,13 @@ export function AccessProvider({ children }: PropsWithChildren) {
       const verified: VerifiedAccess = role === 'owner'
         ? { ...FREE_ACCESS, status: 'active', accessType: 'legacy_lifetime' }
         : await fetchVerifiedAccess();
+      if (!isCurrent()) return 'checking';
       setAccessInfo(verified);
       if (verified.status === 'active') {
         setActualAccessState('paid');
         // The edition unlock remains responsive, while theory surfaces wait
         // for verified title data instead of exposing a public shell.
-        void synchronizeSecureContent(user.id);
+        void synchronizeSecureContent(user.id, isCurrent);
         return 'paid';
       }
       const nextState: AccessState = 'free';
@@ -173,6 +190,7 @@ export function AccessProvider({ children }: PropsWithChildren) {
       }
       return nextState;
     } catch {
+      if (!isCurrent()) return 'checking';
       // A time-limited entitlement cannot be safely extended from a local
       // cache or device clock. Keep the data stored, but lock it until the
       // server can verify the current entitlement again.
@@ -260,6 +278,7 @@ export function AccessProvider({ children }: PropsWithChildren) {
   }, [isOwner]);
 
   const continueAsGuest = useCallback(() => {
+    verification.current += 1;
     purgeSecureContent();
     setSecureContentStatus('idle');
     setCatalogRevision((value) => value + 1);

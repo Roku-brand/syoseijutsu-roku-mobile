@@ -4,6 +4,8 @@ import { Animated, Platform, StyleSheet, View, type ViewStyle } from 'react-nati
 import { colors } from '@/constants/theme';
 import { motion } from '@/constants/motion';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useMainSectionNavigation } from '@/navigation/main-section-state';
+import { LoadingOverlay } from './loading-overlay';
 import { DETAIL_SWIPE_EDGE_INSET, DetailPageTurnContext, useDetailPageTurnMotion } from '@/hooks/use-detail-page-turn';
 
 const tabPaths = ['/', '/discover', '/learn', '/my-os'] as const;
@@ -20,6 +22,7 @@ function stackDepth(state: RouteState | undefined): number {
 export function RouteTransition({ children, disabled = false }: PropsWithChildren<{ disabled?: boolean }>) {
   const pathname = usePathname();
   const navigation = useNavigationContainerRef();
+  const { tabNavigationPending } = useMainSectionNavigation();
   // Route groups may change while the public path stays the same.
   const routeKey = pathname;
   const reduced = useReducedMotion();
@@ -87,6 +90,7 @@ export function RouteTransition({ children, disabled = false }: PropsWithChildre
             {children}
           </PaperTurn>
         </View>
+        <LoadingOverlay message={!disabled && tabNavigationPending ? '画面を読み込んでいます…' : undefined} />
       </View>
     </DetailPageTurnContext.Provider>
   );

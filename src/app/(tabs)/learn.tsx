@@ -36,7 +36,7 @@ function Chevron({ expanded, sided = false }: { expanded?: boolean; sided?: bool
 
 export default function LearnHomeScreen() {
   const router = useRouter();
-  const { learningRecords, reviewCaseIds } = useAppState();
+  const { hydrated, learningRecords, reviewCaseIds } = useAppState();
   const { isPaid } = useAccess();
   const { desktop, width } = useResponsiveLayout();
   const narrow = width < 410;
@@ -56,7 +56,7 @@ export default function LearnHomeScreen() {
     router.push({ pathname: '/learn/[caseId]', params: { caseId: item.id, retry: '1' } });
   };
 
-  return <BookScreen testID="learn-scroll" contentContainerStyle={[styles.content, desktop && styles.contentDesktop]}>
+  return <BookScreen testID="learn-scroll" loadingMessage={hydrated ? undefined : '学習の記録を読み込んでいます…'} contentContainerStyle={[styles.content, desktop && styles.contentDesktop]}>
     <View testID="learning-hero" style={[styles.hero, desktop && styles.heroDesktop]}>
       <View style={styles.heroCopy}>
         <AppText accessibilityRole="header" aria-level={1} style={[styles.heroTitle, narrow && styles.heroTitleNarrow, desktop && styles.heroTitleDesktop]}>知識を、判断力に。</AppText>

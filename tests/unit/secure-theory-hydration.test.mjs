@@ -8,7 +8,7 @@ const retiredIds=JSON.parse(fs.readFileSync('src/data/generated/retired-theory-i
 globalThis.__secureTheoryTest = {};
 const mocks = {
   '@/data/theory-knowledge': 'const ids='+JSON.stringify(retiredIds)+';export const isRetiredTheoryId=id=>ids.includes(id);',
-  '@react-native-async-storage/async-storage': 'export default {getItem:async()=>globalThis.__secureTheoryTest.cache??null,setItem:async(_key,value)=>{globalThis.__secureTheoryTest.cache=value;},removeItem:async()=>{globalThis.__secureTheoryTest.cache=null;}};',
+  '@react-native-async-storage/async-storage': 'export default {getItem:async()=>globalThis.__secureTheoryTest.readCache ? globalThis.__secureTheoryTest.readCache() : globalThis.__secureTheoryTest.cache??null,setItem:async(_key,value)=>{globalThis.__secureTheoryTest.cache=value;},removeItem:async()=>{globalThis.__secureTheoryTest.cache=null;}};',
   '@/data/catalog': 'export const hydratePaidTheories=(rows)=>globalThis.__secureTheoryTest.applied.push(rows);export const overlayPaidCatalog=(techniques,theories)=>globalThis.__secureTheoryTest.overlays?.push({techniques,theories});export const resetCatalog=()=>{};',
   '@/data/learning': 'export const learningCases=[];export const replaceLearningCases=()=>{};export const resetLearningCases=()=>{};',
   './supabase': 'export const supabase={auth:{getSession:async()=>({data:{session:{user:{id:"user"},access_token:"token"}}})}};export const supabaseUrl="https://example.invalid";export const supabasePublishableKey="public";',
@@ -30,28 +30,48 @@ test('restoring an old snapshot removes retired prose and links while preserving
  assert.deepEqual(snapshot.techniques[0].primaryTheoryIds,[]);assert.equal(snapshot.savedAt,'2026-10-01');
  assert.equal(await api.restoreCachedSecureContent('another-user'),false);
 });
-test('theory hydration notifies readers before secondary content succeeds', async () => {
-  globalThis.__secureTheoryTest = {applied:[]};
+test('initial reads run concurrently and the theory can render before the other payloads', async () => {
+  globalThis.__secureTheoryTest = { applied: [] };
   const originalFetch = globalThis.fetch;
-  let releaseSecondary; let secondaryStarted;
-  const secondaryGate = new Promise(resolve => { releaseSecondary = resolve; });
-  const secondaryRequest = new Promise(resolve => { secondaryStarted = resolve; });
+  let releaseTheory;
+  let releaseRemaining;
+  let notifyStarted;
+  let notifyFirstApplied;
+  const theoryGate = new Promise(resolve => { releaseTheory = resolve; });
+  const remainingGate = new Promise(resolve => { releaseRemaining = resolve; });
+  const allStarted = new Promise(resolve => { notifyStarted = resolve; });
+  const firstApplied = new Promise(resolve => { notifyFirstApplied = resolve; });
+  const types = new Set();
   globalThis.fetch = async url => {
-    if (String(url).includes('type=theory')) return new Response(JSON.stringify({items:[{payload:theory}]}));
-    secondaryStarted(); await secondaryGate;
-    return new Response(JSON.stringify({items:[{payload:{id:'secondary'}}]}));
+    const type = new URL(url).searchParams.get('type');
+    types.add(type);
+    if (types.size === 3) notifyStarted();
+    await (type === 'theory' ? theoryGate : remainingGate);
+    return new Response(JSON.stringify({ items: [{ payload: type === 'theory' ? theory : { id: type } }] }));
   };
   try {
-    const api = await load(); let notifications=0;
-    const hydration = api.hydrateSecureContent(()=>notifications++);
-    await secondaryRequest;
-    assert.equal(notifications,1);
-    assert.deepEqual(globalThis.__secureTheoryTest.applied,[[theory]]);
-    assert.equal(api.hasHydratedSecureContent('user'),false);
-    releaseSecondary(); await hydration;
-    assert.equal(notifications,2);
-    assert.equal(api.hasHydratedSecureContent('user'),true);
-  } finally {releaseSecondary();globalThis.fetch=originalFetch;}
+    const api = await load();
+    let notifications = 0;
+    const hydration = api.hydrateSecureContent(() => {
+      notifications++;
+      if (notifications === 1) notifyFirstApplied();
+    });
+    await allStarted;
+    assert.deepEqual(types, new Set(['theory', 'technique', 'learning']));
+    assert.equal(notifications, 0);
+    releaseTheory();
+    await firstApplied;
+    assert.deepEqual(globalThis.__secureTheoryTest.applied, [[theory]]);
+    assert.equal(api.hasHydratedSecureContent('user'), false);
+    releaseRemaining();
+    await hydration;
+    assert.equal(notifications, 2);
+    assert.equal(api.hasHydratedSecureContent('user'), true);
+  } finally {
+    releaseTheory();
+    releaseRemaining();
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test('incomplete secondary content reports failure and can be retried without hiding arrived theories', async () => {
@@ -71,7 +91,8 @@ test('a response received after sign-out cannot hydrate the previous user', asyn
   globalThis.__secureTheoryTest = {applied:[]};
   const originalFetch=globalThis.fetch; let respond; let started;
   const requestStarted=new Promise(resolve=>{started=resolve;});
-  globalThis.fetch = async () => {started();return new Promise(resolve=>{respond=resolve;});};
+  const response = new Promise(resolve=>{respond=resolve;});
+  globalThis.fetch = async () => {started();return (await response).clone();};
   try {
     const api=await load(); let notifications=0;
     const hydration=api.hydrateSecureContent(()=>notifications++);
@@ -134,4 +155,20 @@ test('concurrent refreshes share requests and sign-out invalidates their respons
     assert.equal(globalThis.__secureTheoryTest.cache,saved);
     assert.equal(api.hasHydratedSecureContent('user'),false);
   } finally {release?.();globalThis.fetch=originalFetch;}
+});
+
+test('a pending cache read cannot restore paid content after sign-out', async () => {
+  let supplyCache;
+  let readStarted;
+  const started = new Promise(resolve => { readStarted = resolve; });
+  const cacheRead = new Promise(resolve => { supplyCache = resolve; });
+  globalThis.__secureTheoryTest = { applied: [], overlays: [], readCache: () => { readStarted(); return cacheRead; } };
+  const api = await load();
+  const restoration = api.restoreCachedSecureContent('user');
+  await started;
+  api.purgeSecureContent();
+  supplyCache(JSON.stringify({ version: 9, userId: 'user', techniques: [{ id: 't' }], theories: [theory], learning: [] }));
+  assert.equal(await restoration, false);
+  assert.deepEqual(globalThis.__secureTheoryTest.overlays, []);
+  assert.equal(api.hasHydratedSecureContent('user'), false);
 });

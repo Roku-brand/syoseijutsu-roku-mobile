@@ -1,6 +1,6 @@
 import type { ReadingList } from './reading-list';
 import { usePathname, useRootNavigationState, useRouter, useUnstableGlobalHref, type Href } from 'expo-router';
-import { createContext, useContext, useLayoutEffect, useRef, type PropsWithChildren, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren, type RefObject } from 'react';
 import { Platform, type ScrollView } from 'react-native';
 import { APP_ROUTES, getMainSection, isFocusedScreen, type MainSection } from './app-routes';
 
@@ -20,6 +20,7 @@ type SectionPage = {
 type SectionEntry = { page: SectionPage; resumed: boolean; scroll?: ScrollView; onReselectAtTop?: () => void };
 const MainSectionContext = createContext<{
   section: MainSection | null;
+  tabNavigationPending: boolean;
   switchSection: (section: MainSection) => void;
   backWithinSection: () => boolean;
   currentPage: RefObject<SectionEntry>;
@@ -81,6 +82,14 @@ export function MainSectionProvider({ children }: PropsWithChildren) {
   const activeRoute = state?.routes[state.index ?? 0];
   const routeKey = activeRoute?.key ?? '';
   const key = routeKey + String(href);
+  const [tabRequest, setTabRequest] = useState<{ from: string } | null>(null);
+  const tabNavigationPending = tabRequest?.from === key;
+  useEffect(() => {
+    if (!tabRequest) return;
+    if (!tabNavigationPending) { setTabRequest(null); return; }
+    const timer = setTimeout(() => setTabRequest(null), 10_000);
+    return () => clearTimeout(timer);
+  }, [tabNavigationPending, tabRequest]);
   const entries = useRef(new Map<string, SectionEntry>());
   const saved = useRef<Partial<Record<MainSection, SectionPage>>>({});
   const pending = useRef<{ entry: SectionEntry; fromKey: string; expiresAt: number } | null>(null);
@@ -125,6 +134,7 @@ export function MainSectionProvider({ children }: PropsWithChildren) {
     pending.current = page ? { entry: { page, resumed: true }, fromKey: key, expiresAt: Date.now() + 3000 } : null;
   };
   const switchSection = (next: MainSection) => {
+    if (next !== section || pathname !== sectionPaths[next]) setTabRequest({ from: key });
     if (next === section) {
       prepareRestore();
       router.dismissTo(rootHref(next));
@@ -165,7 +175,7 @@ export function MainSectionProvider({ children }: PropsWithChildren) {
     return true;
   };
 
-  return <MainSectionContext.Provider value={{ section, switchSection, backWithinSection, currentPage, page: entry.page }}>{children}</MainSectionContext.Provider>;
+  return <MainSectionContext.Provider value={{ section, tabNavigationPending, switchSection, backWithinSection, currentPage, page: entry.page }}>{children}</MainSectionContext.Provider>;
 }
 
 export function useMainSectionNavigation() {

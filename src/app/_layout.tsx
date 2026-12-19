@@ -20,6 +20,7 @@ import { AccessBoundary } from '@/access/access-boundary';
 import { AuthProvider } from '@/auth/auth-state';
 import { SeoMeta } from '@/components/seo-meta';
 import { RouteTransition } from '@/components/route-transition';
+import { LoadingOverlay } from '@/components/loading-overlay';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useDetailPageTurn } from '@/hooks/use-detail-page-turn';
 import { motion } from '@/constants/motion';
@@ -90,10 +91,15 @@ function AppStack({ reducedMotion }: { reducedMotion: boolean }) {
   }} />;
 }
 
+export function SuspenseFallback() {
+  return <View style={styles.loadingContent}><LoadingOverlay message="画面を読み込んでいます…" /></View>;
+}
+
 export default function RootLayout() {
   return <SafeAreaProvider><SeoMeta /><HomeAppearanceProvider><AuthProvider><AppStateProvider><AccessProvider><AppToastProvider><GuideProvider><AccessBoundary><MainSectionProvider><DiscoverSearchEntryProvider><AppFrame /></DiscoverSearchEntryProvider></MainSectionProvider></AccessBoundary></GuideProvider></AppToastProvider></AccessProvider></AppStateProvider></AuthProvider></HomeAppearanceProvider></SafeAreaProvider>;
 }
 const styles = StyleSheet.create({
+  loadingContent: { flex: 1, backgroundColor: colors.paper },
   container: { flex: 1, minHeight: 0, backgroundColor: colors.paper },
   desktopFrame: { flex: 1, minHeight: 0, flexDirection: 'row' },
   mobileFrame: { flexDirection: 'column' },

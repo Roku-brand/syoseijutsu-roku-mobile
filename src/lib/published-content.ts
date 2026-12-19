@@ -181,8 +181,9 @@ function applyPublicRows(data: Record<string, any>[], theoryResult: RowResult, p
     // has already been resolved by the authenticated complete-edition sync;
     // passing an empty list here would reset those 585 records back to their
     // intentionally blank public shells immediately after a successful sync.
+    const existingTheories = new Map(theories.map(item => [item.tagId, item]));
     const remoteTheories = (theoryResult.data ?? []).filter(row=>!row.canonical_id || row.canonical_id===row.id).map((row) => {
-      const existing = theories.find((item) => item.tagId === row.id);
+      const existing = existingTheories.get(row.id);
       const resolved = existing && !isLockedTheoryShell(existing) ? existing : undefined;
       const readable = row.access_tier === 'free' || Boolean(row.summary?.trim()) || Boolean(resolved);
       return { knowledgeType: row.knowledge_type, quotationAuthor: row.quotation_author ?? (existing?.title === row.title ? existing?.quotationAuthor : undefined), quotation: row.quotation ?? resolved?.quotation, subcategoryId: row.subcategory_id, subcategoryTitle: row.subcategory_title, sortOrder: row.taxonomy_order, canonicalId: row.canonical_id, legacyIds: row.legacy_ids ?? [], provenance: row.provenance ?? resolved?.provenance, tagId: String(row.id), displayId: typeof row.display_id === 'number' ? row.display_id : Number(row.display_order ?? 0), title: String(row.title ?? resolved?.title ?? ''), summary: String(row.summary || resolved?.summary || ''), categoryId: String(row.category_id ?? ''), categoryTitle: String(row.category_title ?? ''), aliases: Array.isArray(row.aliases) ? row.aliases as string[] : [], relatedTheoryIds: Array.isArray(row.related_theory_ids) ? row.related_theory_ids as string[] : [], status: readable ? 'published' as const : 'locked' as const, displayOrder: Number(row.display_id ?? row.display_order ?? 0), imagePath: typeof row.image_path === 'string' ? row.image_path : null, accessTier: row.access_tier === 'free' ? 'free' as const : 'complete' as const };

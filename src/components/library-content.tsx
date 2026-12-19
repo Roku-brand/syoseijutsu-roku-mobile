@@ -15,6 +15,7 @@ import { SavedKindTabs, type SavedKind } from './saved-kind-tabs';
 import { SavedKnowledgeCard } from './saved-knowledge-card';
 import { MoreCards } from './folder-fronts';
 import { AppText } from './ui';
+import { LoadingOverlay } from './loading-overlay';
 
 export function LibraryContent({ category, kind }: { category?: string; kind?: string } = {}) {
   'use no memo';
@@ -42,7 +43,9 @@ export function LibraryContent({ category, kind }: { category?: string; kind?: s
   const clearScope = () => { setScope(undefined); setLimit(20); router.setParams({ category: undefined }); };
   const selectKind = (next: SavedKind) => { setSelectedKind(next); setLimit(20); };
   const label = selectedKind === 'technique' ? '処世術' : selectedKind === 'theory' ? '理論' : '特集';
-  const featurePending = selectedKind === 'feature' && savedFeatureIds.length > 0 && (loading || Boolean(error));
+  const showFeatureStatus = selectedKind === 'feature' && savedFeatureIds.length > 0;
+  const featureLoading = showFeatureStatus && loading;
+  const featureFailed = showFeatureStatus && Boolean(error);
 
   return <View testID="library-organizer" style={styles.content}>
     <View style={styles.heading}>
@@ -62,10 +65,11 @@ export function LibraryContent({ category, kind }: { category?: string; kind?: s
       <AppText accessibilityRole="header" aria-level={3} style={styles.kindHeading}>{label}</AppText>
       <AppText style={styles.kindCount}>{`・ ${visible.length}件`}</AppText>
     </View>
-    {visible.length && !featurePending ? visible.slice(0, limit).map(row => <SavedKnowledgeCard key={libraryItemKey(row.kind, row.id)} row={row}
+    {featureLoading ? <View style={styles.empty}><LoadingOverlay message="保存した特集を読み込んでいます…" /></View>
+      : visible.length && !featureFailed ? visible.slice(0, limit).map(row => <SavedKnowledgeCard key={libraryItemKey(row.kind, row.id)} row={row}
       onPress={() => router.push(row.kind === 'feature' ? featureRoute(row.article?.slug ?? row.id) : row.kind === 'theory' ? { pathname: '/theory/[id]', params: { id: row.id } } : { pathname: '/card/[id]', params: { id: row.id } })} />)
       : <View testID="library-empty" style={styles.empty}>
-        <AppText style={styles.emptyTitle}>{selectedKind === 'feature' && savedFeatureIds.length && loading ? '特集を読み込んでいます' : selectedKind === 'feature' && savedFeatureIds.length && error ? '特集を読み込めませんでした' : scoped ? `${scopeLabel}の保存はまだありません` : `${label}のお気に入りはまだありません`}</AppText>
+        <AppText style={styles.emptyTitle}>{featureFailed ? '特集を読み込めませんでした' : scoped ? `${scopeLabel}の保存はまだありません` : `${label}のお気に入りはまだありません`}</AppText>
         <AppText style={styles.lead}>{scoped ? 'ほかの分類の処世術も、まとめて読み返せます。' : '気になった知恵の「保存」を押すと、ここに残せます。'}</AppText>
         <Pressable accessibilityRole="button" onPress={selectedKind === 'feature' && error ? () => void refreshFeatures() : scoped ? clearScope : () => router.push(selectedKind === 'feature' ? '/features' : selectedKind === 'theory' ? '/theories' : '/techniques')} style={styles.action}><AppText style={styles.actionText}>{selectedKind === 'feature' && error ? 'もう一度読み込む' : scoped ? 'すべての処世術を見る' : `${label}を探す ›`}</AppText></Pressable>
       </View>}

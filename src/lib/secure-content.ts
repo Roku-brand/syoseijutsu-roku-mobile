@@ -86,15 +86,12 @@ function within<T>(promise: Promise<T>, timeoutMs: number, message: string): Pro
   });
 }
 
-async function fetchRows<T>(type: PaidContentType): Promise<PaidContentRow<T>[]> {
-  if (!supabase || !supabaseUrl || !supabasePublishableKey) throw new Error('Supabase is not configured.');
-  const { data } = await supabase.auth.getSession();
-  const session = data.session;
-  if (!session) throw new Error('Authentication is required.');
+async function fetchRows<T>(type: PaidContentType, accessToken: string): Promise<PaidContentRow<T>[]> {
+  if (!supabaseUrl || !supabasePublishableKey) throw new Error('Supabase is not configured.');
   const response = await within(
     fetch(`${supabaseUrl}/functions/v1/paid-content?type=${encodeURIComponent(type)}`, {
       method: 'GET',
-      headers: { Authorization: `Bearer ${session.access_token}`, apikey: supabasePublishableKey },
+      headers: { Authorization: `Bearer ${accessToken}`, apikey: supabasePublishableKey },
     }),
     PAID_CONTENT_TIMEOUT_MS,
     '完全版データの取得がタイムアウトしました。',
@@ -107,19 +104,25 @@ async function fetchRows<T>(type: PaidContentType): Promise<PaidContentRow<T>[]>
 export async function hydrateSecureContent(onContentApplied?: () => void) {
   if (!supabase) throw new Error('Supabase is not configured.');
   const { data } = await supabase.auth.getSession();
-  const userId = data.session?.user.id ?? null;
-  if (!userId) {
+  const session = data.session;
+  if (!session) {
     purgeSecureContent();
     return;
   }
+  const userId = session.user.id;
   if (hasHydratedSecureContent(userId)) return;
   if (hydrationPromise) return hydrationPromise;
 
   const generation = secureGeneration;
   const request = (async () => {
-    // Theory metadata is the first complete-edition surface to render. Keep
-    // it independent from the much larger technique and learning payloads.
-    const theoryRows = await fetchRows<TheoryCard>('theory');
+    // Start all three downloads together. Apply theory as soon as its
+    // response is ready, even when the larger payloads are still in flight.
+    const theoryRequest = fetchRows<TheoryCard>('theory', session.access_token);
+    const remaining = Promise.allSettled([
+      fetchRows<PaidTechniquePayload>('technique', session.access_token),
+      fetchRows<LearningCase>('learning', session.access_token),
+    ] as const);
+    const theoryRows = await theoryRequest;
     const theories = cleanTheories(theoryRows.map((row) => row.payload));
     if (!theories.length) {
       throw new Error('完全版データが不足しているため、端末への保存を中止しました。');
@@ -129,7 +132,18 @@ export async function hydrateSecureContent(onContentApplied?: () => void) {
     hydratedUserId = userId;
     completeHydration = false;
     onContentApplied?.();
-    await hydrateRemainingContent(userId, theories, onContentApplied, generation);
+    const [techniquesResult, learningResult] = await remaining;
+    if (generation !== secureGeneration || hydratedUserId !== userId) return;
+    if (techniquesResult.status !== 'fulfilled' || learningResult.status !== 'fulfilled') throw new Error('完全版データを取得できませんでした。');
+    const techniques = cleanTechniques(techniquesResult.value.map(row => row.payload));
+    const learning = learningResult.value.map(row => row.payload);
+    if (!techniques.length || !learning.length) throw new Error('完全版データが不足しています。');
+    applyPaidContent(techniques, theories, learning);
+    completeHydration = true;
+    onContentApplied?.();
+    if (generation !== secureGeneration) return;
+    const snapshot: PaidContentSnapshot = { version: 9, userId, savedAt: new Date().toISOString(), techniques, theories, learning };
+    await settleWithin(AsyncStorage.setItem(PAID_CONTENT_CACHE_KEY, JSON.stringify(snapshot)));
   })();
   hydrationPromise = request;
   try { await request; }
@@ -148,16 +162,17 @@ export async function refreshSecureContent(onContentApplied?: () => void): Promi
 async function refetchSecureContent(onContentApplied?: () => void): Promise<boolean> {
   if (!supabase) return false;
   const { data } = await supabase.auth.getSession();
-  const userId = data.session?.user.id;
-  if (!userId || hydratedUserId !== userId) return false;
+  const session = data.session;
+  if (!session || hydratedUserId !== session.user.id) return false;
+  const userId = session.user.id;
   const generation = secureGeneration;
   if (hydrationPromise) await hydrationPromise.catch(() => undefined);
   if (generation !== secureGeneration || hydratedUserId !== userId) return false;
   try {
     const [techniqueRows, theoryRows, learningRows] = await Promise.all([
-      fetchRows<PaidTechniquePayload>('technique'),
-      fetchRows<TheoryCard>('theory'),
-      fetchRows<LearningCase>('learning'),
+      fetchRows<PaidTechniquePayload>('technique', session.access_token),
+      fetchRows<TheoryCard>('theory', session.access_token),
+      fetchRows<LearningCase>('learning', session.access_token),
     ]);
     if (generation !== secureGeneration || !theoryRows.length || !techniqueRows.length || !learningRows.length) return false;
     const techniques = cleanTechniques(techniqueRows.map((row) => row.payload));
@@ -177,16 +192,20 @@ async function refetchSecureContent(onContentApplied?: () => void): Promise<bool
 
 /** Restores the last server-verified paid catalogue without requiring a network request. */
 export async function restoreCachedSecureContent(expectedUserId: string): Promise<boolean> {
+  const generation = secureGeneration;
   const stored = await settleWithin(AsyncStorage.getItem(PAID_CONTENT_CACHE_KEY));
-  if (!stored) return false;
+  if (!stored || generation !== secureGeneration || !supabase) return false;
   try {
     const snapshot: unknown = JSON.parse(stored);
     if (!isSnapshot(snapshot) || snapshot.userId !== expectedUserId) return false;
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user.id !== expectedUserId || generation !== secureGeneration) return false;
+    if (hasHydratedSecureContent(expectedUserId)) return true;
     const cleaned = { ...snapshot, theories: cleanTheories(snapshot.theories), techniques: cleanTechniques(snapshot.techniques) };
     applyPaidContent(cleaned.techniques, cleaned.theories, cleaned.learning);
-    if (JSON.stringify(cleaned) !== stored) await settleWithin(AsyncStorage.setItem(PAID_CONTENT_CACHE_KEY, JSON.stringify(cleaned)));
     hydratedUserId = snapshot.userId;
     completeHydration = true;
+    if (JSON.stringify(cleaned) !== stored) void settleWithin(AsyncStorage.setItem(PAID_CONTENT_CACHE_KEY, JSON.stringify(cleaned)));
     return true;
   } catch {
     return false;
@@ -195,24 +214,6 @@ export async function restoreCachedSecureContent(expectedUserId: string): Promis
 
 export async function clearSecureContentCache() {
   await settleWithin(AsyncStorage.removeItem(PAID_CONTENT_CACHE_KEY));
-}
-
-async function hydrateRemainingContent(userId: string, theories: TheoryCard[], onContentApplied?: () => void, generation = secureGeneration) {
-  const [techniquesResult, learningResult] = await Promise.allSettled([
-    fetchRows<PaidTechniquePayload>('technique'),
-    fetchRows<LearningCase>('learning'),
-  ]);
-  if (hydratedUserId !== userId || generation !== secureGeneration) return;
-  if (techniquesResult.status !== 'fulfilled' || learningResult.status !== 'fulfilled') throw new Error('完全版データを取得できませんでした。');
-  const techniques = cleanTechniques(techniquesResult.value.map((row) => row.payload));
-  const learning = learningResult.value.map((row) => row.payload);
-  if (!techniques.length || !learning.length) throw new Error('完全版データが不足しています。');
-  applyPaidContent(techniques, theories, learning);
-  completeHydration = true;
-  onContentApplied?.();
-  if (generation !== secureGeneration) return;
-  const snapshot: PaidContentSnapshot = { version: 9, userId, savedAt: new Date().toISOString(), techniques, theories, learning };
-  await settleWithin(AsyncStorage.setItem(PAID_CONTENT_CACHE_KEY, JSON.stringify(snapshot)));
 }
 
 /** Whether the in-memory catalogue belongs to the currently verified user. */
