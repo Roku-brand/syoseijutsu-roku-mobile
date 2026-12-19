@@ -43,41 +43,31 @@ for (const width of [320, 390, 768, 1440]) {
       bottom = box.y + box.height;
       await expect(page.getByTestId('home-' + section + '-see-all')).toHaveAttribute('href', '/' + path);
     }
-    const ranking = page.getByTestId('home-popular-section');
-    await expect(ranking.getByRole('tablist')).toHaveCount(0);
-    await expect(ranking.getByRole('heading', { name: '処世術部門', exact: true })).toBeVisible();
-    await expect(ranking.getByRole('heading', { name: '理論部門', exact: true })).toBeVisible();
-    await expect(ranking.locator('img')).toHaveCount(0);
-    const left = ranking.getByTestId('home-rank-technique');
-    const right = ranking.getByTestId('home-rank-theory');
-    await expect(left).toHaveCount(3);
-    await expect(right).toHaveCount(3);
-    for (const [index, [technique, theory]] of (await left.all()).map((row, i) => [row, right.nth(i)] as const).entries()) {
-      const leftBox = (await technique.boundingBox())!;
-      const rightBox = (await theory.boundingBox())!;
-      expect(leftBox.width).toBeCloseTo(rightBox.width, 0);
-      expect(leftBox.y).toBeCloseTo(rightBox.y, 0);
-      expect(leftBox.height).toBeCloseTo(rightBox.height, 0);
-      expect(leftBox.x + leftBox.width).toBeLessThan(rightBox.x);
-      expect(rightBox.x + rightBox.width).toBeLessThanOrEqual(width);
-      for (const [division, row] of [['technique', technique], ['theory', theory]] as const) {
-        const ranked = defaults.find(item => item.division === division && item.rank === index + 1)!;
-        await expect(row.getByTestId('home-rank-number')).toHaveText('0' + (index + 1));
-        await expect(row.getByTestId('home-rank-category')).toHaveText(ranked.category_title);
-        const title = row.getByTestId('home-rank-title');
-        await expect(title).toHaveText(ranked.title);
-        const bounds = (await title.boundingBox())!;
-        const save = (await row.getByRole('button').boundingBox())!;
-        expect(bounds.x + bounds.width <= save.x + 1 || bounds.y >= save.y + save.height - 1).toBe(true);
-        expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
-        if (division === 'technique') {
-          const persona = row.getByTestId('home-rank-persona');
-          await expect(persona).toBeVisible();
-          expect(personasByTitle.get(ranked.title)?.has((await persona.textContent())!)).toBe(true);
-        }
+    const tabs = page.getByRole('tablist', { name: '人気ランキングの部門' });
+    for (const division of ['technique', 'theory']) {
+      const tab = tabs.getByTestId('home-ranking-tab-' + division);
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const rows = page.getByTestId('home-rank-' + division);
+      await expect(rows).toHaveCount(3);
+      await expect(page.getByTestId('home-rank-' + (division === 'technique' ? 'theory' : 'technique'))).toHaveCount(0);
+      for (const [i, row] of (await rows.all()).entries()) {
+        await expect(row).toContainText('0' + (i + 1));
+        await expect(row.getByRole('button')).toBeVisible();
+        const art = row.getByTestId('home-rank-art');
+        await expect(art.locator('img')).toBeVisible();
+        await expect(art).toHaveCSS('opacity', i === 0 ? '0.35' : '0.24');
       }
+      const [first, second, third] = await rows.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+      expect(first.y + first.height).toBeLessThan(second.y);
+      expect(second.y).toBeCloseTo(third.y, 0);
+      expect(first.x).toBeCloseTo(second.x, 0);
+      expect(first.x + first.width).toBeCloseTo(third.x + third.width, 0);
+      expect(second.x + second.width).toBeLessThan(third.x);
+      expect(first.width).toBeGreaterThan(second.width * 2);
+      expect(third.x + third.width).toBeLessThanOrEqual(width);
     }
-    await ranking.screenshot({ path: test.info().outputPath('rank-' + width + '.png'), scale: 'css' });
+    await page.getByTestId('home-popular-section').screenshot({ path: test.info().outputPath('rank-' + width + '.png'), scale: 'css' });
     const person = page.getByTestId('home-persona-card').first();
     await person.evaluate(el => el.scrollIntoView({ block: 'center' }));
     await expect(person).toHaveText(/^\d{2}.+›$/);
@@ -139,10 +129,12 @@ test('ランキングは配信された順位を使い、両部門と下段の�
   await page.route('**/rest/v1/rpc/get_popular_rankings', route => route.fulfill({ json: reversed }));
   await page.goto('/');
   for (const division of ['technique','theory']) {
+    await page.getByTestId('home-ranking-tab-' + division).click();
     const title = reversed.find(row => row.division === division && row.rank === 1)!.title;
     await expect(page.getByTestId('home-rank-' + division).first()).toContainText(title);
   }
   for (const id of ['rank-technique','rank-theory','technique-card','theory-card']) {
+    if (id.startsWith('rank-')) await page.getByTestId('home-ranking-tab-' + id.slice(5)).click();
     const row = page.getByTestId('home-' + id).first();
     const button = row.getByRole('button');
     await button.click();
@@ -176,6 +168,7 @@ test('ランキングと人物像、処世術のカードから対応する詳�
     ['persona-card', '/subcategory/'], ['technique-card', '/card/'],
   ]) {
     await page.goto('/');
+    if (section === 'rank-theory') await page.getByTestId('home-ranking-tab-theory').click();
     const card = page.getByTestId('home-' + section).first();
     await (section === 'persona-card' ? card : card.getByRole('link')).click();
     await expect(page).toHaveURL(new RegExp(destination));
@@ -212,15 +205,14 @@ test('ホームの棚は保存中に動かず、更新時にはランキング�
   expect(await rankings.textContent()).toBe(order);
 });
 
-test('配信に欠けている順位は既定データで補わず、同順位だけ左右で並べる', async ({ page }) => {
+test('配信に欠けている順位を既定データで補わない', async ({ page }) => {
   const theorySecond = defaults.find(row => row.division === 'theory' && row.rank === 2)!;
   const partial = [...defaults.filter(row => row.division === 'technique'), theorySecond];
   await page.route('**/rest/v1/rpc/get_popular_rankings', route => route.fulfill({ json: partial }));
   await page.goto('/');
+  await page.getByTestId('home-ranking-tab-theory').click();
   const theory = page.getByTestId('home-rank-theory');
   await expect(theory).toHaveCount(1);
   await expect(theory.getByTestId('home-rank-number')).toHaveText('02');
   await expect(theory.getByTestId('home-rank-title')).toHaveText(theorySecond.title);
-  const leftSecond = page.getByTestId('home-rank-technique').nth(1);
-  expect((await theory.boundingBox())!.y).toBeCloseTo((await leftSecond.boundingBox())!.y, 0);
 });
