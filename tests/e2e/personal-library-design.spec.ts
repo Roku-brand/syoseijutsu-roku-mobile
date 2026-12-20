@@ -49,8 +49,15 @@ for (const width of [320, 390, 1440]) test(`ranking artwork and type-based favor
   await page.goto('/my-os');
   await page.getByRole('button', { name: 'マイ処世術をすべて見る', exact: true }).click();
   await expect(page.getByRole('button', { name: 'まず相手の話を聞くを編集', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'マイ処世術：大切な言葉', exact: true })).toContainText('1件');
-  await page.getByRole('button', { name: 'マイ処世術：大切な言葉', exact: true }).click();
+  const folderCard = page.getByRole('button', { name: 'マイ処世術：大切な言葉', exact: true });
+  await expect(folderCard).toContainText('1件');
+  await expect(folderCard.getByText('›', { exact: true })).toBeVisible();
+  await expect(folderCard).not.toContainText('開く');
+  await expect(folderCard.locator('img')).toHaveCount(0);
+  await expect(folderCard).toHaveCSS('border-top-width', '1px');
+  await expect(folderCard).toHaveCSS('box-shadow', 'none');
+  await folderCard.screenshot({ path: test.info().outputPath(`my-techniques-folder-card-${width}.png`) });
+  await folderCard.click();
   await expect(page.getByRole('button', { name: 'まず相手の話を聞くを編集', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
