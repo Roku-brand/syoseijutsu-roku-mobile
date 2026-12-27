@@ -182,8 +182,21 @@ export function hydratePaidCatalog(techniques: PaidTechniquePayload[], paidTheor
       }
     }
   }
+  // In pre-merge snapshots both records can still be present. Keep their
+  // theory links on the successor until the current catalogue replaces them.
+  const inheritedLinks = new Map<string, string[]>();
   for (const item of techniques) {
-    placeManagedTechnique(item);
+    const target = resolveTechniqueId(item.id);
+    if (target === item.id) continue;
+    const links = item.relatedTheoryIds ?? item.theoryTagIds ?? [];
+    inheritedLinks.set(target, [...(inheritedLinks.get(target) ?? []), ...links]);
+  }
+  for (const item of techniques) {
+    const inherited = inheritedLinks.get(item.id);
+    placeManagedTechnique(inherited ? {
+      ...item,
+      relatedTheoryIds: [...new Set([...(item.relatedTheoryIds ?? item.theoryTagIds ?? []), ...inherited])],
+    } : item);
   }
   hydratePaidTheories(paidTheories);
 }
