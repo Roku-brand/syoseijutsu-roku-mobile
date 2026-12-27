@@ -46,7 +46,8 @@ function accessibleCatalog(scope: string) {
   const { category, name, sharedTechniqueId, sharedTechniquePosition } = groupConversationPersona;
   const conversationGroup = groups.get(JSON.stringify(['persona', category, name]));
   const sharedKey = `technique:${resolveTechniqueId(sharedTechniqueId)}`;
-  if (conversationGroup && items.has(sharedKey) && !conversationGroup.order.includes(sharedKey)) {
+  const hasThirdCard = techniqueCards.some(card => card.subcategory === name && card.displayOrder === sharedTechniquePosition);
+  if (conversationGroup && !hasThirdCard && items.has(sharedKey) && !conversationGroup.order.includes(sharedKey)) {
     conversationGroup.order.splice(sharedTechniquePosition - 1, 0, sharedKey);
   }
 
