@@ -7,7 +7,7 @@ const { groupConversationPersona, groupConversationTechniqueIds } = await import
 const { getTechniqueCount, getTechniqueCountTotal } = await import('../../src/data/technique-counts.ts');
 const { getSearchResults } = await import('../../src/data/search-catalog.ts');
 
-test('the group persona lists fourteen entries and keeps the shared card canonical', () => {
+test('only the legacy group order inserts a shared card into its gap', () => {
   resetCatalog();
   const earlierCount = getTechniqueCountTotal();
   const { name, category, sharedTechniqueId, sharedTechniquePosition } = groupConversationPersona;
@@ -34,12 +34,15 @@ test('the group persona lists fourteen entries and keeps the shared card canonic
   const expected = [...groupConversationTechniqueIds];
   expected.splice(2, 0, sharedTechniqueId);
   assert.deepEqual(getPersonaItems(category, group).map(card => card.id), expected);
-  assert.equal(getTechniqueCount(category, name, 0), 14);
+  assert.equal(getTechniqueCount(category, name, 0), expected.length);
   assert.equal(getPersonaThemeTitle(group, category), '集団で力を発揮する');
-  assert.equal(getTechniqueCountTotal() - earlierCount, earlierSharedCard ? 13 : 14);
+  assert.equal(getTechniqueCountTotal() - earlierCount, owned.length + (earlierSharedCard ? 0 : 1));
   assert.equal(techniqueById.get(sharedTechniqueId).subcategory, '面白い人');
   assert.equal(techniqueCards.filter(card => card.id === sharedTechniqueId).length, 1);
-  assert.equal(techniqueCards.filter(card => card.subcategory === name).length, 13);
+  assert.equal(techniqueCards.filter(card => card.subcategory === name).length, owned.length);
+  overlayPaidCatalog(owned.map((card, index) => ({ ...card, displayOrder: index + 1 })), []);
+  assert.deepEqual(getPersonaItems(category, group).map(card => card.id), groupConversationTechniqueIds);
+  assert.equal(getTechniqueCount(category, name, 0), 12);
   assert.equal(getSearchResults(name, true).personaMatches[0]?.persona.name, name);
   const title = '第一声を大きく明瞭に出す';
   assert.ok(getSearchResults(title, true).techniqueMatches.some(card => card.title === title));

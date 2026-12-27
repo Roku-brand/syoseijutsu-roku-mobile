@@ -40,6 +40,8 @@ const techniqueCardsByTheoryId = new Map<string, TechniqueCard[]>();
 export function getPersonaItems(categoryKey: CategoryKey, persona: CatalogCategory['subcategories'][number]): TechniqueSource[] {
   const { category, name, sharedTechniqueId, sharedTechniquePosition } = groupConversationPersona;
   if (categoryKey !== category || persona.name !== name) return persona.items;
+  // Only the old catalogue leaves a gap for the shared card.
+  if (persona.items.some(item => item.displayOrder === sharedTechniquePosition)) return persona.items;
   const shared = techniqueById.get(resolveTechniqueId(sharedTechniqueId));
   if (!shared || persona.items.some(item => item.id === shared.id)) return persona.items;
   // Keep one canonical card in search, history and the related-knowledge index.

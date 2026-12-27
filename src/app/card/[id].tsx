@@ -20,6 +20,7 @@ import { getTheoryUpgradeTitle } from '@/data/theory-display';
 import { practiceGuidance } from '@/data/search';
 import { mergedTechniqueIds, resolveTechniqueId } from '@/data/technique-identity';
 import { argumentTechniqueIds } from '@/data/argument-personas';
+import displayIds from '@/data/technique-display-ids.json';
 import { groupConversationPersona, groupConversationTechniqueIds } from '@/data/group-conversation-persona';
 import { useAppState } from '@/state/app-state';
 import { useAccess } from '@/access/access-state';
@@ -38,7 +39,7 @@ type DetailTab = (typeof detailTabs)[number]['key'];
 
 export function generateStaticParams() {
   return [...new Set([
-    ...techniqueById.keys(), ...mergedTechniqueIds, ...argumentTechniqueIds,
+    ...techniqueById.keys(), ...Object.keys(displayIds), ...mergedTechniqueIds, ...argumentTechniqueIds,
     ...groupConversationTechniqueIds, groupConversationPersona.sharedTechniqueId,
   ])].map((id) => ({ id }));
 }
