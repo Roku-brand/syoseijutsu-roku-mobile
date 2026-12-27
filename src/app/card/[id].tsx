@@ -57,7 +57,8 @@ function CardDetailContent({ id, list, preview = false }: { id: string; list?: R
   const introScrollRef = useRef<ScrollView>(null);
   const scrollRef = useRef<ScrollView>(null);
   const fade = useRef(new Animated.Value(1)).current;
-  const canonicalId = resolveTechniqueId(id);
+  // A cached catalogue can still list the original card before refresh.
+  const canonicalId = techniqueById.has(id) ? id : resolveTechniqueId(id);
   const { addHistory } = useAppState();
   const { accessState, catalogRevision } = useAccess();
   const card = useMemo(() => canonicalId === id ? techniqueById.get(id) : undefined, [catalogRevision, canonicalId, id]);

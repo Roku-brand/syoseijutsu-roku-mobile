@@ -168,13 +168,13 @@ export type PaidTechniquePayload = TechniqueSource & {
 
 export function hydratePaidCatalog(techniques: PaidTechniquePayload[], paidTheories: TheoryCard[]) {
   resetCatalog();
+  const currentIds = new Set(techniques.map((item) => item.id));
   // The published table is authoritative for managed cards. Remove bundled
   // IDs that no longer exist there (for example after an owner archive or an
   // ID rename) before applying additions and edits. This prevents stale cards
   // from surviving a refresh while retaining the offline catalogue when the
   // network response is empty (the caller never invokes this with no rows).
   if (techniques.length) {
-    const currentIds = new Set(techniques.map((item) => item.id));
     for (let index = standaloneTechniques.length - 1; index >= 0; index--) if (!currentIds.has(standaloneTechniques[index].id)) standaloneTechniques.splice(index, 1);
     for (const category of categories) {
       for (const subcategory of category.subcategories) {
@@ -196,7 +196,7 @@ export function hydratePaidCatalog(techniques: PaidTechniquePayload[], paidTheor
     placeManagedTechnique(inherited ? {
       ...item,
       relatedTheoryIds: [...new Set([...(item.relatedTheoryIds ?? item.theoryTagIds ?? []), ...inherited])],
-    } : item);
+    } : item, currentIds);
   }
   hydratePaidTheories(paidTheories);
 }
@@ -262,8 +262,11 @@ export function removeManagedTechnique(techniqueId: string) {
   return removed;
 }
 
-function placeManagedTechnique(item: PaidTechniquePayload) {
-  if (resolveTechniqueId(item.id) !== item.id) return;
+function placeManagedTechnique(item: PaidTechniquePayload, currentIds?: Set<string>) {
+  const target = resolveTechniqueId(item.id);
+  // A full legacy response may contain the original without its successor.
+  // Partial overlays must never resurrect an archived record.
+  if (target !== item.id && (!currentIds || currentIds.has(target))) return;
   // Managed content is authoritative for an existing technique. Remove the
   // bundled copy first so edits replace it instead of being ignored. This
   // also moves the card cleanly when its category or persona changes.
