@@ -12,7 +12,7 @@ export function podium(entries: RankedContent[], division: RankingDivision) {
 
 // Fisher–Yates over a private copy. A repeatable draw avoids reshuffling when
 // the ranking request completes or a component renders again with the same data.
-function shuffled<T>(items: readonly T[], seed: number) {
+export function shuffled<T>(items: readonly T[], seed: number) {
   const result = items.slice();
   let state = Math.floor(seed * 0x100000000);
   for (let i = result.length - 1; i > 0; i--) {

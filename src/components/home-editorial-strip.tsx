@@ -5,6 +5,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type Vi
 
 import { useFeatures } from '@/data/features';
 import { featurePlaceholder } from '@/data/feature-images';
+import { shuffled } from '@/data/home-shelves';
 import { FeatureVisual } from './feature-visual';
 import { colors, fonts } from '@/constants/theme';
 import { APP_ROUTES, featureRoute } from '@/navigation/app-routes';
@@ -13,7 +14,7 @@ import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensi
 const shade = 'linear-gradient(180deg, rgba(12,15,14,0) 15%, rgba(12,15,14,0.74) 100%)';
 
 /** Swipeable shelf for featured editorial articles. */
-export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
+export function HomeEditorialStrip({ desktop, seed }: { desktop: boolean; seed: number }) {
   const router = useRouter();
   const { width } = useHydratedWindowDimensions();
   const cardWidth = Math.max(224, Math.min(330, (width - 24) * .70));
@@ -22,8 +23,9 @@ export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
   const featured = useMemo(() => {
     const published = articles.filter(article => article.status === 'published' && article.series_id === 'editorial' && article.show_in_list);
     const selected = published.filter(article => article.is_featured);
-    return [...selected, ...published.filter(article => !article.is_featured)].slice(0, 5);
-  }, [articles]);
+    const others = published.filter(article => !article.is_featured);
+    return [...shuffled(selected, seed), ...shuffled(others, seed)].slice(0, 5);
+  }, [articles, seed]);
 
   return <View testID="home-editorial-section" style={styles.section}>
     <HomeSectionHeading title="特集記事" id="editorial" linkLabel="特集" href={APP_ROUTES.features} />

@@ -175,7 +175,7 @@ test('ランキングと人物像、処世術のカードから対応する詳�
   }
 });
 
-test('ホームの棚は保存中に動かず、更新時にはランキングを維持したまま入れ替わる', async ({ page }) => {
+test('ホームの棚は保存やシャッフルで動かず、開き直したときに入れ替わる', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const ready = () => expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
@@ -189,18 +189,19 @@ test('ホームの棚は保存中に動かず、更新時にはランキング�
   await save.click();
   await expect(save).toHaveAttribute('aria-pressed', 'true');
   expect(await readShelves()).toEqual(initial);
+  await page.getByTestId('home-discovery-refresh').click();
+  await ready();
+  expect(await readShelves()).toEqual(initial);
   await page.getByTestId('home-scroll').evaluate(el => { el.scrollTop = 0; });
   const home = page.getByTestId('persistent-bottom-navigation').getByRole('link', { name: 'ホーム', exact: true });
   await home.click();
-  await expect.poll(readShelves).not.toEqual(initial);
   await ready();
-  const next = await readShelves();
+  expect(await readShelves()).toEqual(initial);
   await page.reload();
   await ready();
-  const reopened = await readShelves();
-  for (const [i, titles] of initial.entries()) {
+  await expect.poll(readShelves).not.toEqual(initial);
+  for (const titles of initial) {
     expect(new Set(titles).size).toBe(titles.length);
-    expect([next[i], reopened[i]]).not.toEqual([titles, titles]);
   }
   expect(await rankings.textContent()).toBe(order);
 });

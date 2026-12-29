@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
 });
 
-test('a fresh mobile deck cycles backwards, restores its position and reverses after shuffle/filter changes', async ({ page }) => {
+test('a mobile deck reopens at the cover and reverses after shuffle/filter changes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -54,8 +54,8 @@ test('a fresh mobile deck cycles backwards, restores its position and reverses a
   await page.screenshot({ path: test.info().outputPath('mobile-reverse-from-first.png') });
   await page.reload();
   await ready(page);
-  await expect(card).toHaveAttribute('aria-label', last!);
-  for (const cursor of [4, 3, 2, 1, 0]) {
+  await expect(card).toHaveAttribute('aria-label', first!);
+  for (const cursor of [5, 4, 3, 2, 1, 0]) {
     await swipe(page, true);
     await expect.poll(async () => (await state(page)).cursor).toBe(cursor);
     expect((await state(page)).offset).toBeGreaterThanOrEqual(0);

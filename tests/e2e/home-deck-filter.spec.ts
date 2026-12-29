@@ -235,7 +235,7 @@ test('順送りはカードを左へ引き出して最下段へ差し込み、�
   await page.screenshot({ path: test.info().outputPath('selected-work-390.png') });
 });
 
-test('CMS追加カードは遅れて読み込まれても順序と位置を復元し、一時的な通信失敗で消さない', async ({ page }) => {
+test('CMS追加カードは表紙から再開し、一時的な通信失敗でも選んだ5枚を復元する', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => { errors.push(error.message); console.error('CMS restore error:', error.message); });
   test.skip(!process.env.EXPO_PUBLIC_SUPABASE_URL, 'CMS connector is not configured in this build');
@@ -269,12 +269,12 @@ test('CMS追加カードは遅れて読み込まれても順序と位置を復�
   const state = await read(page);
   expect(state.order).toEqual(order);
   expect(state.round).toBe(7);
-  await expectDeckCursor(page, 3);
-  await expect(page.getByTestId('home-recommendation-card')).toHaveAttribute('aria-label', `${rows[2].title}を読む`);
+  await expectDeckCursor(page, 0);
+  await expect(page.getByTestId('home-deck-cover')).toBeVisible();
   for (let i = 0; i < 2; i++) {
     await page.reload(); await ready(page);
     expect((await read(page)).order).toEqual(order);
-    expect((await read(page)).offset).toBe(6);
+    expect((await read(page)).offset).toBe(0);
   }
   offline = true;
   await page.reload();
@@ -282,14 +282,14 @@ test('CMS追加カードは遅れて読み込まれても順序と位置を復�
   await expect(page.getByTestId('data-status-banner')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '更新を再試行', exact: true })).toHaveCount(0);
   expect((await read(page)).order).toEqual(order);
-  expect((await read(page)).cursor).toBe(3);
+  expect((await read(page)).cursor).toBe(0);
   offline = false;
   const readsBeforeRecovery = publicReads;
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => publicReads).toBeGreaterThan(readsBeforeRecovery);
   await ready(page);
   expect((await read(page)).order).toEqual(order);
-  await expectDeckCursor(page, 3);
+  await expectDeckCursor(page, 0);
   expect(errors).toEqual([]);
 });
 
