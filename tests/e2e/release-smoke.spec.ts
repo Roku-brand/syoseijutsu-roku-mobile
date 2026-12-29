@@ -323,7 +323,7 @@ test('ホームの編集部の特集は公開記事一覧へのリンクを持�
   await page.goto('/');
   await startFreeHome(page);
   const editorial = page.getByTestId('home-editorial-section');
-  const titleLink = editorial.getByRole('link', { name: '編集部の特集', exact: true });
+  const titleLink = editorial.getByRole('link', { name: '特集記事', exact: true });
   await expect(titleLink).toHaveAttribute('href', '/features');
   await expect(editorial.getByTestId('home-editorial-see-all')).toHaveAttribute('href', '/features');
   await titleLink.press('Enter');

@@ -10,6 +10,7 @@ import type { ReadingContent } from '@/data/reading-recommendations';
 import { getTheoryCategoryLabel } from '@/data/theory-display';
 import { useResponsiveLayout } from '@/hooks/use-responsive-layout';
 import { APP_ROUTES, techniqueRoute, theoryRoute } from '@/navigation/app-routes';
+import { HomeEditorialStrip } from './home-editorial-strip';
 import { HomeSectionHeading } from './home-section-heading';
 import { KnowledgeFavoriteButton } from './knowledge-favorite-button';
 import { ReadingCardImage, readingCardStyles as preview } from './recent-reading-preview';
@@ -136,6 +137,18 @@ export function HomeContentShelves({ seed }: { seed: number }) {
   const railContent = [s.railContent, { paddingHorizontal: bleed }];
 
   return <>
+    <View testID="home-personas-section" style={s.section}>
+      <HomeSectionHeading title="人物像" href={APP_ROUTES.personas} id="personas" />
+      <ScrollView horizontal testID="home-personas-rail" accessibilityLabel="人物像を横にスクロール"
+        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
+        decelerationRate="normal" directionalLockEnabled>
+        {people.map(entry => <PersonaCard key={entry.persona.name} testID="home-persona-card"
+          entry={entry} variant="rail" railWidth={cardWidth} />)}
+      </ScrollView>
+    </View>
+
+    <HomeEditorialStrip desktop={desktop} />
+
     <View testID="home-popular-section" style={[s.section, s.rankingPanel, wide && s.rankingPanelWide]}>
       <HomeSectionHeading title="人気ランキング" href={APP_ROUTES.popular} id="popular" />
       <View accessibilityRole="tablist" accessibilityLabel="人気ランキングの部門" style={s.rankTabs}>
@@ -157,21 +170,11 @@ export function HomeContentShelves({ seed }: { seed: number }) {
       </View>
     </View>
 
-    <View testID="home-personas-section" style={s.section}>
-      <HomeSectionHeading title="人物像" href={APP_ROUTES.personas} id="personas" />
-      <ScrollView horizontal testID="home-personas-rail" accessibilityLabel="人物像を横にスクロール"
-        style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
-        snapToInterval={cardWidth + gap} decelerationRate="fast">
-        {people.map(entry => <PersonaCard key={entry.persona.name} testID="home-persona-card"
-          entry={entry} variant="rail" railWidth={cardWidth} />)}
-      </ScrollView>
-    </View>
-
     <View testID="home-techniques-section" style={s.section}>
       <HomeSectionHeading title="処世術" href={APP_ROUTES.techniques} id="techniques" />
       <ScrollView horizontal testID="home-techniques-rail" accessibilityLabel="処世術を横にスクロール"
         style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
-        snapToInterval={cardWidth + gap} decelerationRate="fast">
+        decelerationRate="normal" directionalLockEnabled>
         {techniques.map(card => <ShelfCard key={card.id} item={{ type: 'technique', card }}
           width={cardWidth} />)}
       </ScrollView>
@@ -181,7 +184,7 @@ export function HomeContentShelves({ seed }: { seed: number }) {
       <HomeSectionHeading title="理論" href="/theories" id="theories" />
       <ScrollView horizontal testID="home-theories-rail" accessibilityLabel="理論を横にスクロール"
         style={railStyle} contentContainerStyle={railContent} showsHorizontalScrollIndicator={false}
-        snapToInterval={cardWidth + gap} decelerationRate="fast">
+        decelerationRate="normal" directionalLockEnabled>
         {concepts.map(({ card }) => <ShelfCard key={card.tagId} item={{ type: 'theory', card }} width={cardWidth} />)}
       </ScrollView>
     </View>

@@ -72,7 +72,7 @@ test('an invalid saved background falls back to moon and maple', async ({ page }
   await expect(page.getByTestId('home-theme-background')).toHaveAttribute('aria-label', '月夜と紅葉');
 });
 
-test('standard iPhone shows the editorial shelf below the full-size deck', async ({ page }) => {
+test('standard iPhone can scroll from the full-size deck to the editorial shelf', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await expect(page.getByTestId('home-recommendation-card')).toBeVisible();
@@ -82,10 +82,8 @@ test('standard iPhone shows the editorial shelf below the full-size deck', async
   const banner = (await page.getByTestId('home-premium-banner').boundingBox())!;
   expect(editorial.y).toBeGreaterThan(banner.y + banner.height);
   const rail = page.getByTestId('home-editorial-rail');
-  expect(navigation.y - (await rail.boundingBox())!.y).toBeGreaterThanOrEqual(6);
-  await expect(page.getByRole('heading', { name: '編集部の特集', exact: true })).toBeInViewport();
-  await rail.scrollIntoViewIfNeeded();
-  await expect(page.getByRole('heading', { name: '編集部の特集', exact: true })).toBeInViewport();
+  await page.getByTestId('home-editorial-section').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { name: '特集記事', exact: true })).toBeInViewport();
   const scrolledRail = (await rail.boundingBox())!;
   expect(scrolledRail.y + scrolledRail.height).toBeLessThanOrEqual(navigation.y + 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
