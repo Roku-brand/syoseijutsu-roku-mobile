@@ -1,6 +1,8 @@
 import { turnDeck, expectDeckCursor } from './deck-helpers';
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import publicTechniques from '../../src/data/generated/techniques.public.json';
+import { resolveTechniqueId } from '../../src/data/technique-identity';
 
 // Full-resolution screenshots and round trips can be slow on Windows/WebKit;
 // individual UI assertions still keep Playwright's normal five-second limit.
@@ -57,6 +59,7 @@ for (const filter of ['interpersonal', 'theory']) test(`詳細から元のカー
   await turnDeck(page);
   await ready(page);
   const initial = await label(page);
+  const firstId = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order[0].split(':')[1] as string, storageKey);
   const save = page.getByTestId('home-deck-save');
   const diamond = save.getByTestId('save-diamond');
   await save.scrollIntoViewIfNeeded();
@@ -104,7 +107,10 @@ for (const filter of ['interpersonal', 'theory']) test(`詳細から元のカー
   await expect(page.getByText(next!.replace(/を読む$/, ''), { exact: true }).first()).toBeVisible();
   await page.goto('/library');
   if (isTheory) await page.getByRole('tab', { name: '理論のお気に入り 1件', exact: true }).click();
-  await expect(page.getByText(initial!.replace(/を読む$/, ''), { exact: true }).first()).toBeVisible();
+  const savedTechnique = isTheory ? undefined : publicTechniques.categories.flatMap(category => category.subcategories)
+    .flatMap(persona => persona.items).find(card => card.id === resolveTechniqueId(firstId));
+  const savedTitle = savedTechnique?.title ?? initial!.replace(/を読む$/, '');
+  await expect(page.getByRole('button', { name: `${savedTitle}を開く`, exact: true })).toBeVisible();
   await page.goto('/');
   await ready(page);
   await expectDeckCursor(page, 0);
