@@ -33,10 +33,11 @@ for (const width of [320, 375, 390, 430, 1440]) {
     const order = selectedIds.map(id => `technique:${id}`);
     await page.addInitScript(({ key, order, groupId }) => {
       const day = Math.floor((Date.now() + 9 * 3600000) / 86400000);
-      localStorage.setItem(key, JSON.stringify({ day, round: 0, groupId, order, cursor: 1, filter: 'all' }));
+      localStorage.setItem(key, JSON.stringify({ day, round: 0, groupId, order, cursor: 0, filter: 'all' }));
     }, { key: storageKey, order, groupId });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
+    await turnDeck(page);
     for (const [index, card] of selected.entries()) {
       const title = page.getByTestId('home-deck-title');
       await expect(title).toHaveAttribute('aria-label', card.title);

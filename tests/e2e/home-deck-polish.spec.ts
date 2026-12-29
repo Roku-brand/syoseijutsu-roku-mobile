@@ -1,4 +1,4 @@
-import { expectDeckCursor } from './deck-helpers';
+import { expectDeckCursor, turnDeck } from './deck-helpers';
 import { expect, test, type Page } from '@playwright/test';
 import selectedTheoryIds from '../../src/data/home-recommended-theory-ids.json';
 import publicTheories from '../../src/data/generated/theories.public.json';
@@ -114,8 +114,10 @@ test('CMSの保存デッキ復元は起動時の公開カタログ取得を共�
   }, { key: storageKey, order });
   await page.goto('/');
   await ready(page);
+  await expectDeckCursor(page, 0);
+  await turnDeck(page);
+  await expectDeckCursor(page, 1);
   await expect(page.getByTestId('home-deck-context')).toHaveText('話を聞く人');
-  await expectDeckCursor(page, 2);
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order, storageKey)).toEqual(order);
   for (const table of ['public_techniques', 'public_theories', 'personas', 'content_revision']) expect(counts.get(table), table).toBe(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
