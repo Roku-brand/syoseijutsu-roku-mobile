@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
 });
 
-test('background changes persist while the current hand, saved state and other screens stay intact', async ({ page }) => {
+test('background changes persist and reopening displays the current deck cover', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -15,8 +15,6 @@ test('background changes persist while the current hand, saved state and other s
   await turnDeck(page);
   await expectDeckCursor(page, 1);
   const old = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), deckKey);
-  const card = await page.getByTestId('home-recommendation-card').getAttribute('aria-label');
-  const saved = await page.getByTestId('home-deck-save').getAttribute('aria-pressed');
   await page.getByTestId('settings-header-action').click();
   await page.getByRole('button', { name: /背景テーマ/ }).click();
   await expect(page).toHaveURL(/\/settings\/background$/);
@@ -32,12 +30,11 @@ test('background changes persist while the current hand, saved state and other s
   await page.goto('/');
   await expect(page.getByTestId('home-theme-background')).toHaveAttribute('aria-label', '藤の余韻');
   await expect(page.getByTestId('book-header-safe-area')).toHaveCSS('background-color', 'rgb(247, 240, 228)');
-  await expect(page.getByTestId('home-recommendation-card')).toHaveAttribute('aria-label', card!);
-  await expect(page.getByTestId('home-deck-save')).toHaveAttribute('aria-pressed', saved!);
+  await expect(page.getByTestId('home-deck-cover')).toBeVisible();
   const current = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), deckKey);
   expect(current.order).toEqual(old.order);
   expect(current.round).toBe(old.round);
-  expect(current.cursor).toBe(old.cursor);
+  expect(current.cursor).toBe(0);
   await page.goto('/theories');
   await expect(page.getByTestId('book-header')).toHaveCSS('background-color', 'rgb(255, 253, 248)');
   await expect(page.locator('#roku-status-bar-background')).toHaveCSS('background-color', 'rgb(255, 253, 248)');

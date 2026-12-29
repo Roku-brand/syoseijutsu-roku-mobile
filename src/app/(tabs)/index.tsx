@@ -16,6 +16,7 @@ import { COMPLETE_EDITION_ACCESS_DAYS, COMPLETE_EDITION_PRICE_JPY } from '../../
 
 
 const premiumImage = require('../../../assets/home/premium-banner-v2.webp');
+const shelfSeed = Math.random();
 
 const shortcuts = [
   { label: '処世術を作る', icon: 'pencil', material: 'edit', fallback: '✎', route: { pathname: APP_ROUTES.myPage, params: { compose: '1' } }, testID: 'home-create-technique' },
@@ -30,12 +31,7 @@ export default function HomeScreen() {
   const [principlesVisible, setPrinciplesVisible] = useState(false);
   const refreshDeck = useRef<ScrollRefreshTask>(null);
   const refreshPage = useRef<RequestScrollRefresh>(null);
-  // Keep a draw while reading, saving, resizing, or returning from a detail.
-  const [shelfSeed, setShelfSeed] = useState(Math.random);
-  const refreshHome = useCallback(() => {
-    setShelfSeed(Math.random());
-    return refreshDeck.current?.();
-  }, []);
+  const refreshHome = useCallback(() => refreshDeck.current?.(), []);
   const requestRefresh = useCallback<RequestScrollRefresh>(task => { refreshPage.current?.(task); }, []);
   const { accessState, secureContentStatus, refreshAccess } = useAccess();
   const deckInset = Math.min(38, Math.max(24, Math.round(width * .097)));

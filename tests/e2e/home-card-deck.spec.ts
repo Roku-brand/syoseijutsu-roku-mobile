@@ -47,7 +47,7 @@ for (const width of [375, 390, 430, 768, 1440]) {
   });
 }
 
-for (const filter of ['interpersonal', 'theory']) test(`保存・前後移動・詳細往復・再読み込みで順序と位置を保持する (${filter})`, async ({ page }) => {
+for (const filter of ['interpersonal', 'theory']) test(`詳細から元のカードに戻り、再読み込みでは表紙を表示する (${filter})`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await ready(page);
@@ -98,7 +98,7 @@ for (const filter of ['interpersonal', 'theory']) test(`保存・前後移動・
   await expectDeckCursor(page, 2);
   await page.reload();
   await ready(page);
-  expect(await label(page)).toBe(next);
+  await expectDeckCursor(page, 0);
   await page.goto('/history');
   if (isTheory) await page.getByRole('tab', { name: '理論', exact: true }).click();
   await expect(page.getByText(next!.replace(/を読む$/, ''), { exact: true }).first()).toBeVisible();
@@ -107,7 +107,7 @@ for (const filter of ['interpersonal', 'theory']) test(`保存・前後移動・
   await expect(page.getByText(initial!.replace(/を読む$/, ''), { exact: true }).first()).toBeVisible();
   await page.goto('/');
   await ready(page);
-  expect(await label(page)).toBe(next);
+  await expectDeckCursor(page, 0);
   await page.getByTestId('home-discovery-refresh').click();
   await ready(page);
   const shuffled = await label(page);
@@ -205,7 +205,7 @@ test('キーボード・動きの設定変更・高速操作・表紙と5枚の�
   await expectDeckCursor(page, 5);
   await page.reload();
   await ready(page);
-  await expectDeckCursor(page, 5);
+  await expectDeckCursor(page, 0);
 });
 
 test('日本時間の日替わりと訪問中の状態固定、破損キャッシュ復旧', async ({ page }) => {
@@ -466,7 +466,7 @@ test('戻るスワイプは最下段から左へ引き出して左から手前�
   expect(await label(page)).toBe(second);
 });
 
-test('保存済みの5選を再読み込みしても閲覧中の位置を維持する', async ({ page }) => {
+test('再読み込みでは保存済みの5選を表紙から表示する', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await ready(page);
@@ -474,6 +474,7 @@ test('保存済みの5選を再読み込みしても閲覧中の位置を維持�
     const state = JSON.parse(localStorage.getItem(key)!);
     state.order = state.order.slice(0, 5);
     state.cursor = 3;
+    state.offset = 6;
     localStorage.setItem(key, JSON.stringify(state));
     return state.order;
   }, storageKey);
@@ -481,7 +482,8 @@ test('保存済みの5選を再読み込みしても閲覧中の位置を維持�
   await ready(page);
   const restored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), storageKey);
   expect(restored.order).toEqual(currentOrder);
-  expect(restored.cursor).toBe(3);
+  expect(restored.cursor).toBe(0);
+  expect(restored.offset).toBe(0);
 });
 
 test('旧キューを表紙と5枚へ移行し、シャッフルで5枚を引き直す', async ({ page }) => {

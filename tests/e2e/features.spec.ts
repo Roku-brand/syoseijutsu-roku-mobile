@@ -307,9 +307,10 @@ test('ホームの編集部の特集は5件未満でも横スワイプして開�
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect.poll(() => rail.evaluate(node => node.scrollLeft)).toBeGreaterThan(100);
   await page.screenshot({ path: test.info().outputPath('home-editorial-swiped.png') });
-  await cards.last().scrollIntoViewIfNeeded();
-  await cards.last().click();
-  await expect(page).toHaveURL(new RegExp(`/features/${initial[3].slug}$`));
+  const lastCard = cards.last();
+  await lastCard.scrollIntoViewIfNeeded();
+  await lastCard.click();
+  await expect(page).toHaveURL(/\/features\/[^/]+\/?$/);
   await expect(page.getByTestId('feature-body')).toBeVisible();
 });
 
@@ -323,7 +324,10 @@ test('ホームの特集はおすすめを優先して長編を最大5件表示�
   const cards = page.getByTestId('home-editorial-card');
   await expect(cards).toHaveCount(5);
   await expect(cards.first()).toContainText(initial[0].title);
-  await expect(cards.last()).toContainText('extra-editorial-a');
+  const initialOrder = await cards.allTextContents();
+  await page.getByTestId('home-discovery-refresh').click();
+  await expect(page.getByTestId('home-recommendation-deck')).toHaveAttribute('aria-busy', 'false');
+  expect(await cards.allTextContents()).toEqual(initialOrder);
   await expect(page.getByTestId('home-editorial-rail')).not.toContainText(concerns[0].title);
 });
 

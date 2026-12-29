@@ -22,6 +22,9 @@ export type HomeDeckCover = { type: 'cover'; group: Group; preview: ReadingConte
 export type HomeDeckCard = ReadingContent | HomeDeckCover;
 type DeckState = { day: number; round: number; groupId: string; order: string[]; cursor: number; offset: number; filter: DiscoveryFilter };
 
+// Restore the current card only within the same app or page session.
+const sessionId = `${Date.now()}-${Math.random()}`;
+
 const discoveryKey = (item: ReadingContent) => `${item.type}:${readingContentId(item)}`;
 export const homeDeckCardKey = (item: HomeDeckCard) => item.type === 'cover' ? `cover:${item.group.id}` : discoveryKey(item);
 const maximGroupId = JSON.stringify(['theory', MAXIM_CATEGORY_ID]);
@@ -98,8 +101,9 @@ function readSavedDeck(raw: string | null, day: number) {
       && Array.isArray(value.order) && value.order.length === HOME_DECK_SELECTION_SIZE && new Set(value.order).size === HOME_DECK_SELECTION_SIZE
       && value.order.every((id: unknown) => typeof id === 'string')
       && Number.isInteger(value.cursor) && value.cursor >= 0 && value.cursor < HOME_DECK_SIZE) {
-      const offset = Number.isSafeInteger(value.offset) && value.offset >= 0 ? value.offset : 0;
-      const saved: DeckState = { day, filter, groupId: value.groupId, round: value.round, order: value.order, cursor: value.cursor, offset };
+      const sameSession = value.sessionId === sessionId;
+      const offset = sameSession && Number.isSafeInteger(value.offset) && value.offset >= 0 ? value.offset : 0;
+      const saved: DeckState = { day, filter, groupId: value.groupId, round: value.round, order: value.order, cursor: sameSession ? value.cursor : 0, offset };
       return { filter, saved };
     }
     return { filter };
@@ -172,7 +176,7 @@ export function useHomeDiscovery() {
       if (replacement.order.length) commit(replacement);
       return;
     }
-    writeDiscoveryState(scope, state);
+    writeDiscoveryState(scope, { ...state, sessionId });
   }, [catalog, commit, scope, state]);
 
   const shuffle = useCallback((filter?: DiscoveryFilter) => {

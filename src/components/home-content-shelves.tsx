@@ -147,7 +147,7 @@ export function HomeContentShelves({ seed }: { seed: number }) {
       </ScrollView>
     </View>
 
-    <HomeEditorialStrip desktop={desktop} />
+    <HomeEditorialStrip desktop={desktop} seed={seed} />
 
     <View testID="home-popular-section" style={[s.section, s.rankingPanel, wide && s.rankingPanelWide]}>
       <HomeSectionHeading title="人気ランキング" href={APP_ROUTES.popular} id="popular" />
