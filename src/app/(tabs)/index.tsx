@@ -8,7 +8,6 @@ import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 
 import { useAccess } from '@/access/access-state';
 import { BookScreen, PrinciplesModal, bookCardShadow } from '../../components/book-ui';
-import { HomeEditorialStrip } from '../../components/home-editorial-strip';
 import { HomeRecommendationDeck } from '../../components/home-recommendation-deck';
 import { useResponsiveLayout } from '../../hooks/use-responsive-layout';
 import { colors, fonts, layout } from '../../constants/theme';
@@ -86,7 +85,6 @@ export default function HomeScreen() {
         </View>
       </Pressable> : null}
 
-      <HomeEditorialStrip desktop={desktop} />
       <HomeContentShelves seed={hydrated ? shelfSeed : 0} />
 
       </View>

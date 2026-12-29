@@ -12,8 +12,7 @@ import { useHydratedWindowDimensions } from '@/hooks/use-hydrated-window-dimensi
 
 const shade = 'linear-gradient(180deg, rgba(12,15,14,0) 15%, rgba(12,15,14,0.74) 100%)';
 
-/** Small, swipeable editorial shelf. Unlike the former full-screen hero, it
- * follows the daily deck and premium link without stealing the first viewport. */
+/** Swipeable shelf for featured editorial articles. */
 export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
   const router = useRouter();
   const { width } = useHydratedWindowDimensions();
@@ -27,10 +26,10 @@ export function HomeEditorialStrip({ desktop }: { desktop: boolean }) {
   }, [articles]);
 
   return <View testID="home-editorial-section" style={styles.section}>
-    <HomeSectionHeading title="編集部の特集" id="editorial" linkLabel="特集" href={APP_ROUTES.features} />
+    <HomeSectionHeading title="特集記事" id="editorial" linkLabel="特集" href={APP_ROUTES.features} />
     <ScrollView testID="home-editorial-rail" horizontal showsHorizontalScrollIndicator={false} style={[styles.rail, { height: (mobileCard?.height ?? 158) + 10 }]}
-      snapToInterval={(mobileCard?.width ?? 280) + 10} decelerationRate="fast" disableIntervalMomentum
-      contentContainerStyle={styles.railContent} accessibilityLabel="編集部の特集を横にスクロール">
+      decelerationRate="normal" directionalLockEnabled
+      contentContainerStyle={styles.railContent} accessibilityLabel="特集記事を横にスクロール">
       {!featured.length ? (
         <Pressable testID="home-editorial-fallback" accessibilityRole="link" accessibilityLabel="特集一覧を開く"
           onPress={() => router.push(APP_ROUTES.features)} style={({ pressed }) => [styles.card, desktop && styles.cardDesktop, mobileCard, pressed && styles.pressed]}>

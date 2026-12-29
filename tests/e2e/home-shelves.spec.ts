@@ -37,7 +37,7 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(shortcuts.getByRole('link')).toHaveAccessibleName('処世術を作る');
     await expect(shortcuts.getByRole('button')).toHaveAccessibleName('五大原則');
     let bottom = (await shortcuts.boundingBox())!.y;
-    for (const [section, path] of [['editorial','features'],['popular','popular'],['personas','personas'],['techniques','techniques'],['theories','theories']]) {
+    for (const [section, path] of [['personas','personas'],['editorial','features'],['popular','popular'],['techniques','techniques'],['theories','theories']]) {
       const box = (await page.getByTestId('home-' + section + '-section').boundingBox())!;
       expect(box.y).toBeGreaterThanOrEqual(bottom - 1);
       bottom = box.y + box.height;
