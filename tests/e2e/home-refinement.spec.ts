@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/**', route => route.fulfill({ status: 503, json: {} }));
   await page.addInitScript(({ key, order, groupId }) => {
     const day = Math.floor((Date.now() + 9 * 3600000) / 86400000);
-    localStorage.setItem(key, JSON.stringify({ day, round: 0, groupId, order, cursor: 1, filter: 'all' }));
+    localStorage.setItem(key, JSON.stringify({ day, round: 0, groupId, order, cursor: 0, filter: 'all' }));
   }, { key, groupId, order: cards.map((c: any) => `technique:${c.id}`) });
 });
 
@@ -26,6 +26,7 @@ for (const width of [320, 375, 390, 430, 768, 1440]) {
   test(`portrait knowledge card, real identity and two shortcut actions at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
     await page.goto('/'); await ready(page);
+    await turnDeck(page); await expectDeckCursor(page, 1); await ready(page);
     await page.evaluate(() => document.fonts.ready);
     const front = (await page.getByTestId('home-deck-front').boundingBox())!;
     expect(front.height).toBeGreaterThan(front.width);
@@ -69,7 +70,7 @@ test('the cover and five cards loop, cancel and shuffle without restoring pagina
   const order = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order, key);
   await page.getByTestId('home-deck-stage').evaluate(stage => { (window as any).__portraitStage = stage; });
   for (let i = 0; i < 6; i++) { await turnDeck(page); await ready(page); }
-  await expectDeckCursor(page, 1);
+  await expectDeckCursor(page, 0);
   await expect(page.getByTestId('home-recommendation-card')).toHaveAttribute('aria-label', first!);
   expect(await page.getByTestId('home-deck-stage').evaluate(stage => stage === (window as any).__portraitStage)).toBe(true);
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).order, key)).toEqual(order);
@@ -82,6 +83,9 @@ for (const width of [320, 390]) test('表紙は画像が上、構成カードは
   await page.setViewportSize({ width, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await ready(page);
+  await turnDeck(page);
+  await expectDeckCursor(page, 1);
   await ready(page);
   await page.evaluate(() => document.fonts.ready);
   const front = page.getByTestId('home-deck-front');
