@@ -14,7 +14,13 @@ export function normalizePersonalData(raw: unknown, defaults: PersistedState): P
  const memos = (Array.isArray(p.personalMemos) ? p.personalMemos : []).slice(0,5000).map((entry,index): PersonalMemo | null => {
   const v = typeof entry === 'string' ? {text:entry} : object(entry);
   if(typeof v.text!=='string'||!v.text.trim()||v.text.length>100000)return null;
-  return {id:typeof v.id==='string'?v.id:'legacy-memo-'+index+'-'+v.text.slice(0,12),text:v.text.trim(),folderId:typeof v.folderId==='string'?v.folderId:null,createdAt:typeof v.createdAt==='string'?v.createdAt:new Date(0).toISOString()};
+  return {
+   id:typeof v.id==='string'?v.id:'legacy-memo-'+index+'-'+v.text.slice(0,12),
+   text:v.text.trim(),
+   note:typeof v.note==='string' && v.note.length<=100000 ? v.note.trim() || undefined : undefined,
+   folderId:typeof v.folderId==='string'?v.folderId:null,
+   createdAt:typeof v.createdAt==='string'?v.createdAt:new Date(0).toISOString(),
+  };
  }).filter((m): m is PersonalMemo => m!==null);
  const folders = (Array.isArray(p.personalMemoFolders)?p.personalMemoFolders:[]).slice(0,5000).map((entry): PersonalMemoFolder | null=>{
   const v=object(entry);return typeof v.id==='string'&&typeof v.name==='string'?{id:v.id,name:v.name.trim()||'無題のフォルダー',createdAt:typeof v.createdAt==='string'?v.createdAt:new Date(0).toISOString()}:null;

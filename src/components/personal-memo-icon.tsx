@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { colors } from '@/constants/theme';
 
 const iconPaths = {
+  note: '<path d="M5 3h14v13l-5 5H5ZM14 21v-5h5M8 8h8M8 12h6"/>',
   pencil: '<path d="m16 3 5 5M3 21l5-1 13-13a2.8 2.8 0 0 0-5-5L3 15l-1 6ZM4 15l5 5m8 1h3"/>',
   folder: '<path d="M3 5h6l2 3h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 1-2Z" transform="translate(0 -2)"/>',
   chevron: '<path d="m5 9 7 7 7-7"/>',

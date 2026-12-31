@@ -379,9 +379,10 @@ test('マイ処世術はマイページ内で作成・フォルダー整理・�
   await page.getByRole('button', { name: 'マイ処世術を追加', exact: true }).click();
   await expect(page.getByTestId('personal-memo-folder-intro').getByRole('heading', { name: '仕事', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '焦ったら、一度だけ深呼吸するを編集' })).toBeVisible();
-  await page.getByRole('button', { name: '焦ったら、一度だけ深呼吸するのメニュー' }).click();
+  await page.getByTestId('personal-folder-manager-open').click();
+  await page.getByRole('checkbox', { name: '焦ったら、一度だけ深呼吸する' }).click();
   await page.getByRole('button', { name: '削除', exact: true }).click();
-  await page.getByRole('button', { name: 'このマイ処世術を削除' }).click();
+  await page.getByRole('button', { name: '削除する', exact: true }).click();
   await expect(page.getByText('このフォルダーはまだ空です')).toBeVisible();
 });
 

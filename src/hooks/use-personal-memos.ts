@@ -12,11 +12,9 @@ export type PersonalMemosOptions = {
 };
 
 export type MemoDestination = { kind: 'new' } | { kind: 'unfiled' } | { kind: 'folder'; id: string };
-type MemoDraft = { id?: string; text: string; destination: MemoDestination; folderName: string };
-type MemoMenuMode = 'actions' | 'move' | 'delete';
+type MemoDraft = { id?: string; text: string; note: string; destination: MemoDestination; folderName: string };
 type MemoDialog =
   | { kind: 'composer'; draft: MemoDraft }
-  | { kind: 'memo-menu'; memo: PersonalMemo; mode: MemoMenuMode }
   | { kind: 'folder-manager' }
   | { kind: 'folder-editor'; id?: string; name: string }
   | { kind: 'folder-delete'; id: string }
@@ -31,7 +29,7 @@ export function usePersonalMemos({ preview = false, initialFolder = null, compos
   const router = useRouter();
   const {
     hydrated, personalMemos, personalMemoFolders,
-    addPersonalMemo, updatePersonalMemo, removePersonalMemo, movePersonalMemo,
+    addPersonalMemo, updatePersonalMemo, removePersonalMemos, movePersonalMemos,
     createPersonalMemoFolder, renamePersonalMemoFolder, deletePersonalMemoFolder,
   } = useAppState();
   const collection = useMemo(() => personalMemoCollection(personalMemos, personalMemoFolders), [personalMemos, personalMemoFolders]);
@@ -58,6 +56,7 @@ export function usePersonalMemos({ preview = false, initialFolder = null, compos
     setDialog({ kind: 'composer', draft: {
       id: memo?.id,
       text: memo?.text ?? '',
+      note: memo?.note ?? '',
       destination,
       folderName: id ? collection.folderById.get(id)?.name ?? '' : '',
     } });
@@ -92,19 +91,22 @@ export function usePersonalMemos({ preview = false, initialFolder = null, compos
   const saveMemo = () => {
     if (!draft || !canSaveMemo) return;
     let savedFolder = destinationId(draft.destination);
-    if (draft.id) updatePersonalMemo(draft.id, draft.text, savedFolder);
-    else if (draft.destination.kind === 'new') savedFolder = addPersonalMemo(draft.text, null, draft.folderName);
+    if (draft.id) updatePersonalMemo(draft.id, draft.text, savedFolder, draft.note);
+    else if (draft.destination.kind === 'new') savedFolder = addPersonalMemo(draft.text, null, draft.note, draft.folderName);
     else {
       if (needsFolderName && savedFolder) renamePersonalMemoFolder(savedFolder, draft.folderName);
-      addPersonalMemo(draft.text, savedFolder);
+      addPersonalMemo(draft.text, savedFolder, draft.note);
     }
     closeDialog();
-    if (!preview) openFolder(savedFolder ?? 'unfiled');
+    if (!preview && (!draft.id || (savedFolder ?? 'unfiled') !== folder)) openFolder(savedFolder ?? 'unfiled');
   };
 
-  const openMemoMenu = (memo: PersonalMemo, mode: MemoMenuMode = 'actions') => setDialog({ kind: 'memo-menu', memo, mode });
-  const moveMemo = (id: string, target: string | null) => { movePersonalMemo(id, target); closeDialog(); };
-  const deleteMemo = (id: string) => { removePersonalMemo(id); closeDialog(); };
+  const moveMemos = (ids: ReadonlySet<string>, target: string | null) => { movePersonalMemos(ids, target); closeDialog(); };
+  const moveToNewFolder = (ids: ReadonlySet<string>, name: string) => {
+    const target = createPersonalMemoFolder(name);
+    if (target) moveMemos(ids, target);
+  };
+  const deleteMemos = (ids: ReadonlySet<string>) => { removePersonalMemos(ids); closeDialog(); };
   const openFolderManager = useCallback(() => setDialog({ kind: 'folder-manager' }), []);
   const openFolderEditor = (id?: string) => setDialog({ kind: 'folder-editor', id, name: id ? collection.folderById.get(id)?.name ?? '' : '' });
   const updateFolderName = (name: string) => setDialog(current => current?.kind === 'folder-editor' ? { ...current, name } : current);
@@ -133,7 +135,7 @@ export function usePersonalMemos({ preview = false, initialFolder = null, compos
     visible: collection.entriesFor(folder),
     draft, needsFolderName, canSaveMemo, destinations,
     openComposer, updateDraft, selectDestination, saveMemo, closeDialog,
-    openMemoMenu, moveMemo, deleteMemo,
+    moveMemos, moveToNewFolder, deleteMemos,
     openFolderManager, openFolderEditor, updateFolderName, confirmFolderDelete, saveFolder, deleteFolder,
     openTile, openFolder,
     openAll: () => router.push(APP_ROUTES.myTechniques),
