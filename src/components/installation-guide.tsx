@@ -69,7 +69,6 @@ export function InstallationGuide({ kind, onFinish }: { kind: GuideKind; onFinis
             <View aria-hidden style={styles.steps}>{pages.map((item, index) => <View key={item.eyebrow} style={[styles.step, index === page && styles.stepActive]} />)}</View>
           </View> : null}
         </View>
-        {network ? <View style={styles.track} accessibilityElementsHidden aria-hidden><View style={[styles.trackFill, { width: `${(page + 1) / pages.length * 100}%` }]} /></View> : null}
       </View>
 
       <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} testID="guide-scroll">
@@ -130,8 +129,6 @@ const styles = StyleSheet.create({
   steps: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   step: { width: 17, height: 4, borderRadius: 4, backgroundColor: '#E9DCC9' },
   stepActive: { backgroundColor: '#A7782B' },
-  track: { marginTop: 9, height: 3, borderRadius: 3, backgroundColor: '#E9DCC9', overflow: 'hidden' },
-  trackFill: { height: '100%', backgroundColor: '#A7782B', borderRadius: 3 },
   scroll: { flex: 1, minHeight: 0 },
   body: { flexGrow: 1 },
   composition: { flexGrow: 1, paddingTop: 45, paddingBottom: 14, gap: 22 },
