@@ -85,10 +85,6 @@ function FolderContents({ controller }: { controller: PersonalMemoController }) 
         return <NumberedTechniqueRow
           key={memo.id} compact={compact} index={index} title={title} maxTitleLines={2} testID="personal-memo-card"
           accessibilityLabel={`${title}を編集`} onPress={() => controller.openComposer(memo)}
-          action={<Pressable accessibilityRole="button" accessibilityLabel={`${title}のメニュー`}
-            onPress={() => controller.openMemoMenu(memo)} style={styles.more}>
-            <AppText style={styles.moreText}>⋯</AppText>
-          </Pressable>}
         />;
       })
       : <View testID="personal-memos-empty" style={styles.empty}>

@@ -15,6 +15,7 @@ export function MemoComposer({ controller }: { controller: PersonalMemoControlle
   const [pickerOpen, setPickerOpen] = useState(false);
   const [destinationChosen, setDestinationChosen] = useState(false);
   const [newFolderExpanded, setNewFolderExpanded] = useState(false);
+  const [noteExpanded, setNoteExpanded] = useState(Boolean(controller.draft?.id));
   const folderInput = useRef<TextInput>(null);
   const insets = useSafeAreaInsets();
   const { width } = useHydratedWindowDimensions();
@@ -36,7 +37,7 @@ export function MemoComposer({ controller }: { controller: PersonalMemoControlle
           <AppText accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]}>{title}</AppText>
           <Pressable accessibilityRole="button" accessibilityLabel="作成を閉じる" onPress={controller.closeDialog} hitSlop={4} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><MemoIcon name="close" size={22} /></Pressable>
         </View>
-        <AppText style={[styles.subtitle, compact && styles.compactSubtitle]}>自分だけの知恵を、言葉に残しましょう。</AppText>
+        {!draft.id && <AppText style={[styles.subtitle, compact && styles.compactSubtitle]}>自分だけの知恵を、言葉に残しましょう。</AppText>}
 
         <View style={[styles.section, compact && styles.compactSection]}>
           <View style={styles.labelRow}><MemoIcon name="pencil" /><AppText style={styles.label}>処世術の内容</AppText></View>
@@ -44,6 +45,21 @@ export function MemoComposer({ controller }: { controller: PersonalMemoControlle
             placeholder="自分の言葉を記入してください" placeholderTextColor={colors.muted} style={[styles.input, compact && styles.compactInput]} />
           <AppText style={styles.counter} accessibilityLiveRegion="polite">{draft.text.length} / 140文字</AppText>
         </View>
+
+        {noteExpanded ? <View style={[styles.section, compact && styles.compactSection]}>
+          <View style={styles.labelRow}>
+            <MemoIcon name="note" /><AppText style={styles.label}>メモ</AppText>
+            <AppText style={styles.optional}>任意</AppText>
+          </View>
+          <TextInput accessibilityLabel="メモ" multiline maxLength={2000} value={draft.note}
+            onChangeText={note => controller.updateDraft({ note })} autoFocus={!draft.id}
+            placeholder="背景やきっかけ、実際に試したときの気づきなど" placeholderTextColor={colors.muted}
+            style={[styles.input, compact && styles.compactInput, styles.noteInput]} />
+          <AppText style={styles.counter}>{draft.note.length} / 2000文字</AppText>
+        </View> : <Pressable accessibilityRole="button" accessibilityLabel="メモを追加" onPress={() => setNoteExpanded(true)}
+          style={({ pressed }) => [styles.addNote, pressed && styles.pressed]}>
+          <MemoIcon name="plus" size={18} /><AppText style={styles.newFolderText}>メモを追加</AppText>
+        </Pressable>}
 
         <View style={[styles.section, styles.destinationSection, compact && styles.compactSection]}>
           <View style={styles.labelRow}><MemoIcon name="folder" /><AppText style={styles.label}>保存先</AppText></View>
@@ -110,6 +126,9 @@ const styles = StyleSheet.create({
   input: { height: 120, borderWidth: 1, borderColor: '#CFC4B5', borderRadius: 15, paddingHorizontal: 17, paddingTop: 12, paddingBottom: 12, color: colors.ink, fontFamily: fonts.serif, fontSize: 19, lineHeight: 29, textAlignVertical: 'top', backgroundColor: 'rgba(255,253,249,0.45)' },
   compactInput: { height: 96, borderRadius: 11, paddingHorizontal: 12, fontSize: 16, lineHeight: 25 },
   counter: { color: colors.muted, textAlign: 'right', fontSize: 13, lineHeight: 20 },
+  addNote: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -10, marginBottom: 4 },
+  optional: { color: colors.muted, fontSize: 13 },
+  noteInput: { height: 148, fontSize: 16, lineHeight: 25, color: colors.inkSoft },
   destinationSection: { paddingBottom: 22 },
   select: { minHeight: 54, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, borderColor: '#CFC4B5', borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,253,249,0.35)' },
   selectedBorder: { borderColor: colors.gold },

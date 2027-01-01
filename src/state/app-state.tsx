@@ -55,6 +55,7 @@ export type PersonalMemoFolder = {
 export type PersonalMemo = {
   id: string;
   text: string;
+  note?: string;
   folderId: string | null;
   createdAt: string;
 };
@@ -140,13 +141,13 @@ type AppStateContextValue = PersistedState & {
   completePractice: (cardId: string) => void;
   toggleInterest: (category: CategoryKey) => void;
   updatePersonalPrinciple: (principle: string) => void;
-  addPersonalMemo: (memo: string, folderId?: string | null, newFolderName?: string) => string | null;
-  updatePersonalMemo: (id: string, text: string, folderId: string | null) => void;
-  removePersonalMemo: (id: string) => void;
+  addPersonalMemo: (memo: string, folderId: string | null, note: string, newFolderName?: string) => string | null;
+  updatePersonalMemo: (id: string, text: string, folderId: string | null, note: string) => void;
+  removePersonalMemos: (ids: ReadonlySet<string>) => void;
   createPersonalMemoFolder: (name: string) => string | null;
   renamePersonalMemoFolder: (id: string, name: string) => void;
   deletePersonalMemoFolder: (id: string) => void;
-  movePersonalMemo: (memoId: string, folderId: string | null) => void;
+  movePersonalMemos: (ids: ReadonlySet<string>, folderId: string | null) => void;
   answerLearningCase: (caseId: string, choiceId: LearningRecord['choiceId']) => void;
   resetLearningCase: (caseId: string) => void;
   clearPersonalData: (afterAccountDeletion?: boolean) => Promise<void>;
@@ -673,7 +674,7 @@ export function AppStateProvider({ children }: PropsWithChildren) {
     }));
   }, [setState]);
 
-  const addPersonalMemo = useCallback((memo: string, folderId: string | null = null, newFolderName?: string) => {
+  const addPersonalMemo = useCallback((memo: string, folderId: string | null, note: string, newFolderName?: string) => {
     const value = memo.trim();
     if (!value) return null;
     const name = newFolderName?.trim().slice(0, 32);
@@ -693,6 +694,7 @@ export function AppStateProvider({ children }: PropsWithChildren) {
         personalMemos: [{
           id: memoId,
           text: value,
+          note: note.trim() || undefined,
           folderId: destination && folders.some((folder) => folder.id === destination) ? destination : null,
           createdAt,
         }, ...current.personalMemos],
@@ -701,14 +703,14 @@ export function AppStateProvider({ children }: PropsWithChildren) {
     return destination;
   }, [setState]);
 
-  const removePersonalMemo = useCallback((id: string) => {
+  const removePersonalMemos = useCallback((ids: ReadonlySet<string>) => {
     setState((current) => ({
       ...current,
-      personalMemos: current.personalMemos.filter((memo) => memo.id !== id),
+      personalMemos: current.personalMemos.filter((memo) => !ids.has(memo.id)),
     }));
   }, [setState]);
 
-  const updatePersonalMemo = useCallback((id: string, text: string, folderId: string | null) => {
+  const updatePersonalMemo = useCallback((id: string, text: string, folderId: string | null, note: string) => {
     const value = text.trim();
     if (!value) return;
     setState((current) => ({
@@ -716,6 +718,7 @@ export function AppStateProvider({ children }: PropsWithChildren) {
       personalMemos: current.personalMemos.map((memo) => memo.id === id ? {
         ...memo,
         text: value,
+        note: note.trim() || undefined,
         folderId: folderId && current.personalMemoFolders.some((folder) => folder.id === folderId) ? folderId : null,
       } : memo),
     }));
@@ -746,14 +749,14 @@ export function AppStateProvider({ children }: PropsWithChildren) {
     setState(current => ({ ...current, personalMemoFolders: current.personalMemoFolders.map(folder => folder.id === id ? { ...folder, name: value } : folder) }));
   }, [setState]);
 
-  const movePersonalMemo = useCallback((memoId: string, folderId: string | null) => {
-    setState((current) => ({
-      ...current,
-      personalMemos: current.personalMemos.map((memo) => memo.id === memoId ? {
-        ...memo,
-        folderId: folderId && current.personalMemoFolders.some((folder) => folder.id === folderId) ? folderId : null,
-      } : memo),
-    }));
+  const movePersonalMemos = useCallback((ids: ReadonlySet<string>, folderId: string | null) => {
+    setState((current) => {
+      if (folderId && !current.personalMemoFolders.some(folder => folder.id === folderId)) return current;
+      return {
+        ...current,
+        personalMemos: current.personalMemos.map(memo => ids.has(memo.id) ? { ...memo, folderId } : memo),
+      };
+    });
   }, [setState]);
 
   const answerLearningCase = useCallback((caseId: string, choiceId: LearningRecord['choiceId']) => {
@@ -884,11 +887,11 @@ export function AppStateProvider({ children }: PropsWithChildren) {
       updatePersonalPrinciple,
       addPersonalMemo,
       updatePersonalMemo,
-      removePersonalMemo,
+      removePersonalMemos,
       createPersonalMemoFolder,
       renamePersonalMemoFolder,
       deletePersonalMemoFolder,
-      movePersonalMemo,
+      movePersonalMemos,
       answerLearningCase,
       resetLearningCase,
       clearPersonalData,
@@ -918,11 +921,11 @@ export function AppStateProvider({ children }: PropsWithChildren) {
       updatePersonalPrinciple,
       addPersonalMemo,
       updatePersonalMemo,
-      removePersonalMemo,
+      removePersonalMemos,
       createPersonalMemoFolder,
       renamePersonalMemoFolder,
       deletePersonalMemoFolder,
-      movePersonalMemo,
+      movePersonalMemos,
       answerLearningCase,
       clearPersonalData, syncStatus, lastSyncedAt, hasUnsyncedRecords, syncNow, acceptSyncNotice, clearCloudPersonalData, readRecovery, restorePersonalRecovery, resetLearningCase, userId,
     ],

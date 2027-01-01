@@ -49,8 +49,11 @@ for (const [width, height] of widths) {
     await expect(guide).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByTestId('persistent-bottom-navigation')).toHaveCount(0);
+    const contentTop = () => page.getByTestId('guide-scroll').evaluate(el => el.getBoundingClientRect().top);
+    const firstPageTop = await contentTop();
     for (let index = 0; index < 3; index++) {
       await expect(page.getByTestId('guide-counter')).toHaveText((index + 1) + ' / 3');
+      expect(await contentTop()).toBe(firstPageTop);
       await expect(page.getByTestId('guide-title')).toHaveText(headings[index]);
       await expect(page.getByTestId('guide-skip')).toHaveCount(index < 2 ? 1 : 0);
       await expect(page.getByTestId('guide-primary')).toBeInViewport();

@@ -138,24 +138,27 @@ for (const width of [320, 390, 1440]) test(`フォルダー内は番号付きの
   await page.screenshot({ path: test.info().outputPath(`my-techniques-folder-${width}.png`) });
 
   const introBefore = await intro.boundingBox();
-  await rows.last().getByRole('button', { name: /を編集$/ }).focus();
+  await rows.last().focus();
   await expect.poll(() => scroll.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   expect(await intro.boundingBox()).toEqual(introBefore);
 
-  await rows.first().getByRole('button', { name: `${title}を編集`, exact: true }).click();
+  await expect(scroll.getByRole('button', { name: /のメニュー$/ })).toHaveCount(0);
+  await rows.first().click();
   await expect(page.getByRole('textbox', { name: 'マイ処世術', exact: true })).toHaveValue(text);
+  await expect(page.getByRole('textbox', { name: 'メモ', exact: true })).toHaveValue('');
   await page.getByRole('dialog').getByRole('button', { name: '作成を閉じる' }).click();
-  await rows.first().getByRole('button', { name: `${title}のメニュー`, exact: true }).click();
-  const menu = page.getByRole('dialog', { name: 'マイ処世術の操作' });
-  await expect(menu.getByRole('heading', { name: title })).toBeVisible();
-  await expect(menu.getByRole('button', { name: 'フォルダーへ整理・移動' }).getByText('フォルダーへ移動', { exact: true })).toBeVisible();
+  await page.getByTestId('personal-folder-manager-open').click();
+  const menu = page.getByRole('dialog', { name: 'このフォルダーを整理' });
+  await expect(menu.getByRole('button', { name: '移動', exact: true })).toBeDisabled();
+  await menu.getByRole('checkbox').first().click();
+  await expect(menu.getByRole('button', { name: '移動', exact: true })).toBeInViewport();
   await page.screenshot({ path: test.info().outputPath('my-techniques-menu-' + width + '.png'), animations: 'disabled' });
   await menu.getByRole('button', { name: '削除', exact: true }).click();
-  await expect(menu.getByRole('button', { name: 'このマイ処世術を削除' })).toBeVisible();
+  await expect(menu.getByText(text)).toBeVisible();
   await menu.getByRole('button', { name: '戻る', exact: true }).click();
-  await expect(menu.getByRole('heading', { name: title })).toBeVisible();
+  await expect(menu.getByRole('checkbox').first()).toBeChecked();
   await expect(rows).toHaveCount(20);
-  await page.getByRole('button', { name: '操作を閉じる' }).click();
+  await page.getByRole('button', { name: '整理を閉じる' }).click();
   const header = page.getByTestId('book-header');
   await expect(header.getByRole('button', { name: 'フォルダーを管理' })).toBeVisible();
   await expect(page.getByText('‹ フォルダー一覧', { exact: true })).toHaveCount(0);

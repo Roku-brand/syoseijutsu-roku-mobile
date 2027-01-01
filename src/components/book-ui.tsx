@@ -236,8 +236,9 @@ function MenuHeaderAction({ active = false, spacious = false, onManageFolders }:
       style={({ pressed }) => [styles.homeMenuAction, spacious && styles.searchSpacious, pressed && styles.headerActionPressed]}
     >
       {onManageFolders
-        ? <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} size={23} tintColor={colors.goldDeep}
-          fallback={<AppText style={styles.headerMoreText}>⋯</AppText>} />
+        ? <View aria-hidden accessibilityElementsHidden style={styles.headerDots}>
+          <View style={styles.headerDot} /><View style={styles.headerDot} /><View style={styles.headerDot} />
+        </View>
         : <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }} size={23} tintColor={colors.goldDeep}
           fallback={<AppText style={{ color: colors.goldDeep, fontSize: 24 }}>⚙</AppText>} />}
     </Pressable>
@@ -578,7 +579,8 @@ export function IndexCard({
 export const bookCardShadow = shadow.card;
 
 const styles = StyleSheet.create({
-  headerMoreText: { color: colors.goldDeep, fontSize: 24, lineHeight: 30, fontWeight: '700' },
+  headerDots: { flexDirection: 'row', gap: 3 },
+  headerDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldDeep },
   headerSpacious: { minHeight: 90, paddingHorizontal: 20, paddingVertical: 12 },
   brandNameSpacious: { fontSize: 30, lineHeight: 40, letterSpacing: 4 },
   searchSpacious: { width: 60, height: 60, borderWidth: 1, borderColor: colors.line, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },

@@ -23,6 +23,9 @@ test('ホームとマイページで同じフォルダーを作成・追記・�
   await create(page);
   await expect(page).toHaveURL(/\/my-os/);
   await memoInput(page).fill('要点から伝える');
+  await page.getByRole('button', { name: 'メモを追加' }).click();
+  const note = page.getByRole('textbox', { name: 'メモ', exact: true });
+  await note.fill('背景\n説明が長くなったときに気づいたこと');
   await expect(save(page)).toBeDisabled();
   await page.getByRole('button', { name: '新しいフォルダーを作る', exact: true }).click();
   await folderInput(page).fill('仕事の知恵');
@@ -40,6 +43,8 @@ test('ホームとマイページで同じフォルダーを作成・追記・�
   await page.getByRole('button', { name: 'マイ処世術：仕事の知恵', exact: true }).click();
   await expect(page.getByTestId('personal-memo-card')).toHaveCount(2);
   await page.getByRole('button', { name: '要点から伝えるを編集', exact: true }).click();
+  await expect(note).toHaveValue('背景\n説明が長くなったときに気づいたこと');
+  await note.fill('背景\n会議での気づき');
   await memoInput(page).fill('最初に結論を伝える');
   await page.getByRole('button', { name: '変更を保存', exact: true }).click();
   await myPage(page);
@@ -50,6 +55,7 @@ test('ホームとマイページで同じフォルダーを作成・追記・�
   expect(state.personalMemos).toHaveLength(2);
   expect(state.personalMemos.every((memo: { folderId: string }) => memo.folderId === state.personalMemoFolders[0].id)).toBe(true);
   expect(state.personalMemos.map((memo: { text: string }) => memo.text)).toContain('最初に結論を伝える');
+  expect(state.personalMemos.find((memo: { text: string }) => memo.text === '最初に結論を伝える').note).toBe('背景\n会議での気づき');
 
   await home(page);
   await create(page);
@@ -107,4 +113,39 @@ test('既存フォルダーへの作成リンクは保存済みデータの読�
   await page.reload();
   await expect(page.getByTestId('personal-memo-card')).toHaveCount(2);
   expect((await readState(page)).personalMemos.every((memo: { folderId: string }) => memo.folderId === 'f1')).toBe(true);
+});
+test('フォルダー内で複数選択して移動し、メモだけを消しても本文と他の処世術は残る', async ({ page }) => {
+  await seed(page, {
+    personalMemoFolders: [{ id: 'f', name: '仕事' }, { id: 'other', name: '別の場所' }],
+    personalMemos: ['まず聞く', '一息つく', '焦らない', '別の処世術'].map((text, i) => ({
+      id: String(i), text, folderId: i === 3 ? 'other' : 'f', createdAt: '2026-10-15T00:00:00Z',
+    })),
+  });
+  await page.goto('/my-techniques?folder=f');
+  const note = page.getByRole('textbox', { name: 'メモ', exact: true });
+  const saveEdit = page.getByRole('button', { name: '変更を保存' });
+  await page.getByRole('button', { name: 'まず聞くを編集' }).click();
+  await note.fill('会議の背景\n先に相手の意図を確かめる。');
+  await saveEdit.click();
+  await page.getByTestId('personal-folder-manager-open').click();
+  await expect(page.getByRole('checkbox')).toHaveCount(3);
+  await page.getByRole('checkbox', { name: 'まず聞く' }).click();
+  await page.getByRole('checkbox', { name: '一息つく' }).click();
+  await page.getByRole('button', { name: '移動', exact: true }).click();
+  await page.getByRole('textbox', { name: '新しいフォルダー名' }).fill('対話');
+  await page.getByRole('button', { name: '作成して移動' }).click();
+  await expect(page.getByTestId('personal-memo-card')).toHaveCount(1);
+  await page.reload();
+  await page.getByTestId('book-header-back').click();
+  await page.getByRole('button', { name: 'マイ処世術：対話' }).click();
+  await expect(page.getByTestId('personal-memo-card')).toHaveCount(2);
+  await page.getByRole('button', { name: 'まず聞くを編集' }).click();
+  await expect(note).toHaveValue('会議の背景\n先に相手の意図を確かめる。');
+  await note.fill('');
+  await saveEdit.click();
+  const memos = (await readState(page)).personalMemos;
+  expect(memos).toHaveLength(4);
+  expect(memos[0].text).toBe('まず聞く');
+  expect(memos[0].note).toBeUndefined();
+  expect(memos[3].folderId).toBe('other');
 });

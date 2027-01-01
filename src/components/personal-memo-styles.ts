@@ -8,8 +8,11 @@ export const personalMemoStyles = StyleSheet.create({
   firstCreateText: { color: colors.goldDeep, fontFamily: fonts.serif, fontSize: 18, lineHeight: 28, fontWeight: '600', textAlign: 'center' },
   pressed: { opacity: 0.72 },
   excerpt: { marginTop: 7, color: colors.inkSoft, fontSize: 13, lineHeight: 23 },
-  more: { width: 44, minHeight: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  moreText: { color: colors.goldDeep, fontSize: 27, lineHeight: 32 },
+  choice: { width: 23, height: 23, borderRadius: 7, borderWidth: 1, borderColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
+  checked: { backgroundColor: colors.goldDeep, borderColor: colors.goldDeep },
+  choiceText: { flex: 1, color: colors.ink, fontFamily: fonts.serif, fontSize: 16, lineHeight: 24 },
+  selectionBar: { borderTopWidth: 1, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm, backgroundColor: colors.surface },
+  selectedCount: { flex: 1, color: colors.inkSoft, fontSize: 14, fontWeight: '600' },
   empty: { marginTop: 12, paddingVertical: 20, paddingHorizontal: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 10 },
   emptyTitle: { color: colors.ink, fontFamily: fonts.serif, fontSize: 20, lineHeight: 30 },
 
